@@ -2,6 +2,9 @@ package com.example.fitswap.timer
 
 import com.example.fitswap.data.repository.fake.FakeSettingsRepository
 import com.example.fitswap.domain.logic.AlertDeviceState
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -67,14 +70,36 @@ class AudioAlertPlayerTest {
     }
 
     @Test
-    fun `con timbre en silencio no hace nada y en vibracion solo vibra`() = runTest {
+    fun `en silencio no suena ni vibra pero si baja el volumen de la musica`() = runTest {
         val silent = FakeAlertBackend(device = AlertDeviceState(false, true, false, true))
         player(silent).play(AlertKind.REST_DONE)
-        assertTrue(silent.calls.isEmpty())
+        assertEquals(listOf("focus", "abandon"), silent.calls)
+    }
 
+    @Test
+    fun `con No molestar no suena ni vibra pero si baja el volumen`() = runTest {
+        val dnd = FakeAlertBackend(device = AlertDeviceState(true, false, true, true))
+        player(dnd).play(AlertKind.PHASE_CHANGE)
+        assertEquals(listOf("focus", "abandon"), dnd.calls)
+    }
+
+    @Test
+    fun `en vibracion vibra y baja el volumen sin sonar`() = runTest {
         val vibrateOnly = FakeAlertBackend(device = AlertDeviceState(false, false, false, true))
         player(vibrateOnly).play(AlertKind.REST_DONE)
-        assertEquals(listOf("vibrate:REST_DONE"), vibrateOnly.calls)
+        assertEquals(listOf("vibrate:REST_DONE", "focus", "abandon"), vibrateOnly.calls)
+    }
+
+    @Test
+    fun `el bajon silencioso dura el tiempo configurado antes de soltar el foco`() = runTest {
+        val silent = FakeAlertBackend(device = AlertDeviceState(false, true, false, true))
+        val job = launch { player(silent).play(AlertKind.REST_DONE) }
+        runCurrent()
+        assertEquals(listOf("focus"), silent.calls)
+        advanceTimeBy(SILENT_DUCK_MILLIS + 1)
+        runCurrent()
+        job.join()
+        assertEquals(listOf("focus", "abandon"), silent.calls)
     }
 
     @Test

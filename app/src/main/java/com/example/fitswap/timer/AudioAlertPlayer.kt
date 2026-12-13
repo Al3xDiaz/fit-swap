@@ -5,6 +5,7 @@ import com.example.fitswap.domain.logic.AlertDeviceState
 import com.example.fitswap.domain.logic.AlertPolicy
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 
 /** Tipos de aviso sonoro de la app; cada uno tiene su propio chime y patrón de vibración. */
@@ -35,6 +36,9 @@ interface AlertBackend {
     fun vibrate(kind: AlertKind)
 }
 
+/** Cuánto se mantiene el bajón de volumen cuando no hay chime (aprox. lo que dura el sonido). */
+const val SILENT_DUCK_MILLIS = 1_500L
+
 /** Flujo: decidir según ajuste/dispositivo -> pedir foco -> sonar -> abandonar foco al terminar o fallar. */
 @Singleton
 class DefaultAudioAlertPlayer @Inject constructor(
@@ -46,8 +50,14 @@ class DefaultAudioAlertPlayer @Inject constructor(
         val enabled = settingsRepository.observeSettings().first().alertsEnabled
         val output = AlertPolicy.decide(enabled, backend.deviceState())
         if (output.vibrate) runCatching { backend.vibrate(kind) }
-        if (!output.sound) return
+        if (!output.duck) return
         if (!backend.requestFocus()) return
+        if (!output.sound) {
+            // Sin pitido (silencio, vibración, volumen 0): el bajón de volumen de la música es la señal.
+            delay(SILENT_DUCK_MILLIS)
+            backend.abandonFocus()
+            return
+        }
         val started = runCatching { backend.startChime(kind) { backend.abandonFocus() } }.getOrDefault(false)
         if (!started) backend.abandonFocus()
     }

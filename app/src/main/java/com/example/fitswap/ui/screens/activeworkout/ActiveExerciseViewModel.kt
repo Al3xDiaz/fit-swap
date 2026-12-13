@@ -341,7 +341,18 @@ class ActiveExerciseViewModel @Inject constructor(
                             plannedExercise = exercise,
                             previousExerciseId = previousRoutineExerciseId,
                             nextExerciseId = nextRoutineExerciseId,
-                            cardioUiState = it.cardioUiState ?: CardioUiState(),
+                            // Con el timer detenido ya se muestra la fase inicial (p. ej. 5:00 y su tarjeta),
+                            // no un 00:00 hasta pulsar Iniciar.
+                            cardioUiState = (it.cardioUiState ?: CardioUiState()).let { c ->
+                                if (c.timerState == CardioTimerStatus.STOPPED) {
+                                    val schedule = cardioSchedule()
+                                    c.copy(
+                                        phaseStatus = CardioPhasePlanner.statusAt(schedule, 0),
+                                        display = CardioPhaseDisplays.at(schedule, 0),
+                                        totalSeconds = schedule.lastOrNull()?.endSecond,
+                                    )
+                                } else c
+                            },
                         )
                     }
                     loadCardioSessions(activeExercise)

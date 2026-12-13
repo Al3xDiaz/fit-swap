@@ -12,15 +12,22 @@ data class AlertDeviceState(
     val notificationVolumeAudible: Boolean,
 )
 
-data class AlertOutput(val sound: Boolean, val vibrate: Boolean)
+/**
+ * [duck]: pedir foco de audio transitorio para que la música ajena baje de volumen. Es la señal
+ * de "terminó la fase/el descanso", así que se da aunque el teléfono esté en silencio (como un
+ * temporizador de gimnasio): el bajón de volumen se nota sin necesidad de pitido.
+ */
+data class AlertOutput(val sound: Boolean, val vibrate: Boolean, val duck: Boolean = false)
 
-/** Decide sonido/vibración de un aviso: el interruptor de Ajustes, el modo silencio y No molestar mandan. */
+/** Decide sonido/vibración/bajón de volumen de un aviso: el interruptor de Ajustes manda; el silencio y No molestar solo quitan el pitido y la vibración. */
 object AlertPolicy {
     fun decide(enabled: Boolean, device: AlertDeviceState): AlertOutput {
-        if (!enabled || device.doNotDisturb || device.ringerSilent) return AlertOutput(sound = false, vibrate = false)
+        if (!enabled) return AlertOutput(sound = false, vibrate = false, duck = false)
+        if (device.doNotDisturb || device.ringerSilent) return AlertOutput(sound = false, vibrate = false, duck = true)
         return AlertOutput(
             sound = device.ringerNormal && device.notificationVolumeAudible,
             vibrate = true,
+            duck = true,
         )
     }
 }
