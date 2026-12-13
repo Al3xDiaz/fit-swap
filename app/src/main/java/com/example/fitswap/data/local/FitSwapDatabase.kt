@@ -6,6 +6,7 @@ import androidx.room.TypeConverters
 import com.example.fitswap.data.local.dao.BodyMeasurementDao
 import com.example.fitswap.data.local.dao.BodyProfileDao
 import com.example.fitswap.data.local.dao.CatalogMetaDao
+import com.example.fitswap.data.local.dao.ExerciseProgressionDao
 import com.example.fitswap.data.local.dao.CardioSessionDao
 import com.example.fitswap.data.local.dao.ExerciseDao
 import com.example.fitswap.data.local.dao.GalleryDao
@@ -20,6 +21,7 @@ import com.example.fitswap.data.local.entity.CardioSessionEntity
 import com.example.fitswap.data.local.entity.CatalogMetaEntity
 import com.example.fitswap.data.local.entity.ExerciseAlternativeEntity
 import com.example.fitswap.data.local.entity.ExerciseEntity
+import com.example.fitswap.data.local.entity.ExerciseProgressionEntity
 import com.example.fitswap.data.local.entity.ExerciseTypeConverter
 import com.example.fitswap.data.local.entity.GalleryItemEntity
 import com.example.fitswap.data.local.entity.HistoryPointEntity
@@ -49,6 +51,7 @@ import com.example.fitswap.data.local.entity.SubstituteLinkEntity
         CardioSessionEntity::class,
         ExerciseAlternativeEntity::class,
         CatalogMetaEntity::class,
+        ExerciseProgressionEntity::class,
     ],
     // v3: agrega Exercise.type (STRENGTH/CARDIO) y cardio_sessions.
     // v4: agrega glúteo/antebrazo/hombro/muñeca a body_measurements.
@@ -62,7 +65,9 @@ import com.example.fitswap.data.local.entity.SubstituteLinkEntity
     // confirmó que podía empezar de cero) — desde la v6 toda migración debe ser explícita.
     // Desde el cambio a exportSchema=true, el esquema de cada versión queda en `app/schemas/`
     // (versionado en git) para poder escribir migraciones y probarlas con MigrationTestHelper.
-    version = 6,
+    // v7: tabla exercise_progression (decisión de progresión de carga); migración 6→7 explícita
+    // y aditiva (ver Migrations.kt).
+    version = 7,
     exportSchema = true,
 )
 @TypeConverters(
@@ -83,4 +88,5 @@ abstract class FitSwapDatabase : RoomDatabase() {
     abstract fun bodyProfileDao(): BodyProfileDao
     abstract fun cardioSessionDao(): CardioSessionDao
     abstract fun catalogMetaDao(): CatalogMetaDao
+    abstract fun exerciseProgressionDao(): ExerciseProgressionDao
 }

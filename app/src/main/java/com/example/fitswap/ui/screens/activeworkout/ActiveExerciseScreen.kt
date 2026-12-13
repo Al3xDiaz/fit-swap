@@ -45,6 +45,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -70,6 +71,7 @@ import com.example.fitswap.domain.model.CardioSession
 import com.example.fitswap.domain.model.ExerciseType
 import com.example.fitswap.domain.model.GalleryItem
 import com.example.fitswap.domain.model.PlannedSet
+import com.example.fitswap.domain.model.ProgressionDecision
 import com.example.fitswap.domain.model.SetType
 import com.example.fitswap.timer.CardioTimerStatus
 import com.example.fitswap.ui.common.AppTopBar
@@ -95,6 +97,7 @@ fun ActiveExerciseScreen(
     val pagerScope = rememberCoroutineScope()
     var showFinishRoutineDialog by remember { mutableStateOf(false) }
     var showTechnique by remember { mutableStateOf(false) }
+    var showWeightSheet by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
@@ -138,12 +141,12 @@ fun ActiveExerciseScreen(
             if (!uiState.isLoading) {
                 ExerciseQuickActions(
                     restRunning = uiState.restRemainingSeconds != null,
+                    weightEnabled = uiState.exerciseType == ExerciseType.STRENGTH,
                     onSwap = onSwapExercise,
+                    onWeight = { showWeightSheet = true },
                     onTechnique = { showTechnique = true },
-                    onNotes = onOpenNotes,
                     onAddRest = { viewModel.addRestSeconds(30) },
-                    onSkipRest = viewModel::skipRest,
-                    onHistory = { pagerScope.launch { pagerState.animateScrollToPage(2) } },
+                    onNotes = onOpenNotes,
                 )
             }
             SecondaryTabRow(selectedTabIndex = pagerState.currentPage) {
@@ -202,6 +205,8 @@ fun ActiveExerciseScreen(
                                 onRepsFocusChange = viewModel::onRepsFocusChanged,
                                 onRegisterSet = viewModel::registerSet,
                                 onCompleteExercise = viewModel::completeExercise,
+                                onChooseProgression = viewModel::chooseProgression,
+                                onSkipRest = viewModel::skipRest,
                                 onDiscardExerciseData = viewModel::discardExerciseData,
                             )
                         }
@@ -225,11 +230,15 @@ fun ActiveExerciseScreen(
         onNextExercise(target)
     }
 
-    if (uiState.needsWeightPrompt && !uiState.isLoading) {
+    if ((uiState.needsWeightPrompt || showWeightSheet) && !uiState.isLoading &&
+        uiState.exerciseType == ExerciseType.STRENGTH
+    ) {
         WeightPromptSheet(
             exerciseName = uiState.exercise?.name.orEmpty(),
-            onConfirm = viewModel::confirmWeightPrompt,
-            onSkip = viewModel::skipWeightPrompt,
+            // Abierto a mano: el peso actual; automático tras "subir": el anterior + un paso.
+            initialKg = if (showWeightSheet) uiState.effectiveWeightKg else uiState.weightPromptSuggestionKg,
+            onConfirm = { kg -> viewModel.confirmWeightPrompt(kg); showWeightSheet = false },
+            onSkip = { viewModel.skipWeightPrompt(); showWeightSheet = false },
         )
     }
 
@@ -303,6 +312,8 @@ private fun TrainingTab(
     onRepsFocusChange: (Boolean) -> Unit,
     onRegisterSet: () -> Unit,
     onCompleteExercise: () -> Unit,
+    onChooseProgression: (ProgressionDecision) -> Unit,
+    onSkipRest: () -> Unit,
     onDiscardExerciseData: () -> Unit,
 ) {
     val exercise = uiState.exercise
@@ -368,20 +379,27 @@ private fun TrainingTab(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.testTag("exerciseCompleteLabel")
             )
+            if (uiState.exerciseType == ExerciseType.STRENGTH) {
+                ProgressionChooser(
+                    chosen = uiState.progressionDecision,
+                    suggested = uiState.suggestedDecision,
+                    onChoose = onChooseProgression,
+                )
+            }
             uiState.completionCountdownSeconds?.let { remaining ->
                 Text(
                     text = "Guardando y pasando al siguiente en ${remaining}s…",
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.testTag("completionCountdownLabel")
                 )
-                Button(
-                    onClick = onCompleteExercise,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("completeExerciseButton")
-                ) {
-                    Text("Completar ejercicio")
-                }
+            }
+            Button(
+                onClick = onCompleteExercise,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("completeExerciseButton")
+            ) {
+                Text("Completar ejercicio")
             }
         } else {
             uiState.currentSet?.let { current ->
@@ -439,11 +457,14 @@ private fun TrainingTab(
         }
 
         uiState.restRemainingSeconds?.let { remaining ->
-            Text(
-                text = "⏱ Descanso: ${formatSeconds(remaining)}",
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.testTag("restTimerLabel")
-            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = "⏱ Descanso: ${formatSeconds(remaining)}",
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.testTag("restTimerLabel")
+                )
+                TextButton(onClick = onSkipRest, modifier = Modifier.testTag("skipRestButton")) { Text("Saltar") }
+            }
         }
 
         if (uiState.effectiveSetsTotal > 0) {
@@ -752,6 +773,40 @@ private fun phaseLabel(phase: PhaseStatus): String {
         PhaseState.PENDING -> "○"
     }
     return "$name $marker"
+}
+
+/** "¿Qué hacemos con el peso la próxima vez?": subir abre el sheet de peso en la próxima sesión. */
+@Composable
+private fun ProgressionChooser(
+    chosen: ProgressionDecision?,
+    suggested: ProgressionDecision?,
+    onChoose: (ProgressionDecision) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("progressionChooser")) {
+        Text("¿Qué hacemos con el peso la próxima vez?", style = MaterialTheme.typography.titleSmall)
+        if (suggested == ProgressionDecision.UP) {
+            Text(
+                "Llegaste al tope del rango en todas las series: te sugiero subir.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            listOf(
+                Triple(ProgressionDecision.UP, "Subir", "progression_up"),
+                Triple(ProgressionDecision.SAME, "Igual", "progression_same"),
+                Triple(ProgressionDecision.DOWN, "Bajar", "progression_down"),
+            ).forEach { (decision, label, tag) ->
+                val selected = chosen == decision
+                val modifier = Modifier.weight(1f).testTag(tag)
+                if (selected) {
+                    Button(onClick = { onChoose(decision) }, modifier = modifier) { Text(label) }
+                } else {
+                    OutlinedButton(onClick = { onChoose(decision) }, modifier = modifier) { Text(label) }
+                }
+            }
+        }
+    }
 }
 
 private fun cardioPhaseLabel(phase: String): String = when (phase) {

@@ -7,6 +7,8 @@ import com.example.fitswap.data.repository.CardioSessionRepository
 import com.example.fitswap.data.repository.GalleryRepository
 import com.example.fitswap.data.repository.HistoryRepository
 import com.example.fitswap.data.repository.NotesRepository
+import com.example.fitswap.data.repository.ProgressionRepository
+import com.example.fitswap.domain.model.ProgressionDecision
 import com.example.fitswap.data.repository.RoutineRepository
 import com.example.fitswap.data.repository.SetRepository
 import com.example.fitswap.data.repository.SettingsRepository
@@ -118,6 +120,13 @@ data class ActiveExerciseUiState(
     /** Ejercicio de fuerza sin historial propio ni de sustitutos: hay que pedir el peso de trabajo
      * en vez de asumir 1 kg en silencio. */
     val needsWeightPrompt: Boolean = false,
+    /** Peso con el que se abre el sheet cuando la última sesión pidió subir (último peso + paso). */
+    val weightPromptSuggestionKg: Double? = null,
+    /** Decisión de progresión tomada hoy al terminar el ejercicio (nula hasta que se elige). */
+    val progressionDecision: ProgressionDecision? = null,
+    /** Lo que sugiere la doble progresión: subir si todas las series efectivas de hoy llegaron al
+     * tope del rango de reps. Solo es una pista visual; la decisión es del usuario. */
+    val suggestedDecision: ProgressionDecision? = null,
 )
 
 /** Series efectivas de la última sesión previa a hoy de un ejercicio. */
@@ -149,6 +158,7 @@ class ActiveExerciseViewModel @Inject constructor(
     private val restTimerController: RestTimer,
     private val cardioSessionRepository: CardioSessionRepository,
     private val cardioTimerController: CardioTimer,
+    private val progressionRepository: ProgressionRepository,
     private val routineSessionFinisher: RoutineSessionFinisher,
 ) : ViewModel() {
 
@@ -168,6 +178,9 @@ class ActiveExerciseViewModel @Inject constructor(
     /** El usuario ya fijó, editó u omitió el peso en esta pantalla: no se vuelve a pedir ni se
      * pisa al cambiar de ejercicio por una alternativa. */
     private var weightTouched = false
+
+    /** Reps de las series efectivas registradas en esta pantalla (para sugerir la progresión). */
+    private val todayEffectiveReps = mutableListOf<Int>()
     private var manualStageWeightOverrideKg: Double? = null
     private var substitutedExercise: Exercise? = null
     private var historyJob: Job? = null
@@ -259,15 +272,24 @@ class ActiveExerciseViewModel @Inject constructor(
                 }
 
                 val lastWeight = resolveSuggestedWeight(activeExercise)
+                // Decisión tomada al terminar este ejercicio la última vez: subir abre el sheet con
+                // el peso anterior + un paso; bajar resta un paso sin preguntar; igual reutiliza.
+                val lastDecision = progressionRepository.lastDecision(activeExercise.id)
                 if (!weightTouched) {
-                    effectiveWeightKg = SetPlanner.suggestedEffectiveWeight(lastWeight)
+                    effectiveWeightKg = when {
+                        lastWeight != null && lastDecision == ProgressionDecision.DOWN ->
+                            maxOf(lastWeight - SetPlanner.WEIGHT_STEP_KG, minOf(SetPlanner.WEIGHT_STEP_KG, lastWeight))
+                        else -> SetPlanner.suggestedEffectiveWeight(lastWeight)
+                    }
                     manualStageWeightOverrideKg = null
                 }
+                val wantsIncrease = lastWeight != null && lastDecision == ProgressionDecision.UP
                 _uiState.update {
                     it.copy(
                         lastLoggedWeightKg = lastWeight,
-                        needsWeightPrompt = lastWeight == null && !weightTouched &&
+                        needsWeightPrompt = (lastWeight == null || wantsIncrease) && !weightTouched &&
                             activeExercise.type == ExerciseType.STRENGTH,
+                        weightPromptSuggestionKg = if (wantsIncrease) lastWeight!! + SetPlanner.WEIGHT_STEP_KG else null,
                         previousExerciseId = previousRoutineExerciseId,
                         nextExerciseId = nextRoutineExerciseId,
                     )
@@ -501,6 +523,14 @@ class ActiveExerciseViewModel @Inject constructor(
         _uiState.update { it.copy(needsWeightPrompt = false) }
     }
 
+    private fun suggestedProgression(exercise: RoutineExercise, effectiveSetsTotal: Int): ProgressionDecision? {
+        val max = exercise.repsMax ?: exercise.repsMin ?: return null
+        val reps = todayEffectiveReps
+        return if (reps.size >= effectiveSetsTotal && effectiveSetsTotal > 0 && reps.all { it >= max }) {
+            ProgressionDecision.UP
+        } else null
+    }
+
     /** Peso derivado de una etapa que no es efectiva. Con el esquema estructurado se redondea a
      * discos (2,5 kg); el esquema heredado conserva el cálculo exacto de siempre. */
     private fun derivedStageWeight(set: PlannedSet): Double {
@@ -543,6 +573,7 @@ class ActiveExerciseViewModel @Inject constructor(
         )
         sessionLoggedSetIds += loggedSet.id
         sessionHistoryPointIds += historyPoint.id
+        if (current.type == SetType.EFFECTIVE) todayEffectiveReps += state.currentReps
 
         // Se persiste de inmediato (no se espera a "Completar ejercicio") para no perder la
         // serie si el proceso muere en background — ver comentario de [sessionLoggedSetIds].
@@ -581,11 +612,30 @@ class ActiveExerciseViewModel @Inject constructor(
         completionCountdownJob = null
         if (sessionLoggedSetIds.isEmpty() && sessionHistoryPointIds.isEmpty()) return
 
+        // Sin decisión explícita cuenta como "igual": solo un "subir" elegido abre el sheet la
+        // próxima vez, y una decisión vieja no debe sobrevivir a una sesión que no la renovó.
+        if (_uiState.value.exerciseType == ExerciseType.STRENGTH && _uiState.value.progressionDecision == null) {
+            saveProgression(ProgressionDecision.SAME)
+        }
+
         sessionLoggedSetIds.clear()
         sessionHistoryPointIds.clear()
         _uiState.update {
             it.copy(completionCountdownSeconds = null, autoAdvanceToExerciseId = nextRoutineExerciseId)
         }
+    }
+
+    /** El usuario elige qué hacer con el peso la próxima vez; se guarda al instante y arranca la
+     * cuenta regresiva para avanzar (se puede adelantar con "Completar ejercicio"). */
+    fun chooseProgression(decision: ProgressionDecision) {
+        _uiState.update { it.copy(progressionDecision = decision) }
+        saveProgression(decision)
+        if (sessionLoggedSetIds.isNotEmpty() || sessionHistoryPointIds.isNotEmpty()) startCompletionCountdown()
+    }
+
+    private fun saveProgression(decision: ProgressionDecision) {
+        val exercise = substitutedExercise ?: routineExercise?.exercise ?: return
+        viewModelScope.launch { progressionRepository.saveDecision(exercise.id, decision, currentDateProvider.today()) }
     }
 
     /** La pantalla la llama apenas consume [ActiveExerciseUiState.autoAdvanceToExerciseId] para
@@ -641,6 +691,7 @@ class ActiveExerciseViewModel @Inject constructor(
             historyRepository.deleteHistoryForDate(displayExercise.id, today)
             sessionLoggedSetIds.clear()
             sessionHistoryPointIds.clear()
+            todayEffectiveReps.clear()
             planIndex = 0
             loggedSetSeq = 0
             manualStageWeightOverrideKg = null
@@ -680,11 +731,14 @@ class ActiveExerciseViewModel @Inject constructor(
                 isComplete = current == null,
                 hasLoggedDataToday = planIndex > 0,
                 plannedExercise = exercise,
+                suggestedDecision = suggestedProgression(exercise, effectiveSetsTotal),
             )
         }
 
         val hasPendingProgress = sessionLoggedSetIds.isNotEmpty() || sessionHistoryPointIds.isNotEmpty()
-        if (current == null && hasPendingProgress) {
+        // En ejercicios de fuerza la cuenta regresiva no arranca sola: primero se elige qué hacer
+        // con el peso (ver [chooseProgression]); el cardio conserva el avance automático.
+        if (current == null && hasPendingProgress && displayExercise.type != ExerciseType.STRENGTH) {
             // Solo arranca la cuenta regresiva si hay algo pendiente de esta sesión — si se
             // reabre un ejercicio ya completado antes (nada pendiente), se queda en el mensaje
             // estático de completado sin disparar un guardado/avance vacío.

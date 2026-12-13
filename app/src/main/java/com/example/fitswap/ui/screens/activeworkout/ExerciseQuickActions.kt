@@ -3,7 +3,6 @@ package com.example.fitswap.ui.screens.activeworkout
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,9 +17,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EditNote
-import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.AlertDialog
@@ -59,50 +57,39 @@ private data class QuickAction(
 )
 
 /**
- * Fila de botones circulares de acceso rápido, debajo del título y solo en el ejercicio en
- * progreso: cambiar por una alternativa, ver técnica, notas, descanso (+30 s; saltar si ya corre)
- * e historial.
+ * Fila de 5 botones circulares de acceso rápido, debajo del título y solo en el ejercicio en
+ * progreso, repartidos a partes iguales (sin scroll horizontal): cambiar por una alternativa,
+ * fijar el peso de trabajo, ver técnica, descanso (+30 s) y notas. El historial ya es una pestaña
+ * y "saltar descanso" vive junto al cronómetro.
  */
 @Composable
 fun ExerciseQuickActions(
     restRunning: Boolean,
+    weightEnabled: Boolean,
     onSwap: () -> Unit,
+    onWeight: () -> Unit,
     onTechnique: () -> Unit,
-    onNotes: () -> Unit,
     onAddRest: () -> Unit,
-    onSkipRest: () -> Unit,
-    onHistory: () -> Unit,
+    onNotes: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val actions = listOf(
         QuickAction("swapExerciseButton", Icons.Filled.SwapHoriz, "Alternativa", "Cambiar por un ejercicio alternativo", onSwap),
+        QuickAction("quickAction_weight", Icons.Filled.FitnessCenter, "Peso", "Fijar el peso de trabajo", onWeight, weightEnabled),
         QuickAction("quickAction_technique", Icons.Filled.Info, "Técnica", "Ver técnica e imágenes del ejercicio", onTechnique),
-        QuickAction("quickAction_notes", Icons.Filled.EditNote, "Notas", "Abrir las notas del ejercicio", onNotes),
         if (restRunning) {
             QuickAction("quickAction_rest", Icons.Filled.Timer, "+30 s", "Sumar 30 segundos al descanso", onAddRest)
         } else {
             QuickAction("quickAction_rest", Icons.Filled.Timer, "Descanso", "Iniciar un descanso de 30 segundos", onAddRest)
         },
-        QuickAction("quickAction_history", Icons.Filled.History, "Historial", "Ver el historial del ejercicio", onHistory),
-    ).let { base ->
-        // "Saltar" va primero mientras corre el descanso: en pantallas de ~360 dp el final de la
-        // fila queda fuera de vista y es justo cuando más se necesita.
-        if (restRunning) {
-            listOf(QuickAction("quickAction_skipRest", Icons.Filled.SkipNext, "Saltar", "Saltar el descanso en curso", onSkipRest)) + base
-        } else base
-    }
+        QuickAction("quickAction_notes", Icons.Filled.EditNote, "Notas", "Abrir las notas del ejercicio", onNotes),
+    )
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
     ) {
         actions.forEach { action ->
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.width(64.dp),
-            ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
                 FilledTonalIconButton(
                     onClick = action.onClick,
                     enabled = action.enabled,

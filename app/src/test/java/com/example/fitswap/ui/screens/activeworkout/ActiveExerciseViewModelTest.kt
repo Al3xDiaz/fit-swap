@@ -89,6 +89,7 @@ class ActiveExerciseViewModelTest {
         restTimer: FakeRestTimer = FakeRestTimer(),
         cardioSessionRepository: FakeCardioSessionRepository = FakeCardioSessionRepository(),
         cardioTimer: FakeCardioTimer = FakeCardioTimer(),
+        progressionRepository: com.example.fitswap.data.repository.fake.FakeProgressionRepository = com.example.fitswap.data.repository.fake.FakeProgressionRepository(),
         routineSessionFinisher: RoutineSessionFinisher = RoutineSessionFinisher(
             setRepository = setRepository,
             historyRepository = historyRepository,
@@ -113,6 +114,7 @@ class ActiveExerciseViewModelTest {
         restTimerController = restTimer,
         cardioSessionRepository = cardioSessionRepository,
         cardioTimerController = cardioTimer,
+        progressionRepository = progressionRepository,
         routineSessionFinisher = routineSessionFinisher,
     )
 
@@ -157,6 +159,51 @@ class ActiveExerciseViewModelTest {
         val state = viewModel.uiState.value
         assertEquals(1.0, state.effectiveWeightKg, 0.0)
         assertEquals(false, state.needsWeightPrompt)
+    }
+
+    private fun progression(vararg pairs: Pair<String, com.example.fitswap.domain.model.ProgressionDecision>) =
+        com.example.fitswap.data.repository.fake.FakeProgressionRepository(pairs.toMap())
+
+    @Test
+    fun `si la sesion anterior marco subir el sheet se abre con el ultimo peso mas 2_5`() = runTest {
+        val vm = viewModel(PRESS_DE_PECHO_ID, progressionRepository = progression("press-de-pecho" to com.example.fitswap.domain.model.ProgressionDecision.UP))
+
+        val state = vm.uiState.first { !it.isLoading }
+
+        assertEquals(true, state.needsWeightPrompt)
+        assertEquals(62.5, state.weightPromptSuggestionKg!!, 0.0)
+    }
+
+    @Test
+    fun `si la sesion anterior marco igual no hay sheet y se reutiliza el peso`() = runTest {
+        val vm = viewModel(PRESS_DE_PECHO_ID, progressionRepository = progression("press-de-pecho" to com.example.fitswap.domain.model.ProgressionDecision.SAME))
+
+        val state = vm.uiState.first { !it.isLoading }
+
+        assertEquals(false, state.needsWeightPrompt)
+        assertEquals(60.0, state.effectiveWeightKg, 0.0)
+    }
+
+    @Test
+    fun `si la sesion anterior marco bajar se resta un paso sin preguntar`() = runTest {
+        val vm = viewModel(PRESS_DE_PECHO_ID, progressionRepository = progression("press-de-pecho" to com.example.fitswap.domain.model.ProgressionDecision.DOWN))
+
+        val state = vm.uiState.first { !it.isLoading }
+
+        assertEquals(false, state.needsWeightPrompt)
+        assertEquals(57.5, state.effectiveWeightKg, 0.0)
+    }
+
+    @Test
+    fun `elegir una progresion al terminar la guarda para la proxima sesion`() = runTest {
+        val repo = progression()
+        val vm = viewModel(PRESS_DE_PECHO_ID, progressionRepository = repo)
+        vm.uiState.first { !it.isLoading }
+
+        vm.chooseProgression(com.example.fitswap.domain.model.ProgressionDecision.UP)
+
+        assertEquals(com.example.fitswap.domain.model.ProgressionDecision.UP, repo.decisions["press-de-pecho"])
+        assertEquals(com.example.fitswap.domain.model.ProgressionDecision.UP, vm.uiState.value.progressionDecision)
     }
 
     @Test

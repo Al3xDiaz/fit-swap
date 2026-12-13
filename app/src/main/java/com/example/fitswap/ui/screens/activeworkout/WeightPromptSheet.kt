@@ -45,10 +45,11 @@ import com.example.fitswap.domain.logic.SetPlanner
 @Composable
 fun WeightPromptSheet(
     exerciseName: String,
+    initialKg: Double?,
     onConfirm: (Double) -> Unit,
     onSkip: () -> Unit,
 ) {
-    var text by remember { mutableStateOf("") }
+    var text by remember(initialKg) { mutableStateOf(initialKg?.let(::format) ?: "") }
     val focus = remember { FocusRequester() }
     val value = text.replace(',', '.').toDoubleOrNull()
     val step = SetPlanner.WEIGHT_STEP_KG
@@ -61,8 +62,9 @@ fun WeightPromptSheet(
         ) {
             Text("¿Con qué peso vas a trabajar?", style = MaterialTheme.typography.titleLarge)
             Text(
-                "$exerciseName todavía no tiene peso registrado. Escribe el peso de tus series efectivas; " +
-                    "el calentamiento y la aproximación se calculan a partir de él.",
+                (if (initialKg == null) "$exerciseName todavía no tiene peso registrado. " else "$exerciseName: ") +
+                    "escribe el peso de tus series efectivas; el calentamiento y la aproximación se " +
+                    "calculan a partir de él.",
                 style = MaterialTheme.typography.bodyMedium,
             )
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

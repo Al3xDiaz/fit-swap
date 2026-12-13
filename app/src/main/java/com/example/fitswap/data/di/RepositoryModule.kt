@@ -11,7 +11,9 @@ import com.example.fitswap.data.repository.RoutineRepository
 import com.example.fitswap.data.repository.SetRepository
 import com.example.fitswap.data.repository.SettingsRepository
 import com.example.fitswap.data.repository.SubstituteRepository
+import com.example.fitswap.data.repository.ProgressionRepository
 import com.example.fitswap.data.repository.WorkoutSessionRepository
+import com.example.fitswap.data.repository.room.RoomProgressionRepository
 import com.example.fitswap.data.repository.datastore.DataStoreSettingsRepository
 import com.example.fitswap.data.repository.fake.FakeWorkoutSessionRepository
 import com.example.fitswap.data.repository.room.RoomBodyMeasurementRepository
@@ -54,6 +56,9 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindWorkoutSessionRepository(impl: FakeWorkoutSessionRepository): WorkoutSessionRepository
+
+    @Binds
+    abstract fun bindProgressionRepository(impl: RoomProgressionRepository): ProgressionRepository
 
     @Binds
     abstract fun bindNotesRepository(impl: RoomNotesRepository): NotesRepository
