@@ -1,0 +1,2668 @@
+[
+ {
+  "id": 1,
+  "slug": "incline-dumbbell-press",
+  "name": "Press inclinado con mancuernas",
+  "movementPattern": "incline-push",
+  "mechanics": "compound",
+  "laterality": "bilateral",
+  "grip": "pronated",
+  "equipment": [
+   "dumbbells",
+   "incline-bench"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "chest"
+  ],
+  "secondaryMuscles": [
+   "front-delts",
+   "triceps"
+  ],
+  "scores": {
+   "stretch": 4,
+   "stability": 3,
+   "sfr": 4,
+   "technique": 2
+  },
+  "repRange": [
+   6,
+   10
+  ],
+  "alternatives": [
+   4
+  ],
+  "notes": "",
+  "chestRegion": "upper",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": {
+   "match": "exact",
+   "images": [
+    {
+     "url": "https://wger.de/media/exercise-images/16/Incline-press-1.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/537/view/"
+    },
+    {
+     "url": "https://wger.de/media/exercise-images/16/Incline-press-2.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/537/view/"
+    }
+   ]
+  }
+ },
+ {
+  "id": 2,
+  "slug": "barbell-bench-press",
+  "name": "Press banca con barra",
+  "movementPattern": "horizontal-push",
+  "mechanics": "compound",
+  "laterality": "bilateral",
+  "grip": "pronated",
+  "equipment": [
+   "barbell",
+   "flat-bench"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "chest"
+  ],
+  "secondaryMuscles": [
+   "front-delts",
+   "triceps"
+  ],
+  "scores": {
+   "stretch": 3,
+   "stability": 3,
+   "sfr": 3,
+   "technique": 3
+  },
+  "repRange": [
+   5,
+   8
+  ],
+  "alternatives": [
+   3,
+   45
+  ],
+  "notes": "",
+  "chestRegion": "mid",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 3,
+  "slug": "machine-chest-press",
+  "name": "Press de pecho en máquina (plano)",
+  "movementPattern": "horizontal-push",
+  "mechanics": "compound",
+  "laterality": "bilateral",
+  "grip": "neutral",
+  "equipment": [
+   "machine"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "chest"
+  ],
+  "secondaryMuscles": [
+   "front-delts",
+   "triceps"
+  ],
+  "scores": {
+   "stretch": 3,
+   "stability": 5,
+   "sfr": 4,
+   "technique": 1
+  },
+  "repRange": [
+   8,
+   12
+  ],
+  "alternatives": [
+   2,
+   45
+  ],
+  "notes": "",
+  "chestRegion": "mid",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 4,
+  "slug": "incline-smith-press",
+  "name": "Press inclinado en Smith",
+  "movementPattern": "incline-push",
+  "mechanics": "compound",
+  "laterality": "bilateral",
+  "grip": "pronated",
+  "equipment": [
+   "smith-machine",
+   "incline-bench"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "chest"
+  ],
+  "secondaryMuscles": [
+   "front-delts",
+   "triceps"
+  ],
+  "scores": {
+   "stretch": 3,
+   "stability": 4,
+   "sfr": 4,
+   "technique": 2
+  },
+  "repRange": [
+   8,
+   12
+  ],
+  "alternatives": [
+   1
+  ],
+  "notes": "",
+  "chestRegion": "upper",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 5,
+  "slug": "cable-crossover-low-to-high",
+  "name": "Cruce en polea de abajo hacia arriba",
+  "movementPattern": "chest-fly",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": "neutral",
+  "equipment": [
+   "cable"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "chest"
+  ],
+  "secondaryMuscles": [
+   "front-delts"
+  ],
+  "scores": {
+   "stretch": 5,
+   "stability": 3,
+   "sfr": 4,
+   "technique": 2
+  },
+  "repRange": [
+   10,
+   15
+  ],
+  "alternatives": [
+   42
+  ],
+  "notes": "",
+  "chestRegion": "upper",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": {
+   "match": "approximate",
+   "images": [
+    {
+     "url": "https://wger.de/media/exercise-images/71/Cable-crossover-2.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/323/view/"
+    },
+    {
+     "url": "https://wger.de/media/exercise-images/71/Cable-crossover-1.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/323/view/"
+    }
+   ]
+  }
+ },
+ {
+  "id": 6,
+  "slug": "pec-deck-fly",
+  "name": "Aperturas en pec deck",
+  "movementPattern": "chest-fly",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": "neutral",
+  "equipment": [
+   "machine"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "chest"
+  ],
+  "secondaryMuscles": [],
+  "scores": {
+   "stretch": 4,
+   "stability": 5,
+   "sfr": 4,
+   "technique": 1
+  },
+  "repRange": [
+   10,
+   15
+  ],
+  "alternatives": [
+   44
+  ],
+  "notes": "",
+  "chestRegion": "mid",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": {
+   "match": "exact",
+   "images": [
+    {
+     "url": "https://wger.de/media/exercise-images/98/Butterfly-machine-2.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/135/view/"
+    },
+    {
+     "url": "https://wger.de/media/exercise-images/98/Butterfly-machine-1.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/135/view/"
+    }
+   ]
+  }
+ },
+ {
+  "id": 7,
+  "slug": "dumbbell-lateral-raise",
+  "name": "Elevaciones laterales con mancuernas",
+  "movementPattern": "lateral-raise",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": "neutral",
+  "equipment": [
+   "dumbbells"
+  ],
+  "accessories": [
+   {
+    "slug": "straps",
+    "use": "recommended"
+   }
+  ],
+  "primaryMuscles": [
+   "side-delts"
+  ],
+  "secondaryMuscles": [
+   "traps"
+  ],
+  "scores": {
+   "stretch": 2,
+   "stability": 2,
+   "sfr": 4,
+   "technique": 2
+  },
+  "repRange": [
+   12,
+   20
+  ],
+  "alternatives": [
+   8
+  ],
+  "notes": "Con straps para no limitar por el agarre.",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": {
+   "match": "exact",
+   "images": [
+    {
+     "url": "https://wger.de/media/exercise-images/148/lateral-dumbbell-raises-large-2.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/348/view/"
+    },
+    {
+     "url": "https://wger.de/media/exercise-images/148/lateral-dumbbell-raises-large-1.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/348/view/"
+    }
+   ]
+  }
+ },
+ {
+  "id": 8,
+  "slug": "cable-lateral-raise",
+  "name": "Elevación lateral en polea",
+  "movementPattern": "lateral-raise",
+  "mechanics": "isolation",
+  "laterality": "unilateral",
+  "grip": "neutral",
+  "equipment": [
+   "cable"
+  ],
+  "accessories": [
+   {
+    "slug": "straps",
+    "use": "recommended"
+   }
+  ],
+  "primaryMuscles": [
+   "side-delts"
+  ],
+  "secondaryMuscles": [],
+  "scores": {
+   "stretch": 4,
+   "stability": 3,
+   "sfr": 5,
+   "technique": 2
+  },
+  "repRange": [
+   12,
+   20
+  ],
+  "alternatives": [
+   7
+  ],
+  "notes": "La polea mantiene tensión en la parte baja del recorrido.",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 9,
+  "slug": "machine-shoulder-press",
+  "name": "Press de hombro en máquina",
+  "movementPattern": "vertical-push",
+  "mechanics": "compound",
+  "laterality": "bilateral",
+  "grip": "neutral",
+  "equipment": [
+   "machine"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "side-delts"
+  ],
+  "secondaryMuscles": [
+   "front-delts",
+   "triceps"
+  ],
+  "scores": {
+   "stretch": 2,
+   "stability": 5,
+   "sfr": 4,
+   "technique": 1
+  },
+  "repRange": [
+   8,
+   12
+  ],
+  "alternatives": [
+   10
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": {
+   "match": "exact",
+   "images": [
+    {
+     "url": "https://wger.de/media/exercise-images/53/Shoulder-press-machine-2.png",
+     "author": "wger.de",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/543/view/"
+    },
+    {
+     "url": "https://wger.de/media/exercise-images/53/Shoulder-press-machine-1.png",
+     "author": "wger.de",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/543/view/"
+    }
+   ]
+  }
+ },
+ {
+  "id": 10,
+  "slug": "dumbbell-shoulder-press",
+  "name": "Press de hombro con mancuernas",
+  "movementPattern": "vertical-push",
+  "mechanics": "compound",
+  "laterality": "bilateral",
+  "grip": "neutral",
+  "equipment": [
+   "dumbbells",
+   "bench"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "side-delts"
+  ],
+  "secondaryMuscles": [
+   "front-delts",
+   "triceps"
+  ],
+  "scores": {
+   "stretch": 2,
+   "stability": 3,
+   "sfr": 3,
+   "technique": 2
+  },
+  "repRange": [
+   8,
+   12
+  ],
+  "alternatives": [
+   9
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": {
+   "match": "exact",
+   "images": [
+    {
+     "url": "https://wger.de/media/exercise-images/123/dumbbell-shoulder-press-large-1.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/567/view/"
+    },
+    {
+     "url": "https://wger.de/media/exercise-images/123/dumbbell-shoulder-press-large-2.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/567/view/"
+    }
+   ]
+  }
+ },
+ {
+  "id": 11,
+  "slug": "cable-triceps-pushdown",
+  "name": "Jalón de tríceps en polea",
+  "movementPattern": "triceps-extension",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": "pronated",
+  "equipment": [
+   "cable"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "triceps"
+  ],
+  "secondaryMuscles": [],
+  "scores": {
+   "stretch": 2,
+   "stability": 4,
+   "sfr": 4,
+   "technique": 1
+  },
+  "repRange": [
+   10,
+   15
+  ],
+  "alternatives": [
+   12,
+   13
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 12,
+  "slug": "overhead-cable-triceps-extension",
+  "name": "Extensión de tríceps sobre la cabeza en polea",
+  "movementPattern": "triceps-extension",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": "neutral",
+  "equipment": [
+   "cable"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "triceps"
+  ],
+  "secondaryMuscles": [],
+  "scores": {
+   "stretch": 5,
+   "stability": 4,
+   "sfr": 5,
+   "technique": 2
+  },
+  "repRange": [
+   10,
+   15
+  ],
+  "alternatives": [
+   11,
+   13
+  ],
+  "notes": "Posición alargada de la cabeza larga del tríceps.",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 13,
+  "slug": "ez-bar-skull-crusher",
+  "name": "Press francés con barra Z",
+  "movementPattern": "triceps-extension",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": "pronated",
+  "equipment": [
+   "ez-bar",
+   "flat-bench"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "triceps"
+  ],
+  "secondaryMuscles": [],
+  "scores": {
+   "stretch": 4,
+   "stability": 3,
+   "sfr": 3,
+   "technique": 3
+  },
+  "repRange": [
+   8,
+   12
+  ],
+  "alternatives": [
+   11,
+   12
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": {
+   "match": "exact",
+   "images": [
+    {
+     "url": "https://wger.de/media/exercise-images/84/Lying-close-grip-triceps-press-to-chin-1.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/246/view/"
+    },
+    {
+     "url": "https://wger.de/media/exercise-images/84/Lying-close-grip-triceps-press-to-chin-2.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/246/view/"
+    }
+   ]
+  }
+ },
+ {
+  "id": 14,
+  "slug": "parallel-bar-dips",
+  "name": "Fondos en paralelas",
+  "movementPattern": "dip",
+  "mechanics": "compound",
+  "laterality": "bilateral",
+  "grip": "neutral",
+  "equipment": [
+   "parallel-bars"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "chest",
+   "triceps"
+  ],
+  "secondaryMuscles": [
+   "front-delts"
+  ],
+  "scores": {
+   "stretch": 4,
+   "stability": 2,
+   "sfr": 3,
+   "technique": 3
+  },
+  "repRange": [
+   6,
+   12
+  ],
+  "alternatives": [
+   45,
+   59
+  ],
+  "notes": "",
+  "chestRegion": "mid",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 15,
+  "slug": "wide-lat-pulldown",
+  "name": "Jalón al pecho agarre ancho",
+  "movementPattern": "vertical-pull",
+  "mechanics": "compound",
+  "laterality": "bilateral",
+  "grip": "pronated",
+  "equipment": [
+   "cable"
+  ],
+  "accessories": [
+   {
+    "slug": "straps",
+    "use": "recommended"
+   }
+  ],
+  "primaryMuscles": [
+   "lats"
+  ],
+  "secondaryMuscles": [
+   "biceps",
+   "upper-back"
+  ],
+  "scores": {
+   "stretch": 4,
+   "stability": 4,
+   "sfr": 4,
+   "technique": 1
+  },
+  "repRange": [
+   8,
+   12
+  ],
+  "alternatives": [
+   16,
+   17,
+   58
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 16,
+  "slug": "neutral-grip-pulldown",
+  "name": "Jalón agarre neutro",
+  "movementPattern": "vertical-pull",
+  "mechanics": "compound",
+  "laterality": "bilateral",
+  "grip": "neutral",
+  "equipment": [
+   "cable"
+  ],
+  "accessories": [
+   {
+    "slug": "straps",
+    "use": "recommended"
+   }
+  ],
+  "primaryMuscles": [
+   "lats"
+  ],
+  "secondaryMuscles": [
+   "biceps",
+   "upper-back"
+  ],
+  "scores": {
+   "stretch": 4,
+   "stability": 4,
+   "sfr": 4,
+   "technique": 1
+  },
+  "repRange": [
+   8,
+   12
+  ],
+  "alternatives": [
+   15,
+   17,
+   58
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 17,
+  "slug": "pull-up",
+  "name": "Dominadas",
+  "movementPattern": "vertical-pull",
+  "mechanics": "compound",
+  "laterality": "bilateral",
+  "grip": "pronated",
+  "equipment": [
+   "pull-up-bar"
+  ],
+  "accessories": [
+   {
+    "slug": "straps",
+    "use": "optional"
+   }
+  ],
+  "primaryMuscles": [
+   "lats"
+  ],
+  "secondaryMuscles": [
+   "biceps",
+   "upper-back"
+  ],
+  "scores": {
+   "stretch": 5,
+   "stability": 2,
+   "sfr": 4,
+   "technique": 3
+  },
+  "repRange": [
+   5,
+   10
+  ],
+  "alternatives": [
+   15,
+   16,
+   58
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 18,
+  "slug": "chest-supported-machine-row",
+  "name": "Remo en máquina con apoyo de pecho",
+  "movementPattern": "horizontal-pull",
+  "mechanics": "compound",
+  "laterality": "bilateral",
+  "grip": "neutral",
+  "equipment": [
+   "machine"
+  ],
+  "accessories": [
+   {
+    "slug": "straps",
+    "use": "recommended"
+   }
+  ],
+  "primaryMuscles": [
+   "upper-back",
+   "lats"
+  ],
+  "secondaryMuscles": [
+   "rear-delts",
+   "biceps"
+  ],
+  "scores": {
+   "stretch": 3,
+   "stability": 5,
+   "sfr": 5,
+   "technique": 1
+  },
+  "repRange": [
+   8,
+   12
+  ],
+  "alternatives": [
+   19,
+   20,
+   21
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 19,
+  "slug": "seated-cable-row",
+  "name": "Remo sentado en polea",
+  "movementPattern": "horizontal-pull",
+  "mechanics": "compound",
+  "laterality": "bilateral",
+  "grip": "neutral",
+  "equipment": [
+   "cable"
+  ],
+  "accessories": [
+   {
+    "slug": "straps",
+    "use": "recommended"
+   }
+  ],
+  "primaryMuscles": [
+   "lats",
+   "upper-back"
+  ],
+  "secondaryMuscles": [
+   "rear-delts",
+   "biceps"
+  ],
+  "scores": {
+   "stretch": 3,
+   "stability": 4,
+   "sfr": 4,
+   "technique": 1
+  },
+  "repRange": [
+   8,
+   12
+  ],
+  "alternatives": [
+   18,
+   20,
+   21
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": {
+   "match": "exact",
+   "images": [
+    {
+     "url": "https://wger.de/media/exercise-images/143/Cable-seated-rows-2.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/394/view/"
+    },
+    {
+     "url": "https://wger.de/media/exercise-images/143/Cable-seated-rows-1.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/394/view/"
+    }
+   ]
+  }
+ },
+ {
+  "id": 20,
+  "slug": "one-arm-dumbbell-row",
+  "name": "Remo a una mano con mancuerna",
+  "movementPattern": "horizontal-pull",
+  "mechanics": "compound",
+  "laterality": "unilateral",
+  "grip": "neutral",
+  "equipment": [
+   "dumbbells",
+   "bench"
+  ],
+  "accessories": [
+   {
+    "slug": "straps",
+    "use": "recommended"
+   }
+  ],
+  "primaryMuscles": [
+   "lats",
+   "upper-back"
+  ],
+  "secondaryMuscles": [
+   "rear-delts",
+   "biceps"
+  ],
+  "scores": {
+   "stretch": 4,
+   "stability": 3,
+   "sfr": 4,
+   "technique": 2
+  },
+  "repRange": [
+   8,
+   12
+  ],
+  "alternatives": [
+   18,
+   19,
+   21
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 21,
+  "slug": "barbell-row",
+  "name": "Remo con barra",
+  "movementPattern": "horizontal-pull",
+  "mechanics": "compound",
+  "laterality": "bilateral",
+  "grip": "pronated",
+  "equipment": [
+   "barbell"
+  ],
+  "accessories": [
+   {
+    "slug": "straps",
+    "use": "recommended"
+   }
+  ],
+  "primaryMuscles": [
+   "lats",
+   "upper-back"
+  ],
+  "secondaryMuscles": [
+   "lower-back",
+   "rear-delts",
+   "biceps"
+  ],
+  "scores": {
+   "stretch": 3,
+   "stability": 2,
+   "sfr": 3,
+   "technique": 4
+  },
+  "repRange": [
+   6,
+   10
+  ],
+  "alternatives": [
+   18,
+   19,
+   20
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": {
+   "match": "exact",
+   "images": [
+    {
+     "url": "https://wger.de/media/exercise-images/109/Barbell-rear-delt-row-1.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/83/view/"
+    },
+    {
+     "url": "https://wger.de/media/exercise-images/109/Barbell-rear-delt-row-2.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/83/view/"
+    }
+   ]
+  }
+ },
+ {
+  "id": 22,
+  "slug": "straight-arm-pulldown",
+  "name": "Pullover en polea (brazos rectos)",
+  "movementPattern": "lat-isolation",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": "pronated",
+  "equipment": [
+   "cable"
+  ],
+  "accessories": [
+   {
+    "slug": "straps",
+    "use": "optional"
+   }
+  ],
+  "primaryMuscles": [
+   "lats"
+  ],
+  "secondaryMuscles": [],
+  "scores": {
+   "stretch": 5,
+   "stability": 4,
+   "sfr": 4,
+   "technique": 1
+  },
+  "repRange": [
+   10,
+   15
+  ],
+  "alternatives": [
+   46
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 23,
+  "slug": "face-pull",
+  "name": "Face pull",
+  "movementPattern": "rear-delt-fly",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": "neutral",
+  "equipment": [
+   "cable"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "rear-delts",
+   "upper-back"
+  ],
+  "secondaryMuscles": [],
+  "scores": {
+   "stretch": 3,
+   "stability": 4,
+   "sfr": 5,
+   "technique": 1
+  },
+  "repRange": [
+   12,
+   20
+  ],
+  "alternatives": [
+   24
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 24,
+  "slug": "reverse-pec-deck",
+  "name": "Pec deck inverso",
+  "movementPattern": "rear-delt-fly",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": "neutral",
+  "equipment": [
+   "machine"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "rear-delts"
+  ],
+  "secondaryMuscles": [
+   "upper-back"
+  ],
+  "scores": {
+   "stretch": 3,
+   "stability": 5,
+   "sfr": 5,
+   "technique": 1
+  },
+  "repRange": [
+   12,
+   20
+  ],
+  "alternatives": [
+   23
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 25,
+  "slug": "ez-bar-curl",
+  "name": "Curl con barra Z",
+  "movementPattern": "elbow-flexion",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": "supinated",
+  "equipment": [
+   "ez-bar"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "biceps"
+  ],
+  "secondaryMuscles": [
+   "forearms"
+  ],
+  "scores": {
+   "stretch": 3,
+   "stability": 3,
+   "sfr": 3,
+   "technique": 1
+  },
+  "repRange": [
+   8,
+   12
+  ],
+  "alternatives": [
+   26,
+   28,
+   63
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": {
+   "match": "approximate",
+   "images": [
+    {
+     "url": "https://wger.de/media/exercise-images/74/Bicep-curls-1.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/91/view/"
+    },
+    {
+     "url": "https://wger.de/media/exercise-images/74/Bicep-curls-2.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/91/view/"
+    }
+   ]
+  }
+ },
+ {
+  "id": 26,
+  "slug": "incline-dumbbell-curl",
+  "name": "Curl inclinado con mancuernas",
+  "movementPattern": "elbow-flexion",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": "supinated",
+  "equipment": [
+   "dumbbells",
+   "incline-bench"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "biceps"
+  ],
+  "secondaryMuscles": [],
+  "scores": {
+   "stretch": 5,
+   "stability": 3,
+   "sfr": 4,
+   "technique": 2
+  },
+  "repRange": [
+   8,
+   12
+  ],
+  "alternatives": [
+   25,
+   28
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 27,
+  "slug": "hammer-curl",
+  "name": "Curl martillo",
+  "movementPattern": "elbow-flexion",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": "neutral",
+  "equipment": [
+   "dumbbells"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "biceps",
+   "forearms"
+  ],
+  "secondaryMuscles": [],
+  "scores": {
+   "stretch": 3,
+   "stability": 3,
+   "sfr": 4,
+   "technique": 1
+  },
+  "repRange": [
+   8,
+   12
+  ],
+  "alternatives": [
+   47
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": {
+   "match": "exact",
+   "images": [
+    {
+     "url": "https://wger.de/media/exercise-images/86/Bicep-hammer-curl-1.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/272/view/"
+    },
+    {
+     "url": "https://wger.de/media/exercise-images/86/Bicep-hammer-curl-2.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/272/view/"
+    }
+   ]
+  }
+ },
+ {
+  "id": 28,
+  "slug": "bayesian-cable-curl",
+  "name": "Curl bayesian en polea",
+  "movementPattern": "elbow-flexion",
+  "mechanics": "isolation",
+  "laterality": "unilateral",
+  "grip": "supinated",
+  "equipment": [
+   "cable"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "biceps"
+  ],
+  "secondaryMuscles": [],
+  "scores": {
+   "stretch": 5,
+   "stability": 4,
+   "sfr": 4,
+   "technique": 2
+  },
+  "repRange": [
+   10,
+   15
+  ],
+  "alternatives": [
+   25,
+   26
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 29,
+  "slug": "dumbbell-shrug",
+  "name": "Encogimientos con mancuernas",
+  "movementPattern": "scapular-elevation",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": "neutral",
+  "equipment": [
+   "dumbbells"
+  ],
+  "accessories": [
+   {
+    "slug": "straps",
+    "use": "recommended"
+   }
+  ],
+  "primaryMuscles": [
+   "traps"
+  ],
+  "secondaryMuscles": [
+   "forearms"
+  ],
+  "scores": {
+   "stretch": 2,
+   "stability": 3,
+   "sfr": 4,
+   "technique": 1
+  },
+  "repRange": [
+   10,
+   15
+  ],
+  "alternatives": [
+   48
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": {
+   "match": "exact",
+   "images": [
+    {
+     "url": "https://wger.de/media/exercise-images/151/Dumbbell-shrugs-2.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/572/view/"
+    },
+    {
+     "url": "https://wger.de/media/exercise-images/151/Dumbbell-shrugs-1.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/572/view/"
+    }
+   ]
+  }
+ },
+ {
+  "id": 30,
+  "slug": "hack-squat",
+  "name": "Sentadilla hack",
+  "movementPattern": "squat",
+  "mechanics": "compound",
+  "laterality": "bilateral",
+  "grip": null,
+  "equipment": [
+   "machine"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "quads"
+  ],
+  "secondaryMuscles": [
+   "glutes",
+   "adductors"
+  ],
+  "scores": {
+   "stretch": 4,
+   "stability": 5,
+   "sfr": 4,
+   "technique": 2
+  },
+  "repRange": [
+   6,
+   10
+  ],
+  "alternatives": [
+   31
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 31,
+  "slug": "leg-press-45",
+  "name": "Prensa de piernas 45°",
+  "movementPattern": "squat",
+  "mechanics": "compound",
+  "laterality": "bilateral",
+  "grip": null,
+  "equipment": [
+   "machine"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "quads"
+  ],
+  "secondaryMuscles": [
+   "glutes",
+   "adductors"
+  ],
+  "scores": {
+   "stretch": 4,
+   "stability": 5,
+   "sfr": 4,
+   "technique": 1
+  },
+  "repRange": [
+   10,
+   15
+  ],
+  "alternatives": [
+   30
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": {
+   "match": "approximate",
+   "images": [
+    {
+     "url": "https://wger.de/media/exercise-images/130/Narrow-stance-hack-squats-1-1024x721.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/375/view/"
+    },
+    {
+     "url": "https://wger.de/media/exercise-images/130/Narrow-stance-hack-squats-2-1024x721.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/375/view/"
+    }
+   ]
+  }
+ },
+ {
+  "id": 32,
+  "slug": "leg-extension",
+  "name": "Extensión de piernas",
+  "movementPattern": "knee-extension",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": null,
+  "equipment": [
+   "machine"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "quads"
+  ],
+  "secondaryMuscles": [],
+  "scores": {
+   "stretch": 3,
+   "stability": 5,
+   "sfr": 4,
+   "technique": 1
+  },
+  "repRange": [
+   10,
+   15
+  ],
+  "alternatives": [],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 33,
+  "slug": "romanian-deadlift",
+  "name": "Peso muerto rumano",
+  "movementPattern": "hip-hinge",
+  "mechanics": "compound",
+  "laterality": "bilateral",
+  "grip": "pronated",
+  "equipment": [
+   "barbell"
+  ],
+  "accessories": [
+   {
+    "slug": "straps",
+    "use": "recommended"
+   }
+  ],
+  "primaryMuscles": [
+   "hamstrings",
+   "glutes"
+  ],
+  "secondaryMuscles": [
+   "lower-back",
+   "forearms"
+  ],
+  "scores": {
+   "stretch": 5,
+   "stability": 3,
+   "sfr": 3,
+   "technique": 4
+  },
+  "repRange": [
+   6,
+   10
+  ],
+  "alternatives": [
+   49
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 34,
+  "slug": "lying-leg-curl",
+  "name": "Curl femoral acostado",
+  "movementPattern": "knee-flexion",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": null,
+  "equipment": [
+   "machine"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "hamstrings"
+  ],
+  "secondaryMuscles": [],
+  "scores": {
+   "stretch": 3,
+   "stability": 4,
+   "sfr": 4,
+   "technique": 1
+  },
+  "repRange": [
+   10,
+   15
+  ],
+  "alternatives": [
+   35
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": {
+   "match": "exact",
+   "images": [
+    {
+     "url": "https://wger.de/media/exercise-images/154/lying-leg-curl-machine-large-1.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/365/view/"
+    },
+    {
+     "url": "https://wger.de/media/exercise-images/154/lying-leg-curl-machine-large-2.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/365/view/"
+    }
+   ]
+  }
+ },
+ {
+  "id": 35,
+  "slug": "seated-leg-curl",
+  "name": "Curl femoral sentado",
+  "movementPattern": "knee-flexion",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": null,
+  "equipment": [
+   "machine"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "hamstrings"
+  ],
+  "secondaryMuscles": [],
+  "scores": {
+   "stretch": 5,
+   "stability": 5,
+   "sfr": 5,
+   "technique": 1
+  },
+  "repRange": [
+   10,
+   15
+  ],
+  "alternatives": [
+   34
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": {
+   "match": "exact",
+   "images": [
+    {
+     "url": "https://wger.de/media/exercise-images/117/seated-leg-curl-large-1.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/366/view/"
+    },
+    {
+     "url": "https://wger.de/media/exercise-images/117/seated-leg-curl-large-2.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/366/view/"
+    }
+   ]
+  }
+ },
+ {
+  "id": 36,
+  "slug": "smith-bulgarian-split-squat",
+  "name": "Sentadilla búlgara en Smith",
+  "movementPattern": "lunge",
+  "mechanics": "compound",
+  "laterality": "unilateral",
+  "grip": null,
+  "equipment": [
+   "smith-machine",
+   "flat-bench"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "quads",
+   "glutes"
+  ],
+  "secondaryMuscles": [
+   "adductors"
+  ],
+  "scores": {
+   "stretch": 5,
+   "stability": 3,
+   "sfr": 3,
+   "technique": 3
+  },
+  "repRange": [
+   8,
+   12
+  ],
+  "alternatives": [
+   50
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 37,
+  "slug": "barbell-hip-thrust",
+  "name": "Hip thrust con barra",
+  "movementPattern": "hip-extension",
+  "mechanics": "compound",
+  "laterality": "bilateral",
+  "grip": null,
+  "equipment": [
+   "barbell",
+   "flat-bench"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "glutes"
+  ],
+  "secondaryMuscles": [
+   "hamstrings",
+   "adductors"
+  ],
+  "scores": {
+   "stretch": 3,
+   "stability": 4,
+   "sfr": 4,
+   "technique": 2
+  },
+  "repRange": [
+   8,
+   12
+  ],
+  "alternatives": [
+   51,
+   55
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 38,
+  "slug": "standing-calf-raise",
+  "name": "Elevación de talones de pie",
+  "movementPattern": "calf-raise",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": null,
+  "equipment": [
+   "machine"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "calves"
+  ],
+  "secondaryMuscles": [],
+  "scores": {
+   "stretch": 5,
+   "stability": 4,
+   "sfr": 4,
+   "technique": 1
+  },
+  "repRange": [
+   8,
+   15
+  ],
+  "alternatives": [
+   52
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 39,
+  "slug": "seated-calf-raise",
+  "name": "Elevación de talones sentado",
+  "movementPattern": "calf-raise",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": null,
+  "equipment": [
+   "machine"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "calves"
+  ],
+  "secondaryMuscles": [],
+  "scores": {
+   "stretch": 4,
+   "stability": 5,
+   "sfr": 5,
+   "technique": 1
+  },
+  "repRange": [
+   12,
+   20
+  ],
+  "alternatives": [
+   53
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 40,
+  "slug": "cable-crunch",
+  "name": "Crunch en polea",
+  "movementPattern": "spinal-flexion",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": "neutral",
+  "equipment": [
+   "cable"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "abs"
+  ],
+  "secondaryMuscles": [],
+  "scores": {
+   "stretch": 3,
+   "stability": 3,
+   "sfr": 4,
+   "technique": 1
+  },
+  "repRange": [
+   10,
+   15
+  ],
+  "alternatives": [
+   57
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 41,
+  "slug": "hanging-leg-raise",
+  "name": "Elevación de piernas colgado",
+  "movementPattern": "hip-flexion",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": "pronated",
+  "equipment": [
+   "pull-up-bar"
+  ],
+  "accessories": [
+   {
+    "slug": "straps",
+    "use": "optional"
+   }
+  ],
+  "primaryMuscles": [
+   "abs"
+  ],
+  "secondaryMuscles": [
+   "forearms"
+  ],
+  "scores": {
+   "stretch": 3,
+   "stability": 2,
+   "sfr": 3,
+   "technique": 3
+  },
+  "repRange": [
+   10,
+   15
+  ],
+  "alternatives": [],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 42,
+  "slug": "incline-dumbbell-fly",
+  "name": "Aperturas inclinadas con mancuernas",
+  "movementPattern": "chest-fly",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": "neutral",
+  "equipment": [
+   "dumbbells",
+   "incline-bench"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "chest"
+  ],
+  "secondaryMuscles": [
+   "front-delts"
+  ],
+  "scores": {
+   "stretch": 5,
+   "stability": 3,
+   "sfr": 3,
+   "technique": 2
+  },
+  "repRange": [
+   10,
+   15
+  ],
+  "alternatives": [
+   5
+  ],
+  "notes": "Mismo ángulo superior que el cruce en polea de abajo hacia arriba.",
+  "chestRegion": "upper",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 43,
+  "slug": "reverse-ez-curl",
+  "name": "Curl inverso con barra Z",
+  "movementPattern": "elbow-flexion",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": "pronated",
+  "equipment": [
+   "ez-bar"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "forearms"
+  ],
+  "secondaryMuscles": [
+   "biceps"
+  ],
+  "scores": {
+   "stretch": 3,
+   "stability": 3,
+   "sfr": 3,
+   "technique": 1
+  },
+  "repRange": [
+   10,
+   15
+  ],
+  "alternatives": [
+   54
+  ],
+  "notes": "Braquiorradial y antebrazo; sin straps, el agarre es el estímulo.",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 44,
+  "slug": "mid-cable-crossover",
+  "name": "Cruce en polea a media altura",
+  "movementPattern": "chest-fly",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": "neutral",
+  "equipment": [
+   "cable"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "chest"
+  ],
+  "secondaryMuscles": [
+   "front-delts"
+  ],
+  "scores": {
+   "stretch": 4,
+   "stability": 3,
+   "sfr": 4,
+   "technique": 2
+  },
+  "repRange": [
+   10,
+   15
+  ],
+  "alternatives": [
+   6
+  ],
+  "notes": "",
+  "chestRegion": "mid",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 45,
+  "slug": "flat-dumbbell-press",
+  "name": "Press plano con mancuernas",
+  "movementPattern": "horizontal-push",
+  "mechanics": "compound",
+  "laterality": "bilateral",
+  "grip": "neutral",
+  "equipment": [
+   "dumbbells",
+   "flat-bench"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "chest"
+  ],
+  "secondaryMuscles": [
+   "front-delts",
+   "triceps"
+  ],
+  "scores": {
+   "stretch": 4,
+   "stability": 3,
+   "sfr": 4,
+   "technique": 2
+  },
+  "repRange": [
+   6,
+   10
+  ],
+  "alternatives": [
+   2,
+   3,
+   14
+  ],
+  "notes": "",
+  "chestRegion": "mid",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": {
+   "match": "exact",
+   "images": [
+    {
+     "url": "https://wger.de/media/exercise-images/97/Dumbbell-bench-press-1.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/75/view/"
+    },
+    {
+     "url": "https://wger.de/media/exercise-images/97/Dumbbell-bench-press-2.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/75/view/"
+    }
+   ]
+  }
+ },
+ {
+  "id": 46,
+  "slug": "dumbbell-pullover",
+  "name": "Pullover con mancuerna",
+  "movementPattern": "lat-isolation",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": "neutral",
+  "equipment": [
+   "dumbbells",
+   "flat-bench"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "lats"
+  ],
+  "secondaryMuscles": [
+   "chest"
+  ],
+  "scores": {
+   "stretch": 5,
+   "stability": 3,
+   "sfr": 3,
+   "technique": 2
+  },
+  "repRange": [
+   10,
+   15
+  ],
+  "alternatives": [
+   22
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 47,
+  "slug": "cable-rope-hammer-curl",
+  "name": "Curl martillo en polea con cuerda",
+  "movementPattern": "elbow-flexion",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": "neutral",
+  "equipment": [
+   "cable"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "biceps",
+   "forearms"
+  ],
+  "secondaryMuscles": [],
+  "scores": {
+   "stretch": 3,
+   "stability": 4,
+   "sfr": 4,
+   "technique": 1
+  },
+  "repRange": [
+   10,
+   15
+  ],
+  "alternatives": [
+   27
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": {
+   "match": "approximate",
+   "images": [
+    {
+     "url": "https://wger.de/media/exercise-images/138/Hammer-curls-with-rope-1.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/275/view/"
+    },
+    {
+     "url": "https://wger.de/media/exercise-images/138/Hammer-curls-with-rope-2.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/275/view/"
+    }
+   ]
+  }
+ },
+ {
+  "id": 48,
+  "slug": "smith-shrug",
+  "name": "Encogimientos en Smith",
+  "movementPattern": "scapular-elevation",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": "pronated",
+  "equipment": [
+   "smith-machine"
+  ],
+  "accessories": [
+   {
+    "slug": "straps",
+    "use": "recommended"
+   }
+  ],
+  "primaryMuscles": [
+   "traps"
+  ],
+  "secondaryMuscles": [
+   "forearms"
+  ],
+  "scores": {
+   "stretch": 2,
+   "stability": 4,
+   "sfr": 3,
+   "technique": 1
+  },
+  "repRange": [
+   10,
+   15
+  ],
+  "alternatives": [
+   29
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 49,
+  "slug": "dumbbell-romanian-deadlift",
+  "name": "Peso muerto rumano con mancuernas",
+  "movementPattern": "hip-hinge",
+  "mechanics": "compound",
+  "laterality": "bilateral",
+  "grip": "neutral",
+  "equipment": [
+   "dumbbells"
+  ],
+  "accessories": [
+   {
+    "slug": "straps",
+    "use": "recommended"
+   }
+  ],
+  "primaryMuscles": [
+   "hamstrings",
+   "glutes"
+  ],
+  "secondaryMuscles": [
+   "lower-back",
+   "forearms"
+  ],
+  "scores": {
+   "stretch": 5,
+   "stability": 3,
+   "sfr": 3,
+   "technique": 3
+  },
+  "repRange": [
+   8,
+   12
+  ],
+  "alternatives": [
+   33
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 50,
+  "slug": "dumbbell-walking-lunge",
+  "name": "Zancadas con mancuernas",
+  "movementPattern": "lunge",
+  "mechanics": "compound",
+  "laterality": "unilateral",
+  "grip": "neutral",
+  "equipment": [
+   "dumbbells"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "quads",
+   "glutes"
+  ],
+  "secondaryMuscles": [
+   "adductors",
+   "hamstrings"
+  ],
+  "scores": {
+   "stretch": 4,
+   "stability": 2,
+   "sfr": 3,
+   "technique": 3
+  },
+  "repRange": [
+   8,
+   12
+  ],
+  "alternatives": [
+   36
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 51,
+  "slug": "smith-glute-bridge",
+  "name": "Puente de glúteo en Smith",
+  "movementPattern": "hip-extension",
+  "mechanics": "compound",
+  "laterality": "bilateral",
+  "grip": null,
+  "equipment": [
+   "smith-machine"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "glutes"
+  ],
+  "secondaryMuscles": [
+   "hamstrings"
+  ],
+  "scores": {
+   "stretch": 3,
+   "stability": 4,
+   "sfr": 4,
+   "technique": 2
+  },
+  "repRange": [
+   8,
+   12
+  ],
+  "alternatives": [
+   37,
+   55
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 52,
+  "slug": "smith-standing-calf-raise",
+  "name": "Elevación de talones de pie en Smith",
+  "movementPattern": "calf-raise",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": null,
+  "equipment": [
+   "smith-machine"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "calves"
+  ],
+  "secondaryMuscles": [],
+  "scores": {
+   "stretch": 5,
+   "stability": 3,
+   "sfr": 3,
+   "technique": 1
+  },
+  "repRange": [
+   8,
+   15
+  ],
+  "alternatives": [
+   38
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 53,
+  "slug": "dumbbell-seated-calf-raise",
+  "name": "Elevación de talones sentado con mancuerna",
+  "movementPattern": "calf-raise",
+  "mechanics": "isolation",
+  "laterality": "unilateral",
+  "grip": null,
+  "equipment": [
+   "dumbbells",
+   "bench"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "calves"
+  ],
+  "secondaryMuscles": [],
+  "scores": {
+   "stretch": 4,
+   "stability": 3,
+   "sfr": 3,
+   "technique": 1
+  },
+  "repRange": [
+   12,
+   20
+  ],
+  "alternatives": [
+   39
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 54,
+  "slug": "cable-reverse-curl",
+  "name": "Curl inverso en polea",
+  "movementPattern": "elbow-flexion",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": "pronated",
+  "equipment": [
+   "cable"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "forearms"
+  ],
+  "secondaryMuscles": [
+   "biceps"
+  ],
+  "scores": {
+   "stretch": 3,
+   "stability": 4,
+   "sfr": 4,
+   "technique": 1
+  },
+  "repRange": [
+   10,
+   15
+  ],
+  "alternatives": [
+   43
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 55,
+  "slug": "hip-thrust-machine",
+  "name": "Hip thrust en máquina",
+  "movementPattern": "hip-extension",
+  "mechanics": "compound",
+  "laterality": "bilateral",
+  "grip": null,
+  "equipment": [
+   "machine"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "glutes"
+  ],
+  "secondaryMuscles": [
+   "hamstrings",
+   "adductors"
+  ],
+  "scores": {
+   "stretch": 3,
+   "stability": 5,
+   "sfr": 4,
+   "technique": 1
+  },
+  "repRange": [
+   8,
+   12
+  ],
+  "alternatives": [
+   37,
+   51
+  ],
+  "notes": "",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 56,
+  "slug": "plank",
+  "name": "Plancha",
+  "movementPattern": "anti-extension",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": null,
+  "equipment": [
+   "bodyweight"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "abs"
+  ],
+  "secondaryMuscles": [
+   "front-delts"
+  ],
+  "scores": {
+   "stretch": 1,
+   "stability": 4,
+   "sfr": 3,
+   "technique": 1
+  },
+  "repRange": [
+   30,
+   60
+  ],
+  "alternatives": [],
+  "notes": "Isométrico: mantén la posición sin que se hunda la cadera. Series por tiempo en segundos; detente cuando pierdas la forma.",
+  "scoresSource": "author-heuristic",
+  "repUnit": "seconds",
+  "media": null
+ },
+ {
+  "id": 57,
+  "slug": "machine-crunch",
+  "name": "Crunch abdominal en máquina",
+  "movementPattern": "spinal-flexion",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": null,
+  "equipment": [
+   "machine"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "abs"
+  ],
+  "secondaryMuscles": [],
+  "scores": {
+   "stretch": 3,
+   "stability": 5,
+   "sfr": 4,
+   "technique": 1
+  },
+  "repRange": [
+   10,
+   15
+  ],
+  "alternatives": [
+   40
+  ],
+  "notes": "Flexiona el tronco sin jalar con los brazos. Sube la carga cuando llegues al tope del rango.",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": {
+   "match": "approximate",
+   "images": [
+    {
+     "url": "https://wger.de/media/exercise-images/91/Crunches-2.png",
+     "author": "Everkinetic",
+     "license": "CC-BY-SA-3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "sourceUrl": "https://wger.de/en/exercise/167/view/"
+    }
+   ]
+  }
+ },
+ {
+  "id": 58,
+  "slug": "assisted-pull-up-machine",
+  "name": "Dominadas asistidas en máquina",
+  "movementPattern": "vertical-pull",
+  "mechanics": "compound",
+  "laterality": "bilateral",
+  "grip": "pronated",
+  "equipment": [
+   "assisted-machine"
+  ],
+  "accessories": [
+   {
+    "slug": "straps",
+    "use": "optional"
+   }
+  ],
+  "primaryMuscles": [
+   "lats"
+  ],
+  "secondaryMuscles": [
+   "biceps",
+   "upper-back"
+  ],
+  "scores": {
+   "stretch": 5,
+   "stability": 4,
+   "sfr": 4,
+   "technique": 2
+  },
+  "repRange": [
+   8,
+   12
+  ],
+  "alternatives": [
+   15,
+   16,
+   17
+  ],
+  "notes": "Ajusta el contrapeso para llegar a 8-12 repeticiones con RIR 1-2. Baja la ayuda en el mínimo escalón cuando llegues al tope del rango; con 10-15 kg de ayuda o menos, prueba la versión libre.",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 59,
+  "slug": "assisted-dip-machine",
+  "name": "Fondos asistidos en máquina",
+  "movementPattern": "dip",
+  "mechanics": "compound",
+  "laterality": "bilateral",
+  "grip": "neutral",
+  "equipment": [
+   "assisted-machine"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "chest",
+   "triceps"
+  ],
+  "secondaryMuscles": [
+   "front-delts"
+  ],
+  "scores": {
+   "stretch": 4,
+   "stability": 4,
+   "sfr": 3,
+   "technique": 2
+  },
+  "repRange": [
+   8,
+   12
+  ],
+  "alternatives": [
+   14
+  ],
+  "notes": "Ajusta el contrapeso para llegar a 8-12 repeticiones con RIR 1-2. Baja la ayuda en el mínimo escalón cuando llegues al tope del rango; con 10-15 kg de ayuda o menos, prueba la versión libre.",
+  "chestRegion": "mid",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 60,
+  "slug": "hip-abductor-machine",
+  "name": "Abductores en máquina",
+  "movementPattern": "hip-abduction",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": null,
+  "equipment": [
+   "machine"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "glutes"
+  ],
+  "secondaryMuscles": [],
+  "scores": {
+   "stretch": 2,
+   "stability": 5,
+   "sfr": 3,
+   "technique": 1
+  },
+  "repRange": [
+   12,
+   20
+  ],
+  "alternatives": [],
+  "notes": "Siéntate con la espalda apoyada y abre las piernas sin balancear el tronco. Sube la carga cuando llegues al tope del rango.",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 61,
+  "slug": "hip-adductor-machine",
+  "name": "Aductores en máquina",
+  "movementPattern": "hip-adduction",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": null,
+  "equipment": [
+   "machine"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "adductors"
+  ],
+  "secondaryMuscles": [],
+  "scores": {
+   "stretch": 3,
+   "stability": 5,
+   "sfr": 3,
+   "technique": 1
+  },
+  "repRange": [
+   10,
+   15
+  ],
+  "alternatives": [],
+  "notes": "Siéntate con la espalda apoyada y cierra las piernas con control, sin rebotar. Sube la carga cuando llegues al tope del rango.",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 63,
+  "slug": "machine-bicep-curl",
+  "name": "Curl de bíceps en máquina",
+  "movementPattern": "elbow-flexion",
+  "mechanics": "isolation",
+  "laterality": "bilateral",
+  "grip": "supinated",
+  "equipment": [
+   "machine"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "biceps"
+  ],
+  "secondaryMuscles": [
+   "forearms"
+  ],
+  "scores": {
+   "stretch": 2,
+   "stability": 5,
+   "sfr": 4,
+   "technique": 1
+  },
+  "repRange": [
+   10,
+   15
+  ],
+  "alternatives": [
+   25
+  ],
+  "notes": "Sentado con apoyo para los brazos. El estiramiento abajo depende de la máquina; si el recorrido es corto, úsalo como complemento del curl inclinado y del bayesian. Solo en el catálogo; no está en la rutina.",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ }
+]

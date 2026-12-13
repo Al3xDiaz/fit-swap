@@ -10,9 +10,15 @@ import javax.inject.Singleton
 @Singleton
 class RoomSubstituteRepository @Inject constructor(private val substituteDao: SubstituteDao) : SubstituteRepository {
 
+    /**
+     * Alternativas del catálogo (aristas simétricas de `exercise_alternatives`, en orden por nombre)
+     * primero, y después los sustitutos por grupo heredados (`substitute_links`), sin repetir.
+     */
     override suspend fun substitutesFor(exerciseId: String): List<Exercise> {
+        val alternatives = substituteDao.alternativesFor(exerciseId).map { it.toDomain() }
         val groupIds = substituteDao.groupsFor(exerciseId)
-        if (groupIds.isEmpty()) return emptyList()
-        return substituteDao.exercisesInGroups(groupIds, excludingExerciseId = exerciseId).map { it.toDomain() }
+        val grouped = if (groupIds.isEmpty()) emptyList()
+        else substituteDao.exercisesInGroups(groupIds, excludingExerciseId = exerciseId).map { it.toDomain() }
+        return (alternatives + grouped).distinctBy { it.id }
     }
 }

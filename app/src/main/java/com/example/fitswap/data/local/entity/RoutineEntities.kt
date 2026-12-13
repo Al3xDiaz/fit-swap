@@ -4,10 +4,12 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.example.fitswap.domain.model.CardioPhase
 import com.example.fitswap.domain.model.Exercise
 import com.example.fitswap.domain.model.Routine
 import com.example.fitswap.domain.model.RoutineDay
 import com.example.fitswap.domain.model.RoutineExercise
+import com.example.fitswap.domain.model.WarmupStage
 import java.time.DayOfWeek
 
 @Entity(tableName = "routines")
@@ -67,7 +69,35 @@ data class RoutineExerciseEntity(
     val usesStraps: Boolean,
     val notes: String?,
     val orderIndex: Int,
+    val repsMin: Int? = null,
+    val repsMax: Int? = null,
+    val rirMin: Int? = null,
+    val rirMax: Int? = null,
+    val lastSetRir: Int? = null,
+    val restSeconds: Int? = null,
+    /** Series de calentamiento como "reps@pct;reps@pct" (ver [encodeWarmupStages]). */
+    val warmupStages: String? = null,
+    /** Fases de cardio como "fase:min:rpe;..." (ver [encodeCardioPhases]). */
+    val cardioPhases: String? = null,
 )
+
+internal fun List<WarmupStage>.encodeWarmupStages(): String? =
+    takeIf { it.isNotEmpty() }?.joinToString(";") { "${it.reps}@${it.pctWorking}" }
+
+internal fun String?.decodeWarmupStages(): List<WarmupStage> =
+    this?.split(";")?.mapNotNull { part ->
+        val (reps, pct) = part.split("@").takeIf { it.size == 2 } ?: return@mapNotNull null
+        WarmupStage(reps.toIntOrNull() ?: return@mapNotNull null, pct.toIntOrNull() ?: return@mapNotNull null)
+    }.orEmpty()
+
+internal fun List<CardioPhase>.encodeCardioPhases(): String? =
+    takeIf { it.isNotEmpty() }?.joinToString(";") { "${it.phase}:${it.min}:${it.rpe}" }
+
+internal fun String?.decodeCardioPhases(): List<CardioPhase> =
+    this?.split(";")?.mapNotNull { part ->
+        val p = part.split(":").takeIf { it.size == 3 } ?: return@mapNotNull null
+        CardioPhase(p[0], p[1].toIntOrNull() ?: return@mapNotNull null, p[2].toIntOrNull() ?: return@mapNotNull null)
+    }.orEmpty()
 
 fun RoutineExerciseEntity.toDomain(exercise: Exercise): RoutineExercise = RoutineExercise(
     id = id,
@@ -79,6 +109,14 @@ fun RoutineExerciseEntity.toDomain(exercise: Exercise): RoutineExercise = Routin
     restLabel = restLabel,
     usesStraps = usesStraps,
     notes = notes,
+    repsMin = repsMin,
+    repsMax = repsMax,
+    rirMin = rirMin,
+    rirMax = rirMax,
+    lastSetRir = lastSetRir,
+    restSeconds = restSeconds,
+    warmupStages = warmupStages.decodeWarmupStages(),
+    cardioPhases = cardioPhases.decodeCardioPhases(),
 )
 
 fun RoutineDayEntity.toDomain(exercises: List<RoutineExercise>): RoutineDay = RoutineDay(
@@ -129,6 +167,14 @@ fun Routine.toEntities(): Triple<RoutineEntity, List<RoutineDayEntity>, List<Rou
                 usesStraps = routineExercise.usesStraps,
                 notes = routineExercise.notes,
                 orderIndex = exerciseIndex,
+                repsMin = routineExercise.repsMin,
+                repsMax = routineExercise.repsMax,
+                rirMin = routineExercise.rirMin,
+                rirMax = routineExercise.rirMax,
+                lastSetRir = routineExercise.lastSetRir,
+                restSeconds = routineExercise.restSeconds,
+                warmupStages = routineExercise.warmupStages.encodeWarmupStages(),
+                cardioPhases = routineExercise.cardioPhases.encodeCardioPhases(),
             )
         }
     }

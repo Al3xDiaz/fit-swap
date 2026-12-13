@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import com.example.fitswap.data.local.entity.ExerciseAlternativeEntity
 import com.example.fitswap.data.local.entity.ExerciseEntity
 import com.example.fitswap.data.local.entity.SubstituteLinkEntity
 
@@ -29,4 +30,20 @@ interface SubstituteDao {
 
     @Query("DELETE FROM substitute_links WHERE exerciseId = :exerciseId")
     suspend fun deleteAllForExercise(exerciseId: String)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertAlternatives(alternatives: List<ExerciseAlternativeEntity>)
+
+    @Query("DELETE FROM exercise_alternatives WHERE exerciseId IN (:exerciseIds)")
+    suspend fun deleteAlternativesFor(exerciseIds: List<String>)
+
+    @Query(
+        """
+        SELECT e.* FROM exercises e
+        INNER JOIN exercise_alternatives a ON a.altExerciseId = e.id
+        WHERE a.exerciseId = :exerciseId
+        ORDER BY e.name
+        """
+    )
+    suspend fun alternativesFor(exerciseId: String): List<ExerciseEntity>
 }

@@ -18,7 +18,9 @@ import java.time.LocalDate
             onDelete = ForeignKey.CASCADE,
         ),
     ],
-    indices = [Index("exerciseId")],
+    // Compuesto (exerciseId, type, date) para `lastEffectivePoint` y el historial por ejercicio;
+    // `date` solo para los borrados/consultas por día (ver HistoryDao).
+    indices = [Index("exerciseId", "type", "date"), Index("date")],
 )
 data class HistoryPointEntity(
     @PrimaryKey val id: String,

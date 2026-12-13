@@ -1,0 +1,104 @@
+[
+ {
+  "id": 1,
+  "slug": "chest",
+  "name": "Pecho",
+  "group": "push"
+ },
+ {
+  "id": 2,
+  "slug": "front-delts",
+  "name": "Deltoides anterior",
+  "group": "push"
+ },
+ {
+  "id": 3,
+  "slug": "side-delts",
+  "name": "Deltoides lateral",
+  "group": "push"
+ },
+ {
+  "id": 4,
+  "slug": "rear-delts",
+  "name": "Deltoides posterior",
+  "group": "pull"
+ },
+ {
+  "id": 5,
+  "slug": "triceps",
+  "name": "Tríceps",
+  "group": "push"
+ },
+ {
+  "id": 6,
+  "slug": "biceps",
+  "name": "Bíceps",
+  "group": "pull"
+ },
+ {
+  "id": 7,
+  "slug": "forearms",
+  "name": "Antebrazos",
+  "group": "pull"
+ },
+ {
+  "id": 8,
+  "slug": "lats",
+  "name": "Dorsal ancho",
+  "group": "pull"
+ },
+ {
+  "id": 9,
+  "slug": "upper-back",
+  "name": "Espalda alta (romboides/trapecio medio)",
+  "group": "pull"
+ },
+ {
+  "id": 10,
+  "slug": "traps",
+  "name": "Trapecio superior",
+  "group": "pull"
+ },
+ {
+  "id": 11,
+  "slug": "lower-back",
+  "name": "Lumbar",
+  "group": "pull"
+ },
+ {
+  "id": 12,
+  "slug": "quads",
+  "name": "Cuádriceps",
+  "group": "legs"
+ },
+ {
+  "id": 13,
+  "slug": "hamstrings",
+  "name": "Isquiotibiales",
+  "group": "legs"
+ },
+ {
+  "id": 14,
+  "slug": "glutes",
+  "name": "Glúteos",
+  "group": "legs"
+ },
+ {
+  "id": 15,
+  "slug": "calves",
+  "name": "Pantorrillas",
+  "group": "legs"
+ },
+ {
+  "id": 16,
+  "slug": "adductors",
+  "name": "Aductores",
+  "group": "legs"
+ },
+ {
+  "id": 17,
+  "slug": "abs",
+  "name": "Abdomen",
+  "group": "core"
+ }
+]
