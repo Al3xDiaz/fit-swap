@@ -1,5 +1,6 @@
 package com.example.fitswap.ui.screens.measurements
 
+import com.example.fitswap.ui.components.NumericTextField
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -142,8 +143,6 @@ private fun MeasurementFormStep(
     onBack: () -> Unit,
     onSave: () -> Unit,
 ) {
-    val decimalKeyboard = KeyboardOptions(keyboardType = KeyboardType.Decimal)
-
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -153,91 +152,104 @@ private fun MeasurementFormStep(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text("Medición de hoy", style = MaterialTheme.typography.titleMedium)
-        OutlinedTextField(
-            value = uiState.weightKg,
-            onValueChange = viewModel::onWeightChanged,
-            label = { Text("Peso (kg)") },
-            keyboardOptions = decimalKeyboard,
+        // Límites: peso (kg) y circunferencias (cm) con 3 cifras enteras y 1 decimal.
+        NumericTextField(
+            text = uiState.weightKg,
+            onTextChange = viewModel::onWeightChanged,
+            label = "Peso (kg)",
+            maxIntDigits = 3,
+            maxDecimals = 1,
             modifier = Modifier.testTag("weightField")
         )
 
         uiState.selectedFields.forEach { field ->
             when (field) {
-                MeasurementField.NECK -> OutlinedTextField(
-                    value = uiState.neckCm,
-                    onValueChange = viewModel::onNeckChanged,
-                    label = { Text("Cuello (cm)") },
-                    keyboardOptions = decimalKeyboard,
+                MeasurementField.NECK -> NumericTextField(
+                    text = uiState.neckCm,
+                    onTextChange = viewModel::onNeckChanged,
+                    label = "Cuello (cm)",
+                    maxIntDigits = 3,
+                    maxDecimals = 1,
                     modifier = Modifier.testTag("neckField")
                 )
-                MeasurementField.WAIST -> OutlinedTextField(
-                    value = uiState.waistCm,
-                    onValueChange = viewModel::onWaistChanged,
-                    label = { Text("Cintura (cm)") },
-                    keyboardOptions = decimalKeyboard,
+                MeasurementField.WAIST -> NumericTextField(
+                    text = uiState.waistCm,
+                    onTextChange = viewModel::onWaistChanged,
+                    label = "Cintura (cm)",
+                    maxIntDigits = 3,
+                    maxDecimals = 1,
                     modifier = Modifier.testTag("waistField")
                 )
-                MeasurementField.HIP -> OutlinedTextField(
-                    value = uiState.hipCm,
-                    onValueChange = viewModel::onHipChanged,
-                    label = { Text("Cadera (cm)") },
-                    keyboardOptions = decimalKeyboard,
+                MeasurementField.HIP -> NumericTextField(
+                    text = uiState.hipCm,
+                    onTextChange = viewModel::onHipChanged,
+                    label = "Cadera (cm)",
+                    maxIntDigits = 3,
+                    maxDecimals = 1,
                     modifier = Modifier.testTag("hipField")
                 )
-                MeasurementField.CHEST -> OutlinedTextField(
-                    value = uiState.chestCm,
-                    onValueChange = viewModel::onChestChanged,
-                    label = { Text("Pecho (cm)") },
-                    keyboardOptions = decimalKeyboard,
+                MeasurementField.CHEST -> NumericTextField(
+                    text = uiState.chestCm,
+                    onTextChange = viewModel::onChestChanged,
+                    label = "Pecho (cm)",
+                    maxIntDigits = 3,
+                    maxDecimals = 1,
                     modifier = Modifier.testTag("chestField")
                 )
-                MeasurementField.ARM -> OutlinedTextField(
-                    value = uiState.armCm,
-                    onValueChange = viewModel::onArmChanged,
-                    label = { Text("Brazo (cm)") },
-                    keyboardOptions = decimalKeyboard,
+                MeasurementField.ARM -> NumericTextField(
+                    text = uiState.armCm,
+                    onTextChange = viewModel::onArmChanged,
+                    label = "Brazo (cm)",
+                    maxIntDigits = 3,
+                    maxDecimals = 1,
                     modifier = Modifier.testTag("armField")
                 )
-                MeasurementField.LEG -> OutlinedTextField(
-                    value = uiState.legCm,
-                    onValueChange = viewModel::onLegChanged,
-                    label = { Text("Pierna (cm)") },
-                    keyboardOptions = decimalKeyboard,
+                MeasurementField.LEG -> NumericTextField(
+                    text = uiState.legCm,
+                    onTextChange = viewModel::onLegChanged,
+                    label = "Pierna (cm)",
+                    maxIntDigits = 3,
+                    maxDecimals = 1,
                     modifier = Modifier.testTag("legField")
                 )
-                MeasurementField.CALF -> OutlinedTextField(
-                    value = uiState.calfCm,
-                    onValueChange = viewModel::onCalfChanged,
-                    label = { Text("Pantorrilla (cm)") },
-                    keyboardOptions = decimalKeyboard,
+                MeasurementField.CALF -> NumericTextField(
+                    text = uiState.calfCm,
+                    onTextChange = viewModel::onCalfChanged,
+                    label = "Pantorrilla (cm)",
+                    maxIntDigits = 3,
+                    maxDecimals = 1,
                     modifier = Modifier.testTag("calfField")
                 )
-                MeasurementField.GLUTE -> OutlinedTextField(
-                    value = uiState.gluteCm,
-                    onValueChange = viewModel::onGluteChanged,
-                    label = { Text("Glúteo (cm)") },
-                    keyboardOptions = decimalKeyboard,
+                MeasurementField.GLUTE -> NumericTextField(
+                    text = uiState.gluteCm,
+                    onTextChange = viewModel::onGluteChanged,
+                    label = "Glúteo (cm)",
+                    maxIntDigits = 3,
+                    maxDecimals = 1,
                     modifier = Modifier.testTag("gluteField")
                 )
-                MeasurementField.FOREARM -> OutlinedTextField(
-                    value = uiState.forearmCm,
-                    onValueChange = viewModel::onForearmChanged,
-                    label = { Text("Antebrazo (cm)") },
-                    keyboardOptions = decimalKeyboard,
+                MeasurementField.FOREARM -> NumericTextField(
+                    text = uiState.forearmCm,
+                    onTextChange = viewModel::onForearmChanged,
+                    label = "Antebrazo (cm)",
+                    maxIntDigits = 3,
+                    maxDecimals = 1,
                     modifier = Modifier.testTag("forearmField")
                 )
-                MeasurementField.SHOULDER -> OutlinedTextField(
-                    value = uiState.shoulderCm,
-                    onValueChange = viewModel::onShoulderChanged,
-                    label = { Text("Hombro (cm)") },
-                    keyboardOptions = decimalKeyboard,
+                MeasurementField.SHOULDER -> NumericTextField(
+                    text = uiState.shoulderCm,
+                    onTextChange = viewModel::onShoulderChanged,
+                    label = "Hombro (cm)",
+                    maxIntDigits = 3,
+                    maxDecimals = 1,
                     modifier = Modifier.testTag("shoulderField")
                 )
-                MeasurementField.WRIST -> OutlinedTextField(
-                    value = uiState.wristCm,
-                    onValueChange = viewModel::onWristChanged,
-                    label = { Text("Muñeca (cm)") },
-                    keyboardOptions = decimalKeyboard,
+                MeasurementField.WRIST -> NumericTextField(
+                    text = uiState.wristCm,
+                    onTextChange = viewModel::onWristChanged,
+                    label = "Muñeca (cm)",
+                    maxIntDigits = 3,
+                    maxDecimals = 1,
                     modifier = Modifier.testTag("wristField")
                 )
             }

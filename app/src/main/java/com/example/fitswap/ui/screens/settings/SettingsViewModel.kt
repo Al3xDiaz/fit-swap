@@ -13,11 +13,15 @@ import com.example.fitswap.domain.model.UiDensity
 import com.example.fitswap.domain.model.UnitSystem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
@@ -55,17 +59,47 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { settingsRepository.updateAlertsEnabled(enabled) }
     }
 
+    /** Las escrituras del perfil leen-modifican-escriben; el mutex las serializa en orden de llegada
+     * para que dos cambios seguidos (p. ej. teclear "1", "16", "160") no se pisen entre sí. */
+    private val profileMutex = Mutex()
+
     fun onSexSelected(sex: BiologicalSex) {
         viewModelScope.launch {
-            val current = bodyProfileRepository.observeProfile().first()
-            bodyProfileRepository.updateProfile(current.copy(biologicalSex = sex))
+            profileMutex.withLock {
+                val current = bodyProfileRepository.observeProfile().first()
+                bodyProfileRepository.updateProfile(current.copy(biologicalSex = sex))
+            }
         }
     }
 
-    fun onHeightChanged(heightCm: Double) {
-        viewModelScope.launch {
-            val current = bodyProfileRepository.observeProfile().first()
-            bodyProfileRepository.updateProfile(current.copy(heightCm = heightCm))
-        }
+    /**
+     * Guarda la altura (`null` = borrarla; el resto del perfil no cambia) y devuelve si Room
+     * confirmó la escritura. El trabajo corre en [viewModelScope], así que termina aunque quien
+     * llama se cancele (p. ej. al salir de la pantalla). Valores fuera de rango no se guardan.
+     */
+    suspend fun saveHeight(heightCm: Double?): Boolean {
+        if (!isValidHeight(heightCm)) return false
+        return viewModelScope.async {
+            try {
+                profileMutex.withLock {
+                    val current = bodyProfileRepository.observeProfile().first()
+                    if (current.heightCm != heightCm) {
+                        bodyProfileRepository.updateProfile(current.copy(heightCm = heightCm))
+                    }
+                }
+                true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                false
+            }
+        }.await()
+    }
+
+    companion object {
+        val HEIGHT_RANGE_CM = 50.0..250.0
+
+        /** `null` (borrar) es válido; si hay valor debe estar en [HEIGHT_RANGE_CM]. */
+        fun isValidHeight(heightCm: Double?): Boolean = heightCm == null || heightCm in HEIGHT_RANGE_CM
     }
 }

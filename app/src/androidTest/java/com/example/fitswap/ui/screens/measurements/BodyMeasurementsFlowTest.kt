@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -45,6 +46,10 @@ class BodyMeasurementsFlowTest {
         composeTestRule.onNodeWithTag("sexOption_MALE").performClick()
         composeTestRule.onNodeWithTag("heightField").performTextInput("180")
         closeSoftKeyboard()
+        // Guardado automático con debounce (~1,2 s) o al perder el foco: esperar a que aparezca "Guardado".
+        composeTestRule.waitUntil(10_000) {
+            composeTestRule.onAllNodesWithContentDescription("Guardado").fetchSemanticsNodes().isNotEmpty()
+        }
 
         composeTestRule.onNodeWithContentDescription("Abrir menú").performClick()
         composeTestRule.onNodeWithTag("drawerItem_measurements").performClick()
@@ -132,6 +137,10 @@ class BodyMeasurementsFlowTest {
         composeTestRule.onNodeWithTag("sexOption_MALE").performClick()
         composeTestRule.onNodeWithTag("heightField").performTextInput("180")
         closeSoftKeyboard()
+        // Guardado automático con debounce (~1,2 s) o al perder el foco: esperar a que aparezca "Guardado".
+        composeTestRule.waitUntil(10_000) {
+            composeTestRule.onAllNodesWithContentDescription("Guardado").fetchSemanticsNodes().isNotEmpty()
+        }
 
         composeTestRule.onNodeWithContentDescription("Abrir menú").performClick()
         composeTestRule.onNodeWithTag("drawerItem_measurements").performClick()

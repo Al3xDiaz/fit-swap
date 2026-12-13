@@ -1,5 +1,6 @@
 package com.example.fitswap.ui.screens.activeworkout
 
+import com.example.fitswap.ui.components.NumericTextField
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.BackHandler
@@ -391,11 +392,13 @@ private fun TrainingTab(
             }
         }
 
-        OutlinedTextField(
-            value = uiState.effectiveWeightInput,
-            onValueChange = onEffectiveWeightInputChange,
-            label = { Text("Peso efectivo (kg)") },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        // Límite: 3 cifras enteras y 1 decimal (el peso se muestra con 1 decimal en la app).
+        NumericTextField(
+            text = uiState.effectiveWeightInput,
+            onTextChange = onEffectiveWeightInputChange,
+            label = "Peso efectivo (kg)",
+            maxIntDigits = 3,
+            maxDecimals = 1,
             modifier = Modifier
                 .testTag("effectiveWeightField")
                 .onFocusChanged { onEffectiveWeightFocusChange(it.isFocused) }
@@ -463,11 +466,13 @@ private fun TrainingTab(
                 )
 
                 if (!uiState.currentStageWeightIsEffective) {
-                    OutlinedTextField(
-                        value = uiState.currentStageWeightInput,
-                        onValueChange = onStageWeightInputChange,
-                        label = { Text("Peso sugerido (kg)") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    // Límite: 3 cifras enteras y 1 decimal.
+                    NumericTextField(
+                        text = uiState.currentStageWeightInput,
+                        onTextChange = onStageWeightInputChange,
+                        label = "Peso sugerido (kg)",
+                        maxIntDigits = 3,
+                        maxDecimals = 1,
                         modifier = Modifier
                             .testTag("stageWeightField")
                             .onFocusChanged { onStageWeightFocusChange(it.isFocused) }
@@ -483,10 +488,13 @@ private fun TrainingTab(
                         onClick = onDecrementReps,
                         modifier = Modifier.size(56.dp).testTag("repsMinusButton"),
                     ) { Icon(Icons.Filled.Remove, contentDescription = "Una repetición menos") }
-                    OutlinedTextField(
-                        value = uiState.currentRepsInput,
-                        onValueChange = onRepsInputChange,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    // Límite: 2 cifras (0-99 repeticiones).
+                    NumericTextField(
+                        text = uiState.currentRepsInput,
+                        onTextChange = onRepsInputChange,
+                        label = null,
+                        maxIntDigits = 2,
+                        maxDecimals = 0,
                         modifier = Modifier
                             .width(72.dp)
                             .testTag("repsValue")
@@ -607,29 +615,35 @@ private fun CardioTab(
             }
         }
 
-        OutlinedTextField(
-            value = cardio.distanceKmInput,
-            onValueChange = onDistanceChange,
-            label = { Text("Distancia (km)") },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        // Límite: 3 cifras enteras y 2 decimales (hasta 999.99 km).
+        NumericTextField(
+            text = cardio.distanceKmInput,
+            onTextChange = onDistanceChange,
+            label = "Distancia (km)",
+            maxIntDigits = 3,
+            maxDecimals = 2,
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("cardioDistanceField")
         )
-        OutlinedTextField(
-            value = cardio.avgHeartRateInput,
-            onValueChange = onHeartRateChange,
-            label = { Text("Ritmo cardíaco promedio (bpm)") },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        // Límite: 3 cifras (hasta 999 bpm), entero.
+        NumericTextField(
+            text = cardio.avgHeartRateInput,
+            onTextChange = onHeartRateChange,
+            label = "Ritmo cardíaco promedio (bpm)",
+            maxIntDigits = 3,
+            maxDecimals = 0,
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("cardioHeartRateField")
         )
-        OutlinedTextField(
-            value = cardio.caloriesInput,
-            onValueChange = onCaloriesChange,
-            label = { Text("Calorías") },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        // Límite: 4 cifras (hasta 9999 kcal), entero.
+        NumericTextField(
+            text = cardio.caloriesInput,
+            onTextChange = onCaloriesChange,
+            label = "Calorías",
+            maxIntDigits = 4,
+            maxDecimals = 0,
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("cardioCaloriesField")

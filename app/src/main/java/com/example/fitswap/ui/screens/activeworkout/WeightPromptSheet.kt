@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
@@ -17,7 +16,6 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -31,9 +29,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.fitswap.domain.logic.SetPlanner
+import com.example.fitswap.ui.components.NumericTextField
 
 /**
  * Se abre al entrar a un ejercicio de fuerza sin historial propio ni de sustitutos, en vez de
@@ -49,9 +47,8 @@ fun WeightPromptSheet(
     onConfirm: (Double) -> Unit,
     onSkip: () -> Unit,
 ) {
-    var text by remember(initialKg) { mutableStateOf(initialKg?.let(::format) ?: "") }
+    var value by remember(initialKg) { mutableStateOf(initialKg) }
     val focus = remember { FocusRequester() }
-    val value = text.replace(',', '.').toDoubleOrNull()
     val step = SetPlanner.WEIGHT_STEP_KG
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
 
@@ -69,25 +66,26 @@ fun WeightPromptSheet(
             )
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 FilledTonalIconButton(
-                    onClick = { text = format(((value ?: 0.0) - step).coerceAtLeast(0.0)) },
+                    onClick = { value = roundToTenth(((value ?: 0.0) - step).coerceAtLeast(0.0)) },
                     modifier = Modifier.size(56.dp),
                 ) { Icon(Icons.Filled.Remove, contentDescription = "Restar 2,5 kg") }
-                OutlinedTextField(
-                    value = text,
-                    onValueChange = { text = it },
-                    label = { Text("Peso de trabajo (kg)") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    singleLine = true,
+                // Límite: 3 cifras enteras y 1 decimal (los pasos son de 2,5 kg).
+                NumericTextField(
+                    value = value,
+                    onValueChange = { value = it },
+                    label = "Peso de trabajo (kg)",
+                    maxIntDigits = 3,
+                    maxDecimals = 1,
                     modifier = Modifier.weight(1f).focusRequester(focus).testTag("weightPromptField"),
                 )
                 FilledTonalIconButton(
-                    onClick = { text = format((value ?: 0.0) + step) },
+                    onClick = { value = roundToTenth(((value ?: 0.0) + step).coerceAtMost(MAX_KG)) },
                     modifier = Modifier.size(56.dp),
                 ) { Icon(Icons.Filled.Add, contentDescription = "Sumar 2,5 kg") }
             }
             Button(
                 onClick = { value?.let(onConfirm) },
-                enabled = value != null && value > 0.0,
+                enabled = (value ?: 0.0) > 0.0,
                 modifier = Modifier.fillMaxWidth().testTag("weightPromptConfirm"),
             ) { Text("Usar este peso") }
             TextButton(onClick = onSkip, modifier = Modifier.fillMaxWidth().testTag("weightPromptSkip")) {
@@ -97,4 +95,6 @@ fun WeightPromptSheet(
     }
 }
 
-private fun format(kg: Double): String = if (kg % 1.0 == 0.0) "%.0f".format(kg) else "%.1f".format(kg)
+private const val MAX_KG = 999.9
+
+private fun roundToTenth(kg: Double): Double = Math.round(kg * 10.0) / 10.0
