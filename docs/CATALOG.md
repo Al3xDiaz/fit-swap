@@ -5,10 +5,10 @@ se leen de `app/src/main/assets/catalog/`.
 
 | Archivo | Contenido |
 |---|---|
-| `exercises.json` | 63 ejercicios de fuerza + 7 de movilidad (los 3 de cardio —calentamiento general (máquina de cardio), intervalos tipo 4x4 y caminata en cinta— los genera el parser) (`"type": "mobility"`) (slug estable = id), músculos, rango de reps, `mechanics` (`compound`/`isolation`), alternativas, notas y, si existe, `media` con licencia abierta |
+| `exercises.json` | 63 ejercicios de fuerza + 7 de movilidad (los 3 de cardio —calentamiento general (máquina de cardio), intervalos tipo 4x4 y caminata en cinta— los genera el parser) (`"type": "mobility"`) (slug estable = id), músculos, rango de reps, `mechanics` (`compound`/`isolation`), alternativas y notas |
 | `muscles.json` | Catálogo de músculos |
 | `routine-ppl-x2.json` | 6 días (lun–sáb): cardio de inicio/fin, bloque de movilidad (v5), series, rango de reps, RIR, descanso y series de calentamiento por ejercicio |
-| `catalog-version.json` | `{"version": N}`; al subirlo (hoy 6) la app actualiza ejercicios y alternativas en el próximo arranque |
+| `catalog-version.json` | `{"version": N}`; al subirlo (hoy 7) la app actualiza ejercicios y alternativas en el próximo arranque |
 
 Los JSON se generan desde el proyecto de diseño de la rutina con `tools/build_app_assets.py`; no se editan a mano.
 **Aviso (v5):** los 7 ejercicios y los bloques de movilidad se añadieron directamente a los JSON; hasta que `build_app_assets.py` los genere también (campos `type`, `dose` y bloques `mobility`), volver a ejecutarlo los borraría.
@@ -60,7 +60,7 @@ El catálogo v5 (ejercicios, `mechanics`, movilidad) llega solo por el sembrador
 - **Los ids internos no cambian** (`treadmill-warmup`, `treadmill-intervals`): `cardio_sessions.exerciseId` los referencia con `ON DELETE CASCADE` y los respaldos exportados también; renombrarlos huérfanaría o borraría el historial de cardio. Solo cambian nombre y equipo, que llegan a instalaciones existentes por el upsert del sembrador (salvo ejercicios con `userEdited`).
 
 ## Cardio v6: intervalos tipo 4x4 y caminata en cinta
-- `treadmill-intervals` (id **conservado**) pasa a llamarse **Intervalos en cinta (tipo 4x4)**: variante propia con las fases de siempre (suave 5, exigente 4, recuperación 3, exigente 4, recuperación 3 = 19 min). Se conserva el id porque `cardio_sessions.exerciseId` lo referencia con `ON DELETE CASCADE` y los respaldos también: un id nuevo huérfanaría o borraría el historial.
+- `treadmill-intervals` (id **conservado**) pasa a llamarse **Intervalos en cinta (tipo 4x4)**: variante propia con las fases de siempre (ritmo suave 5, exigente 4, recuperación 3, exigente 4, recuperación 3 = 19 min). Se conserva el id porque `cardio_sessions.exerciseId` lo referencia con `ON DELETE CASCADE` y los respaldos también: un id nuevo huérfanaría o borraría el historial.
 - Nuevo `treadmill-walk` **Caminata en cinta** (cardio lineal sin fases, inclinación alta, velocidad ~3, bloques de 10 min). Siempre está en el catálogo (selectores y pantalla Ejercicios) pero **ningún slot de la rutina PPL x2 lo usa**; se elige como sustituto.
 - Avisos: con fases (calentamiento e intervalos) el timer avisa con sonido y vibración solo en cada cambio de fase; sin fases (caminata, o un cardio sustituido: las fases son del ejercicio planificado) avisa cada 10 min (`CardioPhasePlanner.milestoneReached`, `CardioPhasePlannerTest`).
 - Instalaciones existentes: al subir a catálogo v6 el sembrador hace `@Upsert` de los ejercicios (renombra los intervalos e inserta la caminata) salvo los `userEdited`; no hace falta restablecer la rutina porque el slot de la rutina ya apunta a `treadmill-intervals`. El botón de restablecer solo es necesario para otros cambios de rutina.
@@ -72,10 +72,11 @@ El catálogo v5 (ejercicios, `mechanics`, movilidad) llega solo por el sembrador
 - Se pierden únicamente las series del día (`logged_sets`) de los slots retirados. Historial por ejercicio, cardio, notas, progresión y mediciones cuelgan de `exercises` y no se tocan. Ejercicios que agregaste a esa rutina también se retiran; la marca de rutina por defecto se conserva.
 
 ## Imágenes (licencia)
-Solo se enlazan (no se copian al APK) imágenes de **Everkinetic** y **wger.de** (CC BY-SA 3.0), con su autoría
-visible en el diálogo "Técnica". 18 de 63 ejercicios tienen imagen; el resto muestra un enlace de búsqueda web.
-Antes de publicar la app conviene que una persona confirme los términos de CC BY-SA (atribución y compartir igual).
-Los GIFs de terceros (Gym visual, Jefit, StrengthLog) **no** deben incluirse.
+La app no usa imágenes de terceros: desde la versión 7 del catálogo se eliminó el campo `media` (imágenes de
+wger.de/Everkinetic, CC BY-SA). Todo el material visual son los GIF propios. La columna Room
+`exercises.mediaJson` se conserva sin uso (siempre nula) para no exigir una migración 8→9. Los respaldos
+antiguos que traigan `media` se importan igual (se ignora el campo). Los GIFs de terceros (Gym visual, Jefit,
+StrengthLog) **no** deben incluirse.
 
 ## Migración 5 → 6
 Destructiva a propósito (la app no tenía datos reales). Cualquier cambio de esquema posterior requiere una
@@ -92,7 +93,6 @@ python3 -I tools/exercise-animations/build_all.py app/src/main/assets/exercises 
 - `engine.py` (vista lateral) y `engine_front.py` (vista frontal, para movimientos laterales).
 - `specs/*.py`: poses clave por ejercicio; `specs/fixes.py` se carga al final y pisa a los anteriores.
 - Un test (`CatalogContractTest`) exige un GIF para cada ejercicio de fuerza de la rutina.
-- La pestaña Galería y el diálogo Técnica muestran primero esta animación; si no existe, caen a las
-  imágenes de wger.de/Everkinetic (CC BY-SA, con atribución) y, si tampoco, a un aviso.
+- La pestaña Galería y el diálogo Técnica muestran esta animación; si no existe, un aviso "Sin animación todavía".
 Limitación: son pictogramas esquemáticos (un entrenador debería revisarlos); algunos ejercicios, como los
 fondos asistidos o el pec deck inverso, son aproximaciones.

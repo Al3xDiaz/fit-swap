@@ -127,8 +127,8 @@ class CatalogContractTest {
     }
 
     @Test
-    fun `catalog version is 6`() {
-        assertEquals(6, data.version)
+    fun `catalog version is 7`() {
+        assertEquals(7, data.version)
     }
 
     @Test
@@ -182,14 +182,12 @@ class CatalogContractTest {
     }
 
     @Test
-    fun `open media only comes from the allowed authors with attribution`() {
-        val withMedia = data.exercises.filter { it.media != null }
-        assertEquals(18, withMedia.size)
-        withMedia.flatMap { it.media!!.images }.forEach { img ->
-            assertTrue(img.author in setOf("Everkinetic", "wger.de"), img.url)
-            assertTrue(img.url.startsWith("https://"), img.url)
-            assertTrue(img.license.startsWith("CC"), img.url)
-            assertTrue(img.sourceUrl.startsWith("https://"), img.url)
+    fun `catalog has no third party images or media links`() {
+        dir.listFiles()!!.forEach { file ->
+            val text = file.readText(Charsets.UTF_8).lowercase()
+            listOf("wger", "everkinetic", "\"media\"", "cc-by", "creativecommons").forEach {
+                assertTrue(it !in text, "${file.name} menciona '$it'")
+            }
         }
     }
 
@@ -216,15 +214,6 @@ class CatalogContractTest {
             listOf("gymvisual", "jefit", "strengthlog", "hasaneyldrm", ".gif").forEach {
                 assertTrue(it !in text, "${file.name} menciona '$it'")
             }
-        }
-    }
-
-    @Test
-    fun `media links are https and point to the license text`() {
-        data.exercises.mapNotNull { it.media }.flatMap { it.images }.forEach { img ->
-            assertTrue(img.url.startsWith("https://wger.de/"), img.url)
-            assertTrue(img.sourceUrl.startsWith("https://wger.de/"), img.sourceUrl)
-            assertTrue(img.licenseUrl.startsWith("https://creativecommons.org/"), img.licenseUrl)
         }
     }
 

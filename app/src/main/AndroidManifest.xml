@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Solo para cargar las imágenes de demostración (HTTPS, wger.de); no hay otro tráfico de red. -->
+    <!-- Solo para fotos/videos que el usuario agrega por enlace web (Coil); las animaciones son locales. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Vibración de los avisos (permiso normal, sin diálogo) y wake lock parcial para que el timer de cardio no se duerma con la pantalla apagada. -->

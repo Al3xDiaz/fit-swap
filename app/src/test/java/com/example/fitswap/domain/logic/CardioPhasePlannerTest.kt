@@ -30,7 +30,7 @@ class CardioPhasePlannerTest {
     @Test
     fun `statusAt da fase actual, siguiente y restante`() {
         val s = CardioPhasePlanner.statusAt(schedule, 100)!!
-        assertEquals("Suave", s.current.name)
+        assertEquals("Ritmo suave", s.current.name)
         assertEquals(200, s.remainingSeconds)
         assertEquals("Exigente", s.next!!.name)
     }
@@ -57,7 +57,7 @@ class CardioPhasePlannerTest {
     fun `changesBetween detecta cada final de fase una sola vez`() {
         assertTrue(CardioPhasePlanner.changesBetween(schedule, 298, 299).isEmpty())
         val c = CardioPhasePlanner.changesBetween(schedule, 299, 300).single()
-        assertEquals("Suave", c.finished.name)
+        assertEquals("Ritmo suave", c.finished.name)
         assertEquals("Exigente", c.next!!.name)
         // El mismo tramo ya consumido no repite el aviso.
         assertTrue(CardioPhasePlanner.changesBetween(schedule, 300, 301).isEmpty())

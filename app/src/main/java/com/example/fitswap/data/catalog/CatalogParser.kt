@@ -50,7 +50,7 @@ internal val cardioMachines = mapOf(
 )
 
 private const val INTERVALS_NOTES =
-    "Variante del 4x4 clásico: suave 5 min, exigente 4, recuperación 3, exigente 4 y recuperación 3 " +
+    "Variante del 4x4 clásico: ritmo suave 5 min, exigente 4, recuperación 3, exigente 4 y recuperación 3 " +
         "(19 min). El timer avisa con sonido y vibración en cada cambio de fase; no manda " +
         "recordatorios de 10 minutos."
 
@@ -123,7 +123,6 @@ object CatalogParser {
                 slug = dto.slug,
                 notes = dto.notes,
                 primaryMuscles = dto.primaryMuscles,
-                media = dto.media,
                 mechanics = mechanics,
             )
         }

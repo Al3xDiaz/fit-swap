@@ -74,17 +74,16 @@ object CardioPhasePlanner {
 
     fun nameOf(kind: String): String = when (kind) {
         "warmup" -> "Calentamiento"
-        "easy" -> "Suave"
+        "easy" -> "Ritmo suave"
         "high" -> "Exigente"
         "recovery" -> "Recuperación"
         else -> kind.replaceFirstChar { it.uppercase() }
     }
 
     fun hintOf(kind: String, isLast: Boolean): String = when (kind) {
-        "warmup" -> "Calienta con suavidad"
-        "easy" -> "Calienta las articulaciones"
-        "high" -> "Exigente: casi corriendo"
-        "recovery" -> if (isLast) "Descanso antes de terminar" else "Recupera el aire"
+        "warmup", "easy" -> "Prepara el cuerpo, ritmo cómodo"
+        "high" -> "Empuja fuerte, casi corriendo"
+        "recovery" -> if (isLast) "Descanso antes de terminar" else "Recupera el aire, ritmo suave"
         else -> ""
     }
 

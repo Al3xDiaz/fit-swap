@@ -91,6 +91,20 @@ class BackupCodecTest {
     }
 
     @Test
+    fun `un respaldo viejo con media wger en un ejercicio se importa ignorando ese campo`() {
+        val text = """{"formatVersion": 2, "routines": [], "history": [], "notes": [], "settings": {},
+            "exercises": [{"exercise": {"id": "press-inclinado", "name": "Press inclinado",
+              "muscleGroup": "Pecho", "equipment": "Mancuernas", "slug": "incline-press",
+              "media": {"match": "exact", "images": [{"url": "https://wger.de/x.png", "author": "Everkinetic",
+                "license": "CC-BY-SA-3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+                "sourceUrl": "https://wger.de/en/exercise/537/view/"}]}},
+              "source": "CATALOG"}]}"""
+        val exercise = BackupCodec.decode(text).exercises.single().exercise
+        assertEquals("press-inclinado", exercise.id)
+        assertEquals("incline-press", exercise.slug)
+    }
+
+    @Test
     fun `campos desconocidos de la misma version se ignoran`() {
         val text = """{"formatVersion": 2, "routines": [], "history": [], "notes": [],
             "settings": {}, "campoNuevoMinor": [1,2,3]}"""

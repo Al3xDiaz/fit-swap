@@ -2,27 +2,6 @@ package com.example.fitswap.domain.model
 
 import kotlinx.serialization.Serializable
 
-/** Imagen demostrativa de un ejercicio, con los datos de autoría/licencia que exige su licencia
- * (hoy CC BY-SA, vía wger.de — ver `rutina/media-open-license.json`). La imagen se enlaza, no se
- * copia al APK; la atribución debe mostrarse junto a ella. */
-@Serializable
-data class ExerciseImage(
-    val url: String,
-    val author: String,
-    val license: String,
-    val licenseUrl: String,
-    val sourceUrl: String,
-)
-
-/** [match] es "exact" (mismo ejercicio) o "approximate" (variante: otro equipo o posición). */
-@Serializable
-data class ExerciseMedia(
-    val match: String,
-    val images: List<ExerciseImage>,
-) {
-    val isApproximate: Boolean get() = match == "approximate"
-}
-
 @Serializable
 data class Exercise(
     val id: String,
@@ -37,8 +16,6 @@ data class Exercise(
     val notes: String? = null,
     /** Músculos primarios (slugs de `muscles.json`); vacío para ejercicios del usuario. */
     val primaryMuscles: List<String> = emptyList(),
-    /** Imágenes con licencia abierta, o nulo si el ejercicio no tiene. */
-    val media: ExerciseMedia? = null,
     /** Compuesto/aislamiento según el catálogo; nulo si se desconoce (ejercicios del usuario, cardio,
      * movilidad). Decide el descanso entre ejercicios (ver `BetweenExercisesRest`). */
     val mechanics: ExerciseMechanics? = null,

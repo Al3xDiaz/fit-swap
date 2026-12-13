@@ -35,26 +35,7 @@
   "notes": "Ajusta el banco a una inclinación moderada y apoya la espalda y los omóplatos firmes. Baja las mancuernas a los lados del pecho alto, con los codos algo por debajo de los hombros, y empuja hacia arriba sin chocarlas. Debes sentir el pecho superior. Evita rebotar abajo o abrir demasiado los codos.",
   "chestRegion": "upper",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": {
-   "match": "exact",
-   "images": [
-    {
-     "url": "https://wger.de/media/exercise-images/16/Incline-press-1.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/537/view/"
-    },
-    {
-     "url": "https://wger.de/media/exercise-images/16/Incline-press-2.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/537/view/"
-    }
-   ]
-  }
+  "repUnit": "reps"
  },
  {
   "id": 2,
@@ -93,8 +74,7 @@
   "notes": "Acuéstate con los ojos bajo la barra, omóplatos juntos y pies firmes en el suelo. Baja la barra de forma controlada hasta rozar la parte media del pecho y empuja hacia arriba. Trabajan pecho, hombros y tríceps. Evita rebotar la barra en el pecho o despegar la cadera del banco.",
   "chestRegion": "mid",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 3,
@@ -132,8 +112,7 @@
   "notes": "Ajusta el asiento para que los agarres queden a la altura del pecho y apoya bien la espalda. Empuja hasta casi extender los codos y regresa lento hasta sentir un buen estiramiento en el pecho. Evita encoger los hombros hacia las orejas o bloquear los codos con fuerza al final.",
   "chestRegion": "mid",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 4,
@@ -171,8 +150,7 @@
   "notes": "Coloca el banco inclinado de modo que la barra baje hacia la parte alta del pecho. Con los omóplatos juntos, baja de forma controlada y empuja de nuevo sin perder el apoyo de la espalda. Sentirás el pecho superior. Evita que la barra caiga hacia el cuello o separar los glúteos del banco.",
   "chestRegion": "upper",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 5,
@@ -208,26 +186,7 @@
   "notes": "De pie frente a la polea baja, da un paso al frente con el torso ligeramente inclinado y los codos con una leve flexión. Lleva las manos hacia arriba y al centro, a la altura del pecho alto, y regresa lento hasta sentir el estiramiento. Evita doblar y estirar los codos como si fuera un press.",
   "chestRegion": "upper",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": {
-   "match": "approximate",
-   "images": [
-    {
-     "url": "https://wger.de/media/exercise-images/71/Cable-crossover-2.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/323/view/"
-    },
-    {
-     "url": "https://wger.de/media/exercise-images/71/Cable-crossover-1.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/323/view/"
-    }
-   ]
-  }
+  "repUnit": "reps"
  },
  {
   "id": 6,
@@ -261,26 +220,7 @@
   "notes": "Ajusta el asiento para que los brazos queden a la altura del pecho y mantén la espalda apoyada. Junta los brazos al frente con los codos levemente flexionados y regresa lento hasta sentir el estiramiento del pecho. Evita llevar los hombros hacia adelante o soltar la carga de golpe al volver.",
   "chestRegion": "mid",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": {
-   "match": "exact",
-   "images": [
-    {
-     "url": "https://wger.de/media/exercise-images/98/Butterfly-machine-2.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/135/view/"
-    },
-    {
-     "url": "https://wger.de/media/exercise-images/98/Butterfly-machine-1.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/135/view/"
-    }
-   ]
-  }
+  "repUnit": "reps"
  },
  {
   "id": 7,
@@ -320,26 +260,7 @@
   ],
   "notes": "De pie, con el torso firme y una ligera flexión de codos, sostén las mancuernas a los lados. Eleva los brazos hacia afuera hasta la altura de los hombros y baja con control. Debes sentir el deltoides lateral. Evita balancear el cuerpo o subir los hombros hacia las orejas. Los straps ayudan si el agarre te limita.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": {
-   "match": "exact",
-   "images": [
-    {
-     "url": "https://wger.de/media/exercise-images/148/lateral-dumbbell-raises-large-2.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/348/view/"
-    },
-    {
-     "url": "https://wger.de/media/exercise-images/148/lateral-dumbbell-raises-large-1.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/348/view/"
-    }
-   ]
-  }
+  "repUnit": "reps"
  },
  {
   "id": 8,
@@ -377,8 +298,7 @@
   ],
   "notes": "De pie y de lado a la polea baja, toma el asa con la mano más lejana. Eleva el brazo hacia el lado hasta la altura del hombro, con el codo apenas flexionado, y baja lento. La polea mantiene tensión también abajo. Evita inclinar el tronco o impulsarte con el cuerpo.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 9,
@@ -414,26 +334,7 @@
   ],
   "notes": "Ajusta el asiento para que las asas queden a la altura de los hombros y apoya la espalda. Empuja hacia arriba hasta casi extender los codos y baja lento hasta la altura de las orejas. Trabajan los hombros y el tríceps. Evita arquear mucho la zona lumbar o encoger los hombros al subir.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": {
-   "match": "exact",
-   "images": [
-    {
-     "url": "https://wger.de/media/exercise-images/53/Shoulder-press-machine-2.png",
-     "author": "wger.de",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/543/view/"
-    },
-    {
-     "url": "https://wger.de/media/exercise-images/53/Shoulder-press-machine-1.png",
-     "author": "wger.de",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/543/view/"
-    }
-   ]
-  }
+  "repUnit": "reps"
  },
  {
   "id": 10,
@@ -470,26 +371,7 @@
   ],
   "notes": "Sentado con la espalda apoyada, sostén las mancuernas a la altura de los hombros con los antebrazos casi verticales. Empuja hacia arriba hasta casi juntarlas y baja con control hasta la altura de las orejas. Evita arquear la zona lumbar o dejar que los codos se abran demasiado hacia atrás.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": {
-   "match": "exact",
-   "images": [
-    {
-     "url": "https://wger.de/media/exercise-images/123/dumbbell-shoulder-press-large-1.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/567/view/"
-    },
-    {
-     "url": "https://wger.de/media/exercise-images/123/dumbbell-shoulder-press-large-2.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/567/view/"
-    }
-   ]
-  }
+  "repUnit": "reps"
  },
  {
   "id": 11,
@@ -523,8 +405,7 @@
   ],
   "notes": "De pie frente a la polea alta, con los codos pegados a los costados y el torso firme. Extiende los codos hacia abajo hasta casi bloquearlos y regresa hasta unos 90 grados, sin subir más. Sentirás el tríceps. Evita despegar los codos del cuerpo o balancear el tronco para mover la carga.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 12,
@@ -558,8 +439,7 @@
   ],
   "notes": "De espaldas a la polea, sostén la cuerda detrás de la cabeza con los codos apuntando hacia arriba y cerca de la cabeza. Extiende los brazos hacia arriba y adelante, y regresa lento hasta sentir el estiramiento del tríceps. Esta posición alargada trabaja bien la cabeza larga. Evita abrir los codos o arquear la espalda.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 13,
@@ -594,26 +474,7 @@
   ],
   "notes": "Acostado en el banco, sostén la barra Z sobre el pecho con los brazos casi verticales. Flexiona solo los codos para bajar la barra hacia la frente o justo por detrás y extiende de nuevo. Trabaja el tríceps. Evita abrir los codos hacia los lados o convertir el movimiento en un press.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": {
-   "match": "exact",
-   "images": [
-    {
-     "url": "https://wger.de/media/exercise-images/84/Lying-close-grip-triceps-press-to-chin-1.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/246/view/"
-    },
-    {
-     "url": "https://wger.de/media/exercise-images/84/Lying-close-grip-triceps-press-to-chin-2.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/246/view/"
-    }
-   ]
-  }
+  "repUnit": "reps"
  },
  {
   "id": 14,
@@ -651,8 +512,7 @@
   "notes": "Sujeta las paralelas con los brazos extendidos y el cuerpo estable. Baja de forma controlada hasta que los hombros queden cerca de la altura de los codos y empuja de vuelta. Con el torso inclinado hacia adelante trabaja más el pecho. Evita bajar tanto que moleste el hombro o balancear las piernas.",
   "chestRegion": "mid",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 15,
@@ -695,8 +555,7 @@
   ],
   "notes": "Siéntate con los muslos bien fijados bajo el soporte y toma la barra con agarre ancho. Lleva la barra hacia la parte alta del pecho, llevando los codos hacia abajo y atrás, y sube lento. Sentirás los dorsales. Evita jalar con el cuerpo hacia atrás o llevar la barra detrás de la nuca.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 16,
@@ -739,8 +598,7 @@
   ],
   "notes": "Siéntate con los muslos fijados y toma el agarre neutro con las palmas enfrentadas. Jala hacia el pecho llevando los codos hacia abajo y a los costados, y sube controlando hasta estirar los brazos. Trabajan los dorsales. Evita balancear el tronco o encoger los hombros al jalar.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 17,
@@ -783,8 +641,7 @@
   ],
   "notes": "Cuelga de la barra con agarre algo más ancho que los hombros y los hombros activos. Sube llevando el pecho hacia la barra hasta pasar la barbilla y baja lento hasta estirar los brazos. Evita balancearte con las piernas o rebotar abajo. Si no llegas a las repeticiones, usa la máquina asistida.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 18,
@@ -828,8 +685,7 @@
   ],
   "notes": "Apoya el pecho en el soporte y toma las asas con los brazos estirados. Jala los codos hacia atrás, acercando los omóplatos, y regresa lento hasta sentir el estiramiento de la espalda. Trabajan los dorsales y la espalda alta. Evita despegar el pecho del soporte o encoger los hombros.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 19,
@@ -873,26 +729,7 @@
   ],
   "notes": "Siéntate con los pies firmes, la espalda recta y los brazos estirados. Jala el agarre hacia el abdomen llevando los codos atrás y junta los omóplatos; regresa lento sin redondear la espalda. Sentirás los dorsales y la espalda media. Evita balancear mucho el tronco o jalar con los brazos solamente.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": {
-   "match": "exact",
-   "images": [
-    {
-     "url": "https://wger.de/media/exercise-images/143/Cable-seated-rows-2.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/394/view/"
-    },
-    {
-     "url": "https://wger.de/media/exercise-images/143/Cable-seated-rows-1.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/394/view/"
-    }
-   ]
-  }
+  "repUnit": "reps"
  },
  {
   "id": 20,
@@ -937,8 +774,7 @@
   ],
   "notes": "Apoya una mano y una rodilla en el banco, con la espalda recta y casi paralela al suelo. Jala la mancuerna hacia la cadera con el codo cerca del cuerpo y baja lento hasta estirar el brazo. Sentirás el dorsal. Evita rotar el tronco para subir la carga o tirar solo con el bíceps.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 21,
@@ -983,26 +819,7 @@
   ],
   "notes": "De pie, inclina el torso desde la cadera con las rodillas flexionadas y la espalda neutra. Jala la barra hacia el abdomen llevando los codos atrás y baja de forma controlada. Trabajan la espalda y los dorsales. Evita redondear la zona lumbar, levantar el torso para impulsarte o usar demasiado peso.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": {
-   "match": "exact",
-   "images": [
-    {
-     "url": "https://wger.de/media/exercise-images/109/Barbell-rear-delt-row-1.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/83/view/"
-    },
-    {
-     "url": "https://wger.de/media/exercise-images/109/Barbell-rear-delt-row-2.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/83/view/"
-    }
-   ]
-  }
+  "repUnit": "reps"
  },
  {
   "id": 22,
@@ -1040,8 +857,7 @@
   ],
   "notes": "De pie frente a la polea alta, inclina un poco el torso y toma la barra o cuerda con los brazos casi rectos. Lleva las manos hacia los muslos moviendo los hombros, sin doblar los codos, y regresa lento. Sentirás los dorsales. Evita convertirlo en un jalón de tríceps o balancear el cuerpo.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 23,
@@ -1075,8 +891,7 @@
   ],
   "notes": "Ajusta la polea a la altura de la cara y toma la cuerda con ambas manos. Jala hacia la frente o la cara, abriendo los codos hacia los lados, y junta los omóplatos al final. Trabajan los deltoides posteriores y la espalda alta. Evita echar el tronco hacia atrás o usar demasiada carga.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 24,
@@ -1111,8 +926,7 @@
   ],
   "notes": "Siéntate de frente al respaldo con el pecho apoyado y los brazos al frente. Abre los brazos hacia atrás, a la altura de los hombros, con los codos levemente flexionados, y regresa lento. Sentirás el deltoides posterior. Evita encoger los hombros o impulsarte con el tronco.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 25,
@@ -1149,26 +963,7 @@
   ],
   "notes": "De pie, toma la barra Z con agarre supino cómodo y los codos pegados al cuerpo. Flexiona los codos para subir la barra hasta contraer el bíceps y baja lento hasta casi extender los brazos. Evita balancear el cuerpo, adelantar los codos o usar el impulso de la espalda.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": {
-   "match": "approximate",
-   "images": [
-    {
-     "url": "https://wger.de/media/exercise-images/74/Bicep-curls-1.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/91/view/"
-    },
-    {
-     "url": "https://wger.de/media/exercise-images/74/Bicep-curls-2.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/91/view/"
-    }
-   ]
-  }
+  "repUnit": "reps"
  },
  {
   "id": 26,
@@ -1203,8 +998,7 @@
   ],
   "notes": "Siéntate en el banco inclinado con la espalda apoyada y los brazos colgando a los lados. Flexiona los codos para subir las mancuernas, supinando la muñeca, y baja lento hasta estirar bien el bíceps. El brazo detrás del torso da más estiramiento. Evita adelantar los codos o balancear los hombros.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 27,
@@ -1238,26 +1032,7 @@
   ],
   "notes": "De pie, sostén las mancuernas con agarre neutro, palmas hacia el cuerpo, y los codos pegados a los costados. Sube flexionando los codos sin girar las muñecas y baja de forma controlada. Trabajan el bíceps y el antebrazo. Evita balancear el tronco o separar los codos del cuerpo.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": {
-   "match": "exact",
-   "images": [
-    {
-     "url": "https://wger.de/media/exercise-images/86/Bicep-hammer-curl-1.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/272/view/"
-    },
-    {
-     "url": "https://wger.de/media/exercise-images/86/Bicep-hammer-curl-2.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/272/view/"
-    }
-   ]
-  }
+  "repUnit": "reps"
  },
  {
   "id": 28,
@@ -1291,8 +1066,7 @@
   ],
   "notes": "De espaldas a la polea baja y de pie, toma el asa con una mano y deja el brazo estirado hacia atrás. Flexiona el codo para subir el asa y regresa lento hasta sentir el estiramiento del bíceps. Evita adelantar el hombro o inclinar el tronco para mover la carga.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 29,
@@ -1332,26 +1106,7 @@
   ],
   "notes": "De pie, sostén las mancuernas a los lados con los brazos estirados. Sube los hombros hacia las orejas en línea recta, haz una breve pausa y baja de forma controlada. Sentirás los trapecios. Evita rotar los hombros en círculos o flexionar los codos para ayudarte.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": {
-   "match": "exact",
-   "images": [
-    {
-     "url": "https://wger.de/media/exercise-images/151/Dumbbell-shrugs-2.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/572/view/"
-    },
-    {
-     "url": "https://wger.de/media/exercise-images/151/Dumbbell-shrugs-1.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/572/view/"
-    }
-   ]
-  }
+  "repUnit": "reps"
  },
  {
   "id": 30,
@@ -1387,8 +1142,7 @@
   ],
   "notes": "Apoya la espalda en el respaldo y coloca los pies a la anchura de los hombros sobre la plataforma. Baja flexionando las rodillas de forma controlada, con las rodillas siguiendo la dirección de los pies, y empuja para subir. Sentirás los cuádriceps. Evita despegar la cadera del respaldo o bloquear las rodillas.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 31,
@@ -1424,26 +1178,7 @@
   ],
   "notes": "Siéntate con la espalda y la cadera bien apoyadas y los pies en la plataforma a la anchura de los hombros. Baja las rodillas hacia el pecho de forma controlada y empuja sin bloquearlas al final. Trabajan cuádriceps y glúteos. Evita que la cadera se despegue del asiento o que las rodillas se junten.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": {
-   "match": "approximate",
-   "images": [
-    {
-     "url": "https://wger.de/media/exercise-images/130/Narrow-stance-hack-squats-1-1024x721.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/375/view/"
-    },
-    {
-     "url": "https://wger.de/media/exercise-images/130/Narrow-stance-hack-squats-2-1024x721.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/375/view/"
-    }
-   ]
-  }
+  "repUnit": "reps"
  },
  {
   "id": 32,
@@ -1474,8 +1209,7 @@
   "alternatives": [],
   "notes": "Siéntate con la espalda apoyada y el rodillo sobre los tobillos, con las rodillas alineadas al eje de la máquina. Extiende las rodillas hasta casi estirar las piernas, contrae el cuádriceps y baja lento. Evita dar tirones, despegar la cadera del asiento o soltar el peso de golpe.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 33,
@@ -1517,8 +1251,7 @@
   ],
   "notes": "De pie, con la barra a la altura de los muslos y las rodillas ligeramente flexionadas. Empuja la cadera hacia atrás y baja la barra pegada a las piernas, con la espalda neutra, hasta sentir el estiramiento de los isquios. Sube llevando la cadera adelante. Evita redondear la espalda o separar la barra del cuerpo.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 34,
@@ -1551,26 +1284,7 @@
   ],
   "notes": "Acuéstate boca abajo con el rodillo sobre los tobillos y las rodillas alineadas con el eje de la máquina. Flexiona las rodillas para llevar los talones hacia los glúteos y baja lento. Sentirás los isquiotibiales. Evita levantar la cadera del banco o dar tirones.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": {
-   "match": "exact",
-   "images": [
-    {
-     "url": "https://wger.de/media/exercise-images/154/lying-leg-curl-machine-large-1.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/365/view/"
-    },
-    {
-     "url": "https://wger.de/media/exercise-images/154/lying-leg-curl-machine-large-2.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/365/view/"
-    }
-   ]
-  }
+  "repUnit": "reps"
  },
  {
   "id": 35,
@@ -1603,26 +1317,7 @@
   ],
   "notes": "Siéntate con la espalda apoyada y el rodillo sobre los tobillos, con las rodillas alineadas al eje. Flexiona las rodillas llevando los talones hacia abajo y atrás, y regresa lento. Trabajan los isquiotibiales. Evita despegar la espalda del respaldo o soltar la carga de golpe.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": {
-   "match": "exact",
-   "images": [
-    {
-     "url": "https://wger.de/media/exercise-images/117/seated-leg-curl-large-1.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/366/view/"
-    },
-    {
-     "url": "https://wger.de/media/exercise-images/117/seated-leg-curl-large-2.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/366/view/"
-    }
-   ]
-  }
+  "repUnit": "reps"
  },
  {
   "id": 36,
@@ -1660,8 +1355,7 @@
   ],
   "notes": "Apoya el pie trasero sobre el banco y el delantero adelantado bajo la barra. Baja flexionando ambas rodillas, con el torso estable, y sube empujando con el pie delantero. Trabajan cuádriceps y glúteos. Evita que la rodilla delantera se hunda hacia adentro o apoyar demasiado peso en la pierna de atrás.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 37,
@@ -1699,8 +1393,7 @@
   ],
   "notes": "Apoya la parte alta de la espalda en el banco, con la barra sobre la cadera y los pies firmes en el suelo. Empuja la cadera hacia arriba hasta alinear torso y muslos, aprieta los glúteos y baja controlado. Evita arquear la zona lumbar de más o empujar con la punta de los pies.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 38,
@@ -1733,8 +1426,7 @@
   ],
   "notes": "Colócate bajo las almohadillas con la punta de los pies en la plataforma y las rodillas casi extendidas. Baja los talones para estirar bien las pantorrillas y sube lo más alto que puedas, con una breve pausa. Evita rebotar abajo, doblar las rodillas o acortar el recorrido.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 39,
@@ -1767,8 +1459,7 @@
   ],
   "notes": "Siéntate con las rodillas bajo el soporte y la punta de los pies en la plataforma. Baja los talones hasta sentir el estiramiento y sube lo más alto posible, con una breve pausa arriba. Con la rodilla flexionada trabaja más el sóleo. Evita rebotar o acortar el recorrido.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 40,
@@ -1801,8 +1492,7 @@
   ],
   "notes": "Arrodíllate frente a la polea alta y sostén la cuerda junto a la cabeza. Flexiona la columna llevando el pecho hacia la pelvis, contrayendo el abdomen, y vuelve lento. Evita jalar con los brazos, sentarte hacia atrás sobre los talones o mover la cadera para ayudarte.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 41,
@@ -1840,8 +1530,7 @@
   "alternatives": [],
   "notes": "Cuelga de la barra con los hombros activos y el cuerpo estable. Eleva las piernas llevando la pelvis hacia arriba y contrayendo el abdomen; baja lento sin balancearte. Trabajan el abdomen y los flexores de cadera. Evita usar impulso. Si es muy difícil, empieza flexionando las rodillas.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 42,
@@ -1878,8 +1567,7 @@
   "notes": "Acuéstate en el banco inclinado con las mancuernas sobre el pecho y los codos levemente flexionados. Abre los brazos en arco hasta sentir el estiramiento del pecho y vuelve juntando las mancuernas. Evita bajar tanto que moleste el hombro, cambiar el ángulo de los codos o convertirlo en un press.",
   "chestRegion": "upper",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 43,
@@ -1914,8 +1602,7 @@
   ],
   "notes": "De pie, toma la barra Z con agarre pronado y los codos pegados al cuerpo. Flexiona los codos para subir la barra y baja lento. Trabajan el braquiorradial y el antebrazo; sin straps, el agarre es parte del estímulo. Evita balancear el tronco o doblar las muñecas hacia atrás.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 44,
@@ -1951,8 +1638,7 @@
   "notes": "De pie entre las poleas a media altura, con un pie adelantado y una leve flexión de codos. Lleva las manos al frente hasta juntarlas a la altura del pecho y regresa lento hasta sentir el estiramiento. Evita doblar y estirar los codos como en un press o inclinar demasiado el torso.",
   "chestRegion": "mid",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 45,
@@ -1992,26 +1678,7 @@
   "notes": "Acuéstate en el banco plano con las mancuernas a los lados del pecho y los omóplatos juntos. Empuja hacia arriba hasta casi extender los codos y baja de forma controlada hasta sentir el estiramiento del pecho. Evita abrir mucho los codos o rebotar abajo.",
   "chestRegion": "mid",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": {
-   "match": "exact",
-   "images": [
-    {
-     "url": "https://wger.de/media/exercise-images/97/Dumbbell-bench-press-1.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/75/view/"
-    },
-    {
-     "url": "https://wger.de/media/exercise-images/97/Dumbbell-bench-press-2.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/75/view/"
-    }
-   ]
-  }
+  "repUnit": "reps"
  },
  {
   "id": 46,
@@ -2047,8 +1714,7 @@
   ],
   "notes": "Acuéstate cruzado en el banco con los hombros apoyados y sostén la mancuerna sobre el pecho con ambas manos. Baja detrás de la cabeza con los codos casi extendidos, hasta sentir el estiramiento, y regresa sobre el pecho. Sentirás los dorsales. Evita doblar demasiado los codos o arquear la zona lumbar.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 47,
@@ -2082,26 +1748,7 @@
   ],
   "notes": "De pie frente a la polea baja, sostén la cuerda con agarre neutro y los codos pegados al cuerpo. Flexiona los codos para subir las manos hacia los hombros y baja lento. Trabajan bíceps y antebrazo. Evita balancear el tronco o adelantar los codos.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": {
-   "match": "approximate",
-   "images": [
-    {
-     "url": "https://wger.de/media/exercise-images/138/Hammer-curls-with-rope-1.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/275/view/"
-    },
-    {
-     "url": "https://wger.de/media/exercise-images/138/Hammer-curls-with-rope-2.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/275/view/"
-    }
-   ]
-  }
+  "repUnit": "reps"
  },
  {
   "id": 48,
@@ -2141,8 +1788,7 @@
   ],
   "notes": "De pie frente a la barra del Smith, con agarre a la anchura de los hombros y los brazos estirados. Sube los hombros hacia las orejas en línea recta, haz una breve pausa y baja de forma controlada. Sentirás los trapecios. Evita flexionar los codos o adelantar la cabeza.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 49,
@@ -2184,8 +1830,7 @@
   ],
   "notes": "De pie, sostén las mancuernas frente a los muslos con las rodillas ligeramente flexionadas. Lleva la cadera hacia atrás y baja las mancuernas pegadas a las piernas, con la espalda neutra, hasta sentir los isquiotibiales. Sube llevando la cadera adelante. Evita redondear la espalda o alejar las pesas del cuerpo.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 50,
@@ -2223,8 +1868,7 @@
   ],
   "notes": "De pie con las mancuernas a los lados, da un paso largo al frente y baja la rodilla trasera hacia el suelo con el torso erguido. Empuja con la pierna delantera para dar el siguiente paso. Trabajan cuádriceps y glúteos. Evita que la rodilla delantera se hunda hacia adentro o dar pasos demasiado cortos.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 51,
@@ -2260,8 +1904,7 @@
   ],
   "notes": "Acuéstate boca arriba bajo la barra del Smith, con las rodillas flexionadas y los pies firmes. Empuja la cadera hacia arriba hasta alinear torso y muslos, aprieta los glúteos y baja controlado. Evita arquear la zona lumbar de más o empujar solo con la punta de los pies.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 52,
@@ -2294,8 +1937,7 @@
   ],
   "notes": "Colócate bajo la barra del Smith con la punta de los pies sobre una plataforma estable y las rodillas casi extendidas. Baja los talones hasta estirar las pantorrillas y sube lo más alto posible, con una breve pausa. Evita rebotar, doblar las rodillas o acortar el recorrido.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 53,
@@ -2329,8 +1971,7 @@
   ],
   "notes": "Siéntate en el banco con la punta de un pie apoyada en el suelo o una plataforma y la mancuerna sobre el muslo, cerca de la rodilla. Baja el talón para estirar la pantorrilla y sube lo más alto posible con una pausa breve. Evita rebotar o acortar el recorrido.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 54,
@@ -2365,8 +2006,7 @@
   ],
   "notes": "De pie frente a la polea baja, toma la barra o el agarre con las palmas hacia abajo y los codos pegados al cuerpo. Flexiona los codos para subir y baja lento. Trabajan el antebrazo y el braquiorradial. Evita balancear el tronco o doblar las muñecas hacia atrás.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 55,
@@ -2403,8 +2043,7 @@
   ],
   "notes": "Siéntate en la máquina con la espalda apoyada y el cinturón o la almohadilla sobre la cadera. Empuja la cadera hacia arriba hasta alinear torso y muslos, aprieta los glúteos y baja controlado. Evita arquear la zona lumbar de más o empujar solo con la punta de los pies.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 56,
@@ -2437,8 +2076,7 @@
   "alternatives": [],
   "notes": "Apoya los antebrazos y la punta de los pies, con el cuerpo en línea recta de cabeza a talones. Contrae el abdomen y los glúteos y mantén la posición sin que la cadera se hunda ni suba. Se mide por tiempo en segundos. Respira con normalidad y detente cuando pierdas la forma.",
   "scoresSource": "author-heuristic",
-  "repUnit": "seconds",
-  "media": null
+  "repUnit": "seconds"
  },
  {
   "id": 57,
@@ -2471,19 +2109,7 @@
   ],
   "notes": "Siéntate con la espalda apoyada y sujeta las asas con los brazos relajados. Flexiona el tronco llevando el pecho hacia la pelvis, contrayendo el abdomen, y vuelve lento. Evita jalar con los brazos o impulsarte con la cadera. Sube la carga cuando llegues al tope del rango de repeticiones.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": {
-   "match": "approximate",
-   "images": [
-    {
-     "url": "https://wger.de/media/exercise-images/91/Crunches-2.png",
-     "author": "Everkinetic",
-     "license": "CC-BY-SA-3.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-     "sourceUrl": "https://wger.de/en/exercise/167/view/"
-    }
-   ]
-  }
+  "repUnit": "reps"
  },
  {
   "id": 58,
@@ -2526,8 +2152,7 @@
   ],
   "notes": "Arrodíllate en la plataforma y toma las asas con los brazos estirados. Jala llevando el pecho hacia las asas, con los codos hacia abajo, y baja lento hasta estirar los brazos. Ajusta el contrapeso para completar el rango con buena técnica. Evita balancearte o encoger los hombros.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 59,
@@ -2564,8 +2189,7 @@
   "notes": "Sujeta las asas con los brazos extendidos y las rodillas sobre la plataforma de apoyo. Baja de forma controlada hasta que los hombros queden cerca de la altura de los codos y empuja de vuelta. Ajusta el contrapeso para completar el rango con buena técnica. Evita bajar tanto que moleste el hombro.",
   "chestRegion": "mid",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 60,
@@ -2596,8 +2220,7 @@
   "alternatives": [],
   "notes": "Siéntate con la espalda apoyada y las almohadillas por fuera de las rodillas. Abre las piernas hacia los lados de forma controlada y regresa lento, sin dejar caer la carga. Sentirás los glúteos laterales. Evita balancear el tronco o usar impulso. Sube la carga cuando llegues al tope del rango.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 61,
@@ -2628,8 +2251,7 @@
   "alternatives": [],
   "notes": "Siéntate con la espalda apoyada y las almohadillas por dentro de las rodillas. Cierra las piernas de forma controlada y regresa lento hasta sentir el estiramiento en la cara interna del muslo, sin rebotar. Evita usar impulso o abrir las piernas más de lo cómodo. Sube la carga cuando llegues al tope del rango.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 63,
@@ -2664,8 +2286,7 @@
   ],
   "notes": "Siéntate con los brazos apoyados en la almohadilla y ajusta el asiento para alinear los codos con el eje de la máquina. Flexiona los codos para subir las asas y baja lento. Sentirás el bíceps. Evita despegar los brazos del apoyo o encoger los hombros. Es un complemento del curl inclinado y del bayesian, y no está en la rutina.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 64,
@@ -2703,8 +2324,7 @@
   ],
   "notes": "Sostén una mancuerna en cada mano a los lados y apoya el empeine del pie trasero sobre un banco, con el pie delantero a un paso largo del banco. Baja flexionando ambas rodillas con el torso erguido o ligeramente inclinado hasta que el muslo delantero quede casi paralelo al suelo, y sube empujando con todo el pie delantero. Trabajan cuádriceps y glúteos; la pierna de atrás solo ayuda a mantener el equilibrio. Evita que la rodilla delantera se hunda hacia adentro, apoyar demasiado peso en la pierna trasera o ir tan pegado al banco que el talón se despegue.",
   "scoresSource": "author-heuristic",
-  "repUnit": "reps",
-  "media": null
+  "repUnit": "reps"
  },
  {
   "id": 65,

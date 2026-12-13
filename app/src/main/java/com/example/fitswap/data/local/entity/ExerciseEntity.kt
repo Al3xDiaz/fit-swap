@@ -5,7 +5,6 @@ import androidx.room.PrimaryKey
 import androidx.room.TypeConverter
 import com.example.fitswap.domain.model.Exercise
 import com.example.fitswap.domain.model.ExerciseMechanics
-import com.example.fitswap.domain.model.ExerciseMedia
 import com.example.fitswap.domain.model.ExerciseType
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
@@ -26,7 +25,8 @@ data class ExerciseEntity(
     val notes: String? = null,
     /** Slugs de músculos primarios (`muscles.json`), vía [StringListConverter]. */
     val primaryMuscles: List<String> = emptyList(),
-    /** [com.example.fitswap.domain.model.ExerciseMedia] serializado como JSON, o nulo. */
+    /** Sin uso desde la v7 del catálogo (se quitaron las imágenes wger): se conserva la columna para
+     * no exigir una migración 8→9; siempre queda nula y nada la lee ni la escribe. */
     val mediaJson: String? = null,
     /** [SOURCE_CATALOG] o [SOURCE_USER]. */
     val source: String = SOURCE_USER,
@@ -40,8 +40,6 @@ data class ExerciseEntity(
 const val SOURCE_CATALOG = "CATALOG"
 const val SOURCE_USER = "USER"
 
-private val mediaJsonCodec = Json { ignoreUnknownKeys = true }
-
 fun ExerciseEntity.toDomain(): Exercise = Exercise(
     id = id,
     name = name,
@@ -52,7 +50,6 @@ fun ExerciseEntity.toDomain(): Exercise = Exercise(
     slug = slug,
     notes = notes,
     primaryMuscles = primaryMuscles,
-    media = mediaJson?.let { runCatching { mediaJsonCodec.decodeFromString<ExerciseMedia>(it) }.getOrNull() },
     mechanics = ExerciseMechanics.fromCode(mechanics),
 )
 
@@ -66,7 +63,6 @@ fun Exercise.toEntity(source: String = SOURCE_USER, userEdited: Boolean = false)
     slug = slug,
     notes = notes,
     primaryMuscles = primaryMuscles,
-    mediaJson = media?.let { mediaJsonCodec.encodeToString(it) },
     source = source,
     userEdited = userEdited,
     mechanics = mechanics?.code,

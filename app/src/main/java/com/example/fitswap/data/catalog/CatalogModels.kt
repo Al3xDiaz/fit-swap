@@ -1,6 +1,5 @@
 package com.example.fitswap.data.catalog
 
-import com.example.fitswap.domain.model.ExerciseMedia
 import kotlinx.serialization.Serializable
 
 /**
@@ -27,7 +26,6 @@ data class CatalogExerciseDto(
     val repUnit: String = "reps",
     val alternatives: List<Int> = emptyList(),
     val notes: String? = null,
-    val media: ExerciseMedia? = null,
     /** `compound` o `isolation`; ausente en los ejercicios de movilidad. */
     val mechanics: String? = null,
     /** `strength` (por defecto) o `mobility` (bloque de movilidad dinámica, sin series ni pesos). */

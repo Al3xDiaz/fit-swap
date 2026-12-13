@@ -45,6 +45,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Card
+import com.example.fitswap.domain.logic.CardioPhaseDisplays
+import com.example.fitswap.domain.logic.CardioPhaseDisplay
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
@@ -70,7 +80,6 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
-import com.example.fitswap.domain.logic.CardioPhasePlanner
 import com.example.fitswap.domain.logic.HistorySession
 import com.example.fitswap.domain.model.CardioSession
 import com.example.fitswap.domain.model.Exercise
@@ -561,46 +570,17 @@ private fun CardioTab(
             }
         }
 
-        // Con fases el reloj es una cuenta regresiva del bloque (p. ej. 5:00 → 0:00); en cardio libre
-        // sigue siendo un cronómetro.
-        val totalSeconds = cardio.totalSeconds
-        Text(
-            text = formatSeconds(if (totalSeconds != null) (totalSeconds - cardio.elapsedSeconds).coerceAtLeast(0) else cardio.elapsedSeconds),
-            style = MaterialTheme.typography.displayMedium,
-            modifier = Modifier.testTag("cardioElapsedLabel")
-        )
-        if (totalSeconds != null) {
+        val display = cardio.display
+        if (display == null) {
+            // Cardio libre (cinta libre, caminata): cronómetro simple ascendente; el recordatorio de
+            // 10 min lo da el servicio.
             Text(
-                "Tiempo restante del bloque",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = formatSeconds(cardio.elapsedSeconds),
+                style = MaterialTheme.typography.displayMedium,
+                modifier = Modifier.testTag("cardioElapsedLabel")
             )
-        }
-
-        val phaseStatus = cardio.phaseStatus
-        if (phaseStatus != null && cardio.timerState != CardioTimerStatus.STOPPED) {
-            Card(modifier = Modifier.fillMaxWidth().testTag("cardioCurrentPhase")) {
-                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        "Fase actual: ${phaseStatus.current.name} (${CardioPhasePlanner.durationLabel(phaseStatus.current.durationSeconds)})",
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    Text(phaseStatus.current.hint, style = MaterialTheme.typography.bodyMedium)
-                    Text(
-                        "Quedan ${formatSeconds(phaseStatus.remainingSeconds)}",
-                        style = MaterialTheme.typography.headlineSmall,
-                        modifier = Modifier.testTag("cardioPhaseRemaining"),
-                    )
-                    Text(
-                        phaseStatus.next?.let { "Siguiente: ${it.name} (${CardioPhasePlanner.durationLabel(it.durationSeconds)})" }
-                            ?: "Última fase del bloque",
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.testTag("cardioNextPhase"),
-                    )
-                }
-            }
-        } else if (cardio.blockFinished) {
-            Text("Bloque completado. Detén el timer y registra la sesión.", modifier = Modifier.testTag("cardioBlockFinished"))
+        } else {
+            CardioPhaseCard(display)
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -855,9 +835,70 @@ private fun ProgressionChooser(
     }
 }
 
+/** Tarjeta del cardio con fases: nombre y color de la fase, cuenta regresiva de la fase, barra de
+ * avance y total del bloque. Los colores salen de [CardioPhaseDisplays.colors] (claro/oscuro). */
+@Composable
+private fun CardioPhaseCard(display: CardioPhaseDisplay) {
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val palette = CardioPhaseDisplays.colors(display.tone, dark)
+    val accent = Color(palette.accent)
+    Card(
+        modifier = Modifier.fillMaxWidth().testTag("cardioCurrentPhase"),
+        colors = CardDefaults.cardColors(containerColor = Color(palette.container)),
+        border = BorderStroke(2.dp, accent),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp).fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                display.title,
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                color = accent,
+                modifier = Modifier.testTag("cardioPhaseName"),
+            )
+            Text(
+                display.hint,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+                modifier = if (display.finished) Modifier.testTag("cardioBlockFinished") else Modifier,
+            )
+            Text(
+                display.clockLabel,
+                style = MaterialTheme.typography.displayLarge,
+                color = accent,
+                modifier = Modifier.testTag("cardioElapsedLabel"),
+            )
+            LinearProgressIndicator(
+                progress = { display.progress },
+                color = accent,
+                trackColor = accent.copy(alpha = 0.25f),
+                modifier = Modifier.fillMaxWidth().height(10.dp).testTag("cardioPhaseProgress"),
+            )
+            Text(
+                display.blockLabel,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("cardioPhaseRemaining"),
+            )
+            display.nextLabel?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.testTag("cardioNextPhase"),
+                )
+            }
+        }
+    }
+}
+
 private fun cardioPhaseLabel(phase: String): String = when (phase) {
     "warmup" -> "Calentamiento"
-    "easy" -> "Suave"
+    "easy" -> "Ritmo suave"
     "high" -> "Exigente"
     "recovery" -> "Recuperación"
     else -> phase
