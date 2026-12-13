@@ -4,6 +4,7 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -98,7 +99,6 @@ fun ActiveExerciseScreen(
     val pagerState = rememberPagerState(pageCount = { 3 })
     val pagerScope = rememberCoroutineScope()
     var showFinishRoutineDialog by remember { mutableStateOf(false) }
-    var showTechnique by remember { mutableStateOf(false) }
     var showWeightSheet by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
@@ -146,7 +146,6 @@ fun ActiveExerciseScreen(
                     weightEnabled = uiState.exerciseType == ExerciseType.STRENGTH,
                     onSwap = onSwapExercise,
                     onWeight = { showWeightSheet = true },
-                    onTechnique = { showTechnique = true },
                     onAddRest = { viewModel.addRestSeconds(30) },
                     onNotes = onOpenNotes,
                 )
@@ -161,7 +160,7 @@ fun ActiveExerciseScreen(
                 Tab(
                     selected = pagerState.currentPage == 1,
                     onClick = { pagerScope.launch { pagerState.animateScrollToPage(1) } },
-                    text = { Text("Galería") },
+                    text = { Text("Técnica") },
                     modifier = Modifier.testTag("tab_galeria")
                 )
                 Tab(
@@ -213,7 +212,11 @@ fun ActiveExerciseScreen(
                             )
                         }
 
-                        1 -> GalleryTab(exercise = uiState.exercise, galleryItems = uiState.galleryItems)
+                        1 -> GalleryTab(
+                            exercise = uiState.exercise,
+                            galleryItems = uiState.galleryItems,
+                            onAddMedia = viewModel::addGalleryMedia,
+                        )
 
                         else -> if (uiState.exerciseType == ExerciseType.CARDIO) {
                             CardioHistoryTab(sessions = uiState.cardioSessions)
@@ -242,11 +245,6 @@ fun ActiveExerciseScreen(
             onConfirm = { kg -> viewModel.confirmWeightPrompt(kg); showWeightSheet = false },
             onSkip = { viewModel.skipWeightPrompt(); showWeightSheet = false },
         )
-    }
-
-    val techniqueExercise = uiState.exercise
-    if (showTechnique && techniqueExercise != null) {
-        TechniqueDialog(exercise = techniqueExercise, onDismiss = { showTechnique = false })
     }
 
     if (showFinishRoutineDialog) {
@@ -604,32 +602,78 @@ private fun CardioTab(
     }
 }
 
-/** Solo lectura: el alta/baja de fotos y videos se hace desde la pantalla de editar ejercicio
- * (`ExerciseFormScreen`) — acá solo se ven y se aplican al entrenamiento en curso. */
+/** Pestaña "Técnica": indicaciones del ejercicio, la demostración (animación propia o imágenes
+ * abiertas) y las fotos/videos propios, con un botón flotante para agregar más desde el dispositivo. */
 @Composable
-private fun GalleryTab(exercise: Exercise?, galleryItems: List<GalleryItem>) {
-    LazyVerticalGrid(
-        columns = GridCells.Adaptive(96.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-            .testTag("galleryGrid"),
-    ) {
-        // Demostración del ejercicio (animación propia o imágenes abiertas) siempre arriba.
-        if (exercise != null) {
-            item(span = { GridItemSpan(maxLineSpan) }) { ExerciseDemo(exercise) }
-        }
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            Text(
-                if (galleryItems.isEmpty()) "Tus fotos y videos: sin fotos ni videos todavía"
-                else "Tus fotos y videos",
-                style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.padding(top = 8.dp),
+private fun GalleryTab(
+    exercise: Exercise?,
+    galleryItems: List<GalleryItem>,
+    onAddMedia: (uri: String, isVideo: Boolean) -> Unit,
+) {
+    val context = LocalContext.current
+    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+    val pickMedia = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        // Acceso persistente para que la foto siga viéndose tras reiniciar la app.
+        runCatching {
+            context.contentResolver.takePersistableUriPermission(
+                uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
             )
         }
-        items(galleryItems, key = { it.id }) { item -> GalleryTile(item) }
+        val isVideo = context.contentResolver.getType(uri)?.startsWith("video/") == true
+        onAddMedia(uri.toString(), isVideo)
+    }
+    Box(modifier = Modifier.fillMaxSize()) {
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(96.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp
+            ),
+            modifier = Modifier.fillMaxSize().testTag("galleryGrid"),
+        ) {
+            if (exercise != null) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val notes = exercise.notes
+                        Text(
+                            text = if (notes.isNullOrBlank()) "Sin indicaciones para este ejercicio todavía." else notes,
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.testTag("techniqueNotes"),
+                        )
+                        ExerciseDemo(exercise)
+                        TextButton(onClick = {
+                            openHttps(
+                                uriHandler,
+                                "https://www.google.com/search?q=" +
+                                    android.net.Uri.encode("${exercise.name} técnica correcta ejercicio"),
+                            )
+                        }) { Text("Buscar técnica en la web") }
+                    }
+                }
+            }
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Text(
+                    if (galleryItems.isEmpty()) "Tus fotos y videos: sin fotos ni videos todavía"
+                    else "Tus fotos y videos",
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
+            items(galleryItems, key = { it.id }) { item -> GalleryTile(item) }
+        }
+        androidx.compose.material3.FloatingActionButton(
+            onClick = {
+                pickMedia.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo))
+            },
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(16.dp)
+                .testTag("addGalleryMediaButton"),
+        ) {
+            Icon(androidx.compose.material.icons.Icons.Filled.Add, contentDescription = "Agregar foto o video")
+        }
     }
 }
 

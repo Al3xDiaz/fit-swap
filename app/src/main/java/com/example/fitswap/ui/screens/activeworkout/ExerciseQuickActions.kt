@@ -57,7 +57,7 @@ private data class QuickAction(
 /**
  * Fila de 5 botones circulares de acceso rápido, debajo del título y solo en el ejercicio en
  * progreso, repartidos a partes iguales (sin scroll horizontal): cambiar por una alternativa,
- * fijar el peso de trabajo, ver técnica, descanso (+30 s) y notas. El historial ya es una pestaña
+ * fijar el peso de trabajo, descanso (+30 s) y notas. El historial ya es una pestaña
  * y "saltar descanso" vive junto al cronómetro.
  */
 @Composable
@@ -66,7 +66,6 @@ fun ExerciseQuickActions(
     weightEnabled: Boolean,
     onSwap: () -> Unit,
     onWeight: () -> Unit,
-    onTechnique: () -> Unit,
     onAddRest: () -> Unit,
     onNotes: () -> Unit,
     modifier: Modifier = Modifier,
@@ -74,7 +73,6 @@ fun ExerciseQuickActions(
     val actions = listOf(
         QuickAction("swapExerciseButton", Icons.Filled.SwapHoriz, "Alternativa", "Cambiar por un ejercicio alternativo", onSwap),
         QuickAction("quickAction_weight", Icons.Filled.FitnessCenter, "Peso", "Fijar el peso de trabajo", onWeight, weightEnabled),
-        QuickAction("quickAction_technique", Icons.Filled.Info, "Técnica", "Ver técnica e imágenes del ejercicio", onTechnique),
         if (restRunning) {
             QuickAction("quickAction_rest", Icons.Filled.Timer, "+30 s", "Sumar 30 segundos al descanso", onAddRest)
         } else {
@@ -115,37 +113,4 @@ internal fun openHttps(uriHandler: androidx.compose.ui.platform.UriHandler, url:
     if (!url.startsWith("https://")) return
     // Sin navegador instalado openUri lanza ActivityNotFoundException.
     runCatching { uriHandler.openUri(url) }
-}
-
-/**
- * Técnica del ejercicio: indicaciones del catálogo, imágenes de licencia abierta (enlazadas desde
- * wger.de, nunca copiadas) con su atribución obligatoria, y un enlace de búsqueda web cuando no
- * hay imagen propia. Las imágenes "aproximadas" se rotulan como variante.
- */
-@Composable
-fun TechniqueDialog(exercise: Exercise, onDismiss: () -> Unit) {
-    val uriHandler = LocalUriHandler.current
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(exercise.name) },
-        text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()).testTag("techniqueDialog"),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                exercise.notes?.let { Text("Indicaciones: $it", style = MaterialTheme.typography.bodyMedium) }
-
-                ExerciseDemo(exercise)
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                openHttps(
-                    uriHandler,
-                    "https://www.google.com/search?q=" + Uri.encode("${exercise.name} técnica correcta ejercicio"),
-                )
-            }) { Text("Buscar técnica en la web") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cerrar") } },
-    )
 }

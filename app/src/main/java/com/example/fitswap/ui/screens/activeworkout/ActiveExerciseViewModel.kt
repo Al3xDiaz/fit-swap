@@ -332,6 +332,12 @@ class ActiveExerciseViewModel @Inject constructor(
     }
 
     /** Suma [seconds] al descanso en curso (o arranca uno de esa duración si no hay). */
+    /** Agrega una foto o video propio a la galería del ejercicio en curso. */
+    fun addGalleryMedia(uri: String, isVideo: Boolean) {
+        val exerciseId = _uiState.value.exercise?.id ?: return
+        viewModelScope.launch { galleryRepository.addMedia(exerciseId, uri, isVideo) }
+    }
+
     fun addRestSeconds(seconds: Int) {
         val remaining = _uiState.value.restRemainingSeconds
         // Sin descanso en curso arranca el propio del ejercicio (el que muestra "Objetivo").
