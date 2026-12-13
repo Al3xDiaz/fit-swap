@@ -9,20 +9,20 @@
     <!-- Barra y discos -->
     <path
         android:strokeColor="#3DDC84"
-        android:strokeWidth="3.5"
+        android:strokeWidth="5"
         android:strokeLineCap="round"
         android:pathData="M27,30L81,30" />
     <path
         android:fillColor="#3DDC84"
-        android:pathData="M28,21h4v18h-4zM24,25h4v10h-4zM76,21h4v18h-4zM80,25h4v10h-4z" />
+        android:pathData="M27,19h5.5v22h-5.5zM21.5,24h5.5v12h-5.5zM75.5,19h5.5v22h-5.5zM81,24h5.5v12h-5.5z" />
     <!-- Cuerpo -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M54,37m-5.5,0a5.5,5.5 0,1 1,11 0a5.5,5.5 0,1 1,-11 0" />
+        android:pathData="M54,38m-7,0a7,7 0,1 1,14 0a7,7 0,1 1,-14 0" />
     <path
         android:strokeColor="#FFFFFF"
-        android:strokeWidth="4.5"
+        android:strokeWidth="7"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M43,31L54,47L65,31M54,46L54,64M54,64L43,75L43,85M54,64L66,73L71,85" />
+        android:pathData="M43,31L54,48L65,31M54,46L54,64M54,64L43,75L43,84M54,64L66,73L70,84" />
 </vector>

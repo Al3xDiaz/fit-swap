@@ -1,5 +1,6 @@
 package com.example.fitswap.navigation
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.rememberDrawerState
@@ -130,6 +131,13 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                         )
                     }
                 }
+        }
+
+        // Registrado DESPUÉS del NavHost para que tenga prioridad sobre el "atrás" de navegación:
+        // con el menú lateral abierto, atrás lo cierra en cualquier pantalla (el de ejercicio activo
+        // tiene además su propio handler, que cede ante el menú).
+        BackHandler(enabled = drawerState.targetValue == DrawerValue.Open) {
+            scope.launch { drawerState.close() }
         }
     }
 }
