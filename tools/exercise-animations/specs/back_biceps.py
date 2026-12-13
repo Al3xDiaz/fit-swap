@@ -24,14 +24,14 @@ SPECS = {
                  hd=(106, 133), hd_f=(108, 133), eb=-1, eb_f=-1),
         ],
         "props": [
-            {"t": "rect", "x": 196, "y": 24, "w": 10, "h": 190, "c": "bench"},       # torre
-            {"t": "rect", "x": 118, "y": 20, "w": 88, "h": 8, "c": "bench"},        # viga superior
-            {"t": "circle", "at": (121, 33), "r": 6, "c": "plate", "fill": False},   # polea
-            {"t": "line", "a": (121, 38), "b": "hand", "w": 2, "c": "prop"},        # cable a la barra
+            {"t": "rect", "x": 196, "y": 57, "w": 10, "h": 157, "c": "bench"},       # torre (alta lo justo para quedar en cuadro)
+            {"t": "rect", "x": 118, "y": 57, "w": 88, "h": 8, "c": "bench"},        # viga superior
+            {"t": "circle", "at": (121, 70), "r": 5, "c": "plate", "fill": False},   # polea
+            {"t": "line", "a": (121, 75), "b": "hand", "w": 2, "c": "prop"},        # cable a la barra
             {"t": "rect", "x": 82, "y": 185, "w": 50, "h": 8, "c": "bench"},        # asiento
             {"t": "rect", "x": 104, "y": 193, "w": 6, "h": 21, "c": "bench"},
-            {"t": "rect", "x": 116, "y": 160, "w": 38, "h": 7, "c": "bench", "r": 3},  # rodillera sobre muslos
-            {"t": "rect", "x": 152, "y": 160, "w": 6, "h": 54, "c": "bench"},
+            {"t": "rect", "x": 124, "y": 163, "w": 24, "h": 7, "c": "bench", "r": 3},  # rodillera sobre muslos
+            {"t": "line", "a": (146, 166), "b": (198, 142), "w": 5, "c": "bench"},     # brazo de la rodillera hasta la torre
             _hbar(15, 4),
             {"t": "line", "a": ("hand", -15, 0), "b": ("hand", -15, 5), "w": 3, "c": "prop", "front": True},
             {"t": "line", "a": ("hand", 15, 0), "b": ("hand", 15, 5), "w": 3, "c": "prop", "front": True},
@@ -43,15 +43,17 @@ SPECS = {
         "supported": "sentado con el pecho apoyado en la máquina",
         "keys": [
             dict(root=(96, 177), torso=14, ft=(132, 212), ft_f=(138, 212), kb=1, kb_f=1,
-                 hd=(152, 140), hd_f=(154, 140), eb=-1, eb_f=-1),
+                 uarm=65, farm=85, uarm_f=69, farm_f=88),
             dict(root=(96, 177), torso=14, ft=(132, 212), ft_f=(138, 212), kb=1, kb_f=1,
-                 hd=(128, 154), hd_f=(130, 154), eb=-1, eb_f=-1),
+                 uarm=22, farm=84, uarm_f=26, farm_f=86),
+            dict(root=(96, 177), torso=14, ft=(132, 212), ft_f=(138, 212), kb=1, kb_f=1,
+                 uarm=-20, farm=80, uarm_f=-16, farm_f=82),
         ],
         "props": [
             {"t": "rect", "x": 72, "y": 185, "w": 46, "h": 8, "c": "bench"},           # asiento
             {"t": "rect", "x": 94, "y": 193, "w": 6, "h": 21, "c": "bench"},
-            {"t": "rect", "x": 116, "y": 100, "w": 12, "h": 56, "c": "bench", "r": 5}, # cojín de pecho
-            {"t": "rect", "x": 122, "y": 150, "w": 8, "h": 64, "c": "bench"},          # columna
+            {"t": "rect", "x": 118, "y": 100, "w": 10, "h": 48, "c": "bench", "r": 5}, # cojín de pecho (separado del torso)
+            {"t": "rect", "x": 134, "y": 140, "w": 8, "h": 74, "c": "bench"},          # columna
             {"t": "rect", "x": 150, "y": 205, "w": 40, "h": 9, "c": "bench"},          # base
             {"t": "line", "a": ("hand", 0, -9), "b": ("hand", 0, 9), "w": 4, "c": "prop", "front": True},  # asa vista de lado
         ],
@@ -123,15 +125,13 @@ SPECS = {
     "face-pull": {
         "view": "front",
         "keys": [
-            dict(hip_y=148, th=3, sn=3, ua=40, fa=247),
-            dict(hip_y=148, th=3, sn=3, ua=95, fa=236),
+            dict(hip_y=148, th=3, sn=3, ua=70, fa=80),
+            dict(hip_y=148, th=3, sn=3, ua=105, fa=245),
         ],
         "props": [
-            {"t": "line", "a": "hand_r", "b": (128, 90), "w": 3, "c": "prop"},
-            {"t": "line", "a": "hand_l", "b": (128, 90), "w": 3, "c": "prop"},
+            # extremos de la cuerda en las manos (la polea queda delante de la cámara: no se dibuja)
             {"t": "circle", "at": "hand_r", "r": 4, "c": "prop", "front": True},
             {"t": "circle", "at": "hand_l", "r": 4, "c": "prop", "front": True},
-            {"t": "circle", "at": (128, 90), "r": 4, "c": "plate", "fill": False, "front": True},
         ],
     },
 
@@ -141,8 +141,9 @@ SPECS = {
         "view": "front",
         "supported": "sentado en la máquina, pecho contra el cojín",
         "keys": [
-            dict(hip_y=170, legs=0.5, ua=50, fa=-60),
-            dict(hip_y=170, legs=0.5, ua=90, fa=95),
+            dict(hip_y=170, legs=0.5, th=6, sn=2, ua=75, fa=-100),
+            dict(hip_y=170, legs=0.5, th=6, sn=2, ua=84, fa=-60),
+            dict(hip_y=170, legs=0.5, th=6, sn=2, ua=90, fa=90),
         ],
         "props": [
             {"t": "rect", "x": 98, "y": 177, "w": 60, "h": 8, "c": "bench"},        # asiento
@@ -159,11 +160,11 @@ SPECS = {
     "ez-bar-curl": {
         "keys": [
             dict(root=(116, 148), torso=0, uarm=5, farm=10, uarm_f=-2, farm_f=3, **STAND),
-            dict(root=(116, 148), torso=0, uarm=16, farm=156, uarm_f=10, farm_f=158, **STAND),
+            dict(root=(116, 148), torso=0, uarm=9, farm=156, uarm_f=5, farm_f=158, **STAND),
         ],
         "props": [
-            _hbar(13, 4),
-            {"t": "circle", "at": ("hand", 0, 0), "r": 4, "c": "plate", "front": True},
+            # barra EZ vista de lado (de punta): disco macizo en la palma (agarre supino, barra bajo los dedos)
+            {"t": "circle", "at": ("hand", 0, 2), "r": 5, "c": "plate", "front": True},
         ],
     },
 
@@ -225,13 +226,16 @@ SPECS = {
     # hombros suben hacia las orejas y bajan. (Amplificado: ver notas sobre el torso.)
     "dumbbell-shrug": {
         "view": "front",
+        "small_rom": "el encogimiento real mide pocos centímetros; no se puede exagerar sin romper la anatomía",
         "keys": [
-            dict(hip_y=148, th=3, sn=3, ua=5, fa=5, shr=-3),
-            dict(hip_y=148, th=3, sn=3, ua=5, fa=5, shr=20),
+            dict(hip_y=148, th=3, sn=3, ua=5, fa=5, shr=0),
+            dict(hip_y=148, th=3, sn=3, ua=5, fa=5, shr=8),
         ],
         "props": [
             {"t": "dumbbell", "at": ("hand_r", 0, 6), "front": True},
             {"t": "dumbbell", "at": ("hand_l", 0, 6), "front": True},
+            {"t": "circle", "at": ("hand_r", 0, 6), "r": 2.5, "c": "bench", "front": True},   # extremo del mango visto de frente
+            {"t": "circle", "at": ("hand_l", 0, 6), "r": 2.5, "c": "bench", "front": True},
         ],
     },
 
@@ -240,12 +244,11 @@ SPECS = {
     "reverse-ez-curl": {
         "keys": [
             dict(root=(116, 148), torso=0, uarm=5, farm=10, uarm_f=-2, farm_f=3, **STAND),
-            dict(root=(116, 148), torso=0, uarm=12, farm=118, uarm_f=8, farm_f=122, **STAND),
+            dict(root=(116, 148), torso=0, uarm=8, farm=118, uarm_f=5, farm_f=122, **STAND),
         ],
         "props": [
-            {"t": "line", "a": ("hand", -13, -6), "b": ("hand", 13, -6), "w": 4, "c": "prop", "front": True},
-            {"t": "circle", "at": ("hand", 0, -1), "r": 5, "c": "body", "front": True},      # dorso/nudillos
-            {"t": "line", "a": ("hand", -13, -6), "b": ("hand", -13, -2), "w": 3, "c": "prop", "front": True},
+            # barra vista de lado (de punta), agarre prono: aro de contorno SOBRE el dorso de la mano
+            {"t": "circle", "at": ("hand", 0, -5), "r": 7, "c": "plate", "fill": False, "front": True},
         ],
     },
 

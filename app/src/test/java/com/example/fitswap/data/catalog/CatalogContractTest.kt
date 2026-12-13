@@ -140,6 +140,29 @@ class CatalogContractTest {
     }
 
     @Test
+    fun `every non cardio exercise has substantial notes`() {
+        val short = data.exercises
+            .filter { it.type != ExerciseType.CARDIO }
+            .filter { (it.notes?.trim()?.length ?: 0) < 80 }
+            .map { "${it.slug} (${it.notes?.trim()?.length ?: 0})" }
+        assertTrue(short.isEmpty(), "ejercicios con notas vacías o de menos de 80 caracteres: $short")
+    }
+
+    @Test
+    fun `referenced gif slugs exist and no gif is orphaned`() {
+        val animations = File("src/main/assets/exercises")
+        val catalogSlugs = data.exercises.mapNotNull { it.slug }.toSet()
+        val routineSlugs = data.routine.days.flatMap { it.exercises }
+            .map { it.exercise }.filter { it.type == ExerciseType.STRENGTH }.mapNotNull { it.slug }.distinct()
+        assertTrue(routineSlugs.isNotEmpty())
+        val missing = routineSlugs.filter { !File(animations, "$it.gif").isFile }
+        assertTrue(missing.isEmpty(), "slugs de la rutina sin GIF: $missing")
+        val orphans = animations.listFiles { f -> f.extension == "gif" }!!
+            .map { it.nameWithoutExtension }.filter { it !in catalogSlugs }
+        assertTrue(orphans.isEmpty(), "GIF sin ejercicio en el catálogo: $orphans")
+    }
+
+    @Test
     fun `rest label formatting`() {
         assertEquals("45 s", CatalogParser.restLabel(45))
         assertEquals("2 min", CatalogParser.restLabel(120))

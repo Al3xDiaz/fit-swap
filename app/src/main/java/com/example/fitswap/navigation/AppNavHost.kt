@@ -109,6 +109,7 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
             )
             toolsScreen(onMenuClick = { scope.launch { drawerState.open() } })
             settingsScreen(onMenuClick = { scope.launch { drawerState.open() } })
+            aboutScreen(onMenuClick = { scope.launch { drawerState.open() } })
             bodyMeasurementsScreen(
                 navController = navController,
                 onMenuClick = { scope.launch { drawerState.open() } }
@@ -121,7 +122,7 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                 .filter {
                     it != Destination.Routines && it != Destination.Exercises &&
                         it != Destination.Summary && it != Destination.Tools && it != Destination.Settings &&
-                        it != Destination.Measurements
+                        it != Destination.Measurements && it != Destination.About
                 }
                 .forEach { destination ->
                     composable(destination.route) {

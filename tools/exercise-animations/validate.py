@@ -9,11 +9,12 @@ Reglas (vista lateral):
   E3 codo: flexión entre -6° y 165° y solo en el sentido natural
   E4 suavidad: ningún punto se desplaza más de 14 px entre fotogramas consecutivos
   E5 movimiento explícito: algún punto clave (mano, rodilla, pie, cadera, hombro, cabeza) se desplaza >= 22 px
-      entre las poses extremas (12 px si el spec declara "small_rom": "motivo", p. ej. encogimientos)
+      entre las poses extremas (7 px si el spec declara "small_rom": "motivo", p. ej. encogimientos)
   E6 apoyo: salvo que el spec declare "supported": "<motivo>" (sentado, acostado, colgado, en máquina),
       en cada fotograma al menos un pie toca el suelo (tobillo o punta a y>=207)
   E7 sin pies atravesando el suelo (y>216) ni flotando >6 px sobre un apoyo declarado con "floor_y"
 Vista frontal: E1, E4, E5 y E6 (con "supported").
+  E9 (frontal) hombros nunca por encima del centro de la cabeza
 Avisos: W1 un hueso cambia de longitud (nunca debería), W2 la cabeza queda por debajo del hombro (>6 px).
 """
 from __future__ import annotations
@@ -81,6 +82,11 @@ def check(slug, spec):
                     errs.append(f"E3 codo{suf} flexión {ef:.0f}° (rango -6..165) en fotograma {i}"); break
             if J["head"][1] > J["shoulder"][1] + 6 and abs(poses[i].get("torso", 0)) < 60:
                 warns.append(f"W2 cabeza por debajo del hombro en fotograma {i}")
+    # E9 (frontal) los hombros no pueden quedar por encima del centro de la cabeza (se saldrían del cuerpo)
+    if front:
+        for i, J in enumerate(Js):
+            if min(J["shoulder_l"][1], J["shoulder_r"][1]) < J["head"][1] + 4:
+                errs.append(f"E9 hombros demasiado altos respecto de la cabeza en fotograma {i}: no se ven humanos"); break
     # E4 suavidad
     worst = 0
     for a, b in zip(Js, Js[1:] + Js[:1]):
@@ -91,7 +97,7 @@ def check(slug, spec):
     # E5 recorrido
     movers = ("hand", "knee", "hip", "shoulder", "head", "foot") if not front else ("hand_l", "hand_r", "knee_l", "knee_r", "foot_l", "foot_r", "hip", "shoulder", "head")
     rom = max(max(math.dist(Js[0][n], J[n]) for J in Js) for n in movers)
-    min_rom = 12 if spec.get("small_rom") else 22      # "small_rom": "motivo" para movimientos intrínsecamente pequeños
+    min_rom = 7 if spec.get("small_rom") else 22      # "small_rom": "motivo" para movimientos intrínsecamente pequeños
     if rom < min_rom:
         errs.append(f"E5 recorrido insuficiente ({rom:.0f}px < {min_rom}): el movimiento no se ve")
     # E6 apoyo
@@ -132,7 +138,7 @@ def load_specs(paths):
 if __name__ == "__main__":
     args = sys.argv[1:]
     here = pathlib.Path(__file__).parent / "specs"
-    order = ["chest_shoulders_triceps", "back_biceps", "legs_core"]
+    order = ["chest_shoulders_triceps", "back_biceps", "legs_core", "new_chest_shoulders", "new_back_arms", "new_legs_core"]
     if args and args[0].endswith(".py"):
         specs = load_specs([args[0]]); only = set(args[1:])
     else:

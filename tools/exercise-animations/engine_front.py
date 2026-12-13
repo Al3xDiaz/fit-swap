@@ -31,6 +31,9 @@ def _d(a, side):           # side: +1 derecha, -1 izquierda; 0 = abajo, 90 = afu
     return (side * math.sin(r), math.cos(r))
 
 
+SHR_MAX = 8   # elevación máxima de hombros: más allá se salen del cuerpo (los hombros no pasan del cuello)
+
+
 def joints(p):
     hip_y = p.get("hip_y", 150)
     lean = math.radians(p.get("lean", 0))
@@ -41,7 +44,7 @@ def joints(p):
     J = {"head": head, "hip": hipc, "shoulder": shc}
     sc = p.get("legs", 1.0)
     for name, side in (("r", 1), ("l", -1)):
-        sh = (shc[0] + side * SHW, shc[1] - p.get("shr", 0))   # shr: solo suben los hombros (el torso no se alarga)
+        sh = (shc[0] + side * SHW, shc[1] - min(p.get("shr", 0), SHR_MAX))   # shr: suben los hombros (trapecio), con tope
         ua = p.get("ua_" + name, p.get("ua", 0)); fa = p.get("fa_" + name, p.get("fa", ua))
         el = E._add(sh, _d(ua, side), E.L["uarm"])
         ha = E._add(el, _d(fa, side), E.L["farm"])
@@ -67,7 +70,8 @@ def draw_frame(pose, props, view=None):
     E._draw_limb(d, [J["hip_l"], J["knee_l"], J["foot_l"]], body)
     E._draw_limb(d, [J["hip_r"], J["knee_r"], J["foot_r"]], body)
     E._draw_limb(d, [J["hip"], J["shoulder"]], body, w=E.LW + 6)
-    E._draw_limb(d, [J["shoulder_l"], J["shoulder_r"]], body, w=E.LW)
+    # trapecio: une el extremo del torso con ambos hombros, así al encoger siguen unidos al cuerpo
+    E._draw_limb(d, [J["shoulder_l"], J["shoulder"], J["shoulder_r"]], body, w=E.LW + 2)
     E._draw_limb(d, [J["hip_l"], J["hip_r"]], body, w=E.LW)
     E._draw_limb(d, [J["shoulder_l"], J["elbow_l"], J["hand_l"]], body)
     E._draw_limb(d, [J["shoulder_r"], J["elbow_r"], J["hand_r"]], body)

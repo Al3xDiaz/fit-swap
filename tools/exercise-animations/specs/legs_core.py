@@ -39,13 +39,13 @@ def hk_pose(hip):
 
 
 def hk_props():
-    n = (-HK_U[1], HK_U[0])            # normal que sale hacia detrás/abajo del respaldo
-    nn = (-n[0], -n[1])                # normal hacia el cuerpo
+    n = (-HK_U[1], HK_U[0])            # normal hacia el pecho (arriba-derecha)
+    nn = (-n[0], -n[1])                # normal hacia DETRÁS de la espalda (abajo-izquierda)
     base = (HK_TOP[0] + 0 * HK_U[0], HK_TOP[1])
     def pt(k, o): return (base[0] + k * HK_U[0] + o * nn[0], base[1] + k * HK_U[1] + o * nn[1])
     # respaldo: de y=0 (cadera arriba) hasta bastante por encima del hombro
-    back = [pt(-44, -7), pt(70, -7), pt(70, -17), pt(-44, -17)]
-    rail = [pt(-44, -17), pt(70, -17), pt(70, -21), pt(-44, -21)]
+    back = [pt(-44, 8), pt(70, 8), pt(70, 18), pt(-44, 18)]
+    rail = [pt(-44, 18), pt(70, 18), pt(70, 22), pt(-44, 22)]
     foot_base = (back[0][0] + 0, 0)
     d = (math.cos(math.radians(40)), -math.sin(math.radians(40)))
     nrm = (-math.sin(math.radians(40)), -math.cos(math.radians(40)))
@@ -60,7 +60,7 @@ def hk_props():
         {"t": "line", "a": (pl[1][0] - 4 * nrm[0], pl[1][1] - 4 * nrm[1]), "b": (pl[1][0] + 2, 214), "w": 5, "c": "bench"},
         {"t": "line", "a": (rail[0][0] + 6, rail[0][1] + 8), "b": (rail[0][0] - 10, 214), "w": 5, "c": "bench"},
         {"t": "line", "a": (rail[1][0] - 6, rail[1][1] - 6), "b": (rail[1][0] - 22, 214), "w": 5, "c": "bench"},
-        {"t": "circle", "at": ("shoulder", 0, 2), "r": 7, "c": "plate", "front": False},   # hombrera
+        {"t": "circle", "at": ("shoulder", -6, 5), "r": 6, "c": "plate", "front": False},   # hombrera (detrás del hombro, sobre el respaldo)
     ]
 
 
@@ -119,7 +119,7 @@ def ankle_for(foot, toe):
 
 def sc_pose(foot, toe):
     ank = ankle_for(foot, toe)
-    hip = (ank[0] - 2, ank[1] - 66)
+    hip = (149, ank[1] - 66)          # cadera en x fija: el cuerpo sube en vertical por las guías
     sh = sh_of(hip, 0)
     hand = (sh[0] + 8, sh[1] + 14)
     return dict(root=hip, torso=0, head=0, ft=ank, ft_f=(ank[0] - 3, ank[1]), foot=foot, foot_f=foot,
@@ -128,8 +128,7 @@ def sc_pose(foot, toe):
 
 def sit_pose(foot, toe):
     ank = ankle_for(foot, toe)
-    knee = (ank[0], ank[1] - 32)
-    hip = (knee[0] - 34, knee[1])
+    hip = (114, 170)                  # la cadera queda en el asiento; solo la rodilla sube con el talón
     hand = (hip[0] + 20, hip[1] - 4)
     return dict(root=hip, torso=0, head=0, ft=ank, ft_f=(ank[0] - 3, ank[1]), foot=foot, foot_f=foot,
                 kb=1, kb_f=1, hd=hand, hd_f=(hand[0] - 2, hand[1]), eb=-1, eb_f=-1)
@@ -159,22 +158,29 @@ def cr(t, head):
 
 
 # ---------------------------------------------------------------- ABDUCTOR / ADDUCTOR (vista frontal)
-AB_CLOSED = dict(hip_y=156, legs=0.72, th=3, sn=3, ua=18, fa=8)
-AB_OPEN = dict(hip_y=156, legs=0.72, th=60, sn=44, ua=18, fa=8)
+# Sentado de frente: muslos hacia la cámara (legs<1 = escorzo), rodillas que se separan ~20 px en total; las
+# manos agarran las asas laterales del asiento (brazos fuera del respaldo).
+AB_Y = 168
+AB_CLOSED = dict(hip_y=AB_Y, legs=0.6, th=4, sn=0, ua=5, fa=65)
+AB_OPEN = dict(hip_y=AB_Y, legs=0.6, th=40, sn=10, ua=5, fa=65)
 
 
 def ab_props(sign):
     """sign=+1: almohadillas por FUERA de las rodillas (abductores); -1: por DENTRO (aductores)."""
+    y = AB_Y
     out = [
-        {"t": "rect", "x": 106, "y": 104, "w": 44, "h": 56, "c": "bench", "r": 5},        # respaldo
-        {"t": "rect", "x": 100, "y": 163, "w": 56, "h": 8, "c": "bench", "r": 3},         # asiento
-        {"t": "rect", "x": 124, "y": 171, "w": 8, "h": 36, "c": "bench"},                 # columna
+        {"t": "rect", "x": 108, "y": y - 56, "w": 40, "h": 56, "c": "bench", "r": 5},     # respaldo
+        {"t": "rect", "x": 102, "y": y + 7, "w": 52, "h": 8, "c": "bench", "r": 3},       # asiento
+        {"t": "rect", "x": 124, "y": y + 15, "w": 8, "h": 31, "c": "bench"},              # columna
         {"t": "rect", "x": 98, "y": 205, "w": 60, "h": 8, "c": "bench", "r": 3},          # base
     ]
-    for k, side in (("knee_r", 1), ("knee_l", -1)):
-        out.append({"t": "line", "a": (k, sign * side * 9, 0), "b": (128 + side * 30, 196), "w": 4, "c": "bench",
+    for k, h, side in (("knee_r", "hand_r", 1), ("knee_l", "hand_l", -1)):
+        out.append({"t": "line", "a": (128 + side * 26, y + 8), "b": h, "w": 4, "c": "bench"})   # asa lateral
+        out.append({"t": "circle", "at": h, "r": 3.5, "c": "prop", "front": True})
+        out.append({"t": "line", "a": (128 + side * 34, 205), "b": (k, sign * side * 7, 4), "w": 4, "c": "bench",
                     "ok": "brazo de palanca de la máquina entre la almohadilla y su eje"})
-        out.append({"t": "circle", "at": (k, sign * side * 9, 0), "r": 6, "c": "prop", "front": True})
+        out.append({"t": "line", "a": (k, sign * side * 7, -6), "b": (k, sign * side * 7, 10), "w": 6, "c": "prop",
+                    "front": True, "ok": "almohadilla vertical de la rodilla sobre su palanca"})
     return out
 
 
@@ -191,16 +197,17 @@ SPECS = {
             {"t": "rect", "x": 66, "y": 176, "w": 68, "h": 9, "c": "bench", "r": 3},
             {"t": "rect", "x": 96, "y": 185, "w": 8, "h": 29, "c": "bench"},
             {"t": "rect", "x": 72, "y": 108, "w": 11, "h": 70, "c": "bench", "r": 4},
-            {"t": "rect", "x": 130, "y": 196, "w": 20, "h": 18, "c": "bench"},
-            {"t": "line", "a": (140, 196), "b": ("foot", -2, -4), "w": 4, "c": "bench",
-             "ok": "palanca de la máquina entre el eje fijo y el rodillo del tobillo"},
-            {"t": "circle", "at": ("foot", -2, -4), "r": 6, "c": "prop", "front": True},
+            {"t": "rect", "x": 126, "y": 182, "w": 9, "h": 32, "c": "bench"},                 # soporte del eje (a la altura de la rodilla)
+            {"t": "line", "a": (130, 182), "b": ("foot", 1, -5), "w": 4, "c": "bench",
+             "ok": "palanca que gira en el eje junto a la rodilla hasta el rodillo del tobillo"},
+            {"t": "circle", "at": (130, 182), "r": 5, "c": "bench"},                         # eje de giro
+            {"t": "circle", "at": ("foot", 1, -5), "r": 6, "c": "prop", "front": True},
         ],
     },
     "romanian-deadlift": {
-        "keys": [rd_pose((113, 147), 0, (122, 152)), rd_pose((90, 155), 66, (126, 176))],
-        "props": [{"t": "circle", "at": "hand", "r": 15, "c": "plate", "front": True},
-                  {"t": "circle", "at": "hand", "r": 4, "c": "bench", "front": True}],
+        "keys": [rd_pose((113, 147), 0, (122, 152)), rd_pose((90, 155), 66, (130, 182))],
+        "props": [{"t": "circle", "at": "hand", "r": 10, "c": "plate", "front": True},
+                  {"t": "circle", "at": "hand", "r": 3, "c": "bench", "front": True}],
     },
     "seated-leg-curl": {
         "supported": "sentado en la máquina, solo se mueve la pierna",
@@ -210,6 +217,10 @@ SPECS = {
             {"t": "rect", "x": 90, "y": 183, "w": 8, "h": 31, "c": "bench"},
             {"t": "rect", "x": 62, "y": 106, "w": 11, "h": 70, "c": "bench", "r": 4},
             {"t": "rect", "x": 96, "y": 150, "w": 34, "h": 8, "c": "prop", "r": 4, "front": True},     # almohadilla del muslo
+            {"t": "rect", "x": 124, "y": 181, "w": 9, "h": 33, "c": "bench"},                           # soporte del eje
+            {"t": "line", "a": (128, 181), "b": ("foot", -5, 5), "w": 4, "c": "bench",
+             "ok": "palanca que gira en el eje junto a la rodilla hasta el rodillo del tobillo"},
+            {"t": "circle", "at": (128, 181), "r": 5, "c": "bench"},                                 # eje de giro
             {"t": "circle", "at": ("foot", -5, 5), "r": 6, "c": "prop", "front": True},                 # rodillo tras el tobillo
         ],
     },
@@ -229,21 +240,30 @@ SPECS = {
         "keys": [sc_pose(A_DOWN, TOE_DOWN), sc_pose(A_UP, TOE_UP)],
         "props": [
             {"t": "poly", "pts": [(116, 214), (116, 200), (150, 200), (160, 193), (160, 214)], "c": "bench"},
-            {"t": "rect", "x": 62, "y": 28, "w": 9, "h": 186, "c": "bench"},
-            {"t": "line", "a": (66, 70), "b": ("shoulder", -3, -2), "w": 5, "c": "bench",
-             "ok": "yugo de hombros de la máquina que sube con el cuerpo"},
-            {"t": "circle", "at": ("shoulder", -3, -2), "r": 7, "c": "prop", "front": True},
+            {"t": "rect", "x": 122, "y": 28, "w": 9, "h": 186, "c": "bench"},                 # columna-guía vertical
+            {"t": "poly", "pts": [("shoulder", -31, -10), ("shoulder", -20, -10), ("shoulder", -20, 6), ("shoulder", -31, 6)],
+             "c": "bench"},                                                                     # carro que desliza por la columna
+            {"t": "line", "a": ("shoulder", -22, -3), "b": ("shoulder", -8, -3), "w": 5, "c": "bench",
+             "ok": "brazo horizontal del carro hasta el yugo (sube con el cuerpo)"},
+            {"t": "line", "a": ("shoulder", -9, -3), "b": ("shoulder", 8, -3), "w": 7, "c": "prop", "front": True,
+             "ok": "almohadilla horizontal sobre los hombros"},
         ],
     },
     "seated-calf-raise": {
         "supported": "sentado en la máquina, apoyado en los metatarsos",
-        "keys": [sit_pose(A_DOWN, TOE_DOWN), sit_pose(A_UP, TOE_UP)],
+        "small_rom": "en la pantorrilla sentada solo sube el talón y la rodilla unos pocos cm",
+        "keys": [sit_pose(120, (150, 199)), sit_pose(30, (151, 198))],
         "props": [
             {"t": "poly", "pts": [(124, 214), (124, 200), (150, 200), (160, 193), (160, 214)], "c": "bench"},
-            {"t": "rect", "x": 64, "y": 168, "w": 62, "h": 9, "c": "bench", "r": 3},
-            {"t": "rect", "x": 92, "y": 177, "w": 8, "h": 37, "c": "bench"},
-            {"t": "rect", "x": 64, "y": 100, "w": 10, "h": 70, "c": "bench", "r": 4},
-            {"t": "circle", "at": ("knee", -2, -9), "r": 8, "c": "prop", "front": True},
+            {"t": "rect", "x": 96, "y": 172, "w": 52, "h": 9, "c": "bench", "r": 3},
+            {"t": "rect", "x": 118, "y": 181, "w": 8, "h": 33, "c": "bench"},
+            {"t": "rect", "x": 98, "y": 104, "w": 9, "h": 70, "c": "bench", "r": 4},
+            {"t": "rect", "x": 168, "y": 128, "w": 8, "h": 86, "c": "bench"},                     # columna de la palanca
+            {"t": "line", "a": ("knee", 8, -10), "b": (172, 134), "w": 4, "c": "bench",
+             "ok": "palanca de la almohadilla de rodillas hasta su eje fijo"},
+            {"t": "circle", "at": (172, 134), "r": 5, "c": "bench"},
+            {"t": "line", "a": ("knee", -7, -9), "b": ("knee", 9, -9), "w": 7, "c": "prop", "front": True,
+             "ok": "almohadilla de rodillas apoyada sobre el muslo"},
         ],
     },
     "hip-thrust-machine": {
@@ -257,24 +277,28 @@ SPECS = {
     },
     "machine-crunch": {
         "supported": "sentado en la máquina",
-        "keys": [cr(-4, 0), cr(50, 14)],
+        "keys": [cr(-4, 0), cr(23, 7), cr(50, 14)],
         "props": [
             {"t": "rect", "x": 66, "y": 178, "w": 70, "h": 9, "c": "bench", "r": 3},
             {"t": "rect", "x": 94, "y": 187, "w": 8, "h": 27, "c": "bench"},
             {"t": "rect", "x": 66, "y": 116, "w": 10, "h": 64, "c": "bench", "r": 4},
-            {"t": "line", "a": "hand", "b": (162, 128), "w": 4, "c": "bench"},
-            {"t": "circle", "at": (162, 128), "r": 5, "c": "bench"},
-            {"t": "circle", "at": ("hand", 2, 0), "r": 9, "c": "prop", "front": True},
-            {"t": "rect", "x": 138, "y": 200, "w": 22, "h": 14, "c": "bench"},
+            {"t": "rect", "x": 150, "y": 118, "w": 9, "h": 82, "c": "bench", "r": 3},            # columna del eje
+            {"t": "rect", "x": 138, "y": 200, "w": 30, "h": 14, "c": "bench"},                  # base / apoyapiés
+            {"t": "line", "a": "hand", "b": (154, 122), "w": 5, "c": "bench",
+             "ok": "palanca rígida del asa hasta el eje fijo de la máquina"},
+            {"t": "circle", "at": (154, 122), "r": 6, "c": "bench"},
+            {"t": "circle", "at": "hand", "r": 4.5, "c": "prop", "front": True},             # asa agarrada
         ],
     },
     "hip-abductor-machine": {
         "view": "front", "supported": "sentado en la máquina",
+        "small_rom": "con el muslo en escorzo las rodillas solo se separan ~15 px",
         "keys": [dict(AB_CLOSED), dict(AB_OPEN)],
         "props": ab_props(1),
     },
     "hip-adductor-machine": {
         "view": "front", "supported": "sentado en la máquina",
+        "small_rom": "con el muslo en escorzo las rodillas solo se separan ~15 px",
         "keys": [dict(AB_OPEN), dict(AB_CLOSED)],
         "props": ab_props(-1),
     },

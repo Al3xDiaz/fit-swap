@@ -674,4 +674,31 @@ class ActiveExerciseViewModelTest {
         assertEquals(0, state.cardioUiState?.elapsedSeconds)
         assertEquals("", state.cardioUiState?.distanceKmInput)
     }
+
+    @Test
+    fun `addGalleryMedia agrega a la galeria del ejercicio activo`() = runTest {
+        val gallery = FakeGalleryRepository()
+        val vm = viewModel(PRESS_DE_PECHO_ID, galleryRepository = gallery)
+        val exercise = vm.uiState.first { !it.isLoading }.exercise!!
+
+        vm.addGalleryMedia("content://media/7", isVideo = true)
+
+        val items = gallery.observeGallery(exercise.id).first()
+        assertEquals(1, items.size)
+        assertEquals("content://media/7", items.single().uri)
+        assertTrue(items.single().isVideo)
+    }
+
+    @Test
+    fun `addGalleryMedia no hace nada sin ejercicio cargado`() = runTest {
+        val gallery = FakeGalleryRepository()
+        val vm = viewModel("no-existe", galleryRepository = gallery)
+        assertNull(vm.uiState.value.exercise)
+
+        vm.addGalleryMedia("content://media/8", isVideo = false)
+        testScheduler.advanceUntilIdle()
+
+        assertTrue(gallery.observeGallery("no-existe").first().isEmpty())
+        assertTrue(gallery.observeGallery("").first().isEmpty())
+    }
 }

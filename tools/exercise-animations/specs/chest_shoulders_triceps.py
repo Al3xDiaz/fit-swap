@@ -46,6 +46,16 @@ def _inc(dx, dy, ddx=0):
     return dict(_leg, hd=h, hd_f=(h[0] - 3, h[1]), eb=-1, eb_f=-1)
 
 
+def _dbell(a, front=False):
+    """Mancuerna con el mango horizontal en la mano y un disco a cada lado (en vez del blob del motor)."""
+    f = {"front": True} if front else {}
+    return [
+        {"t": "line", "a": (a, -9, 0), "b": (a, 9, 0), "w": 3, "c": "prop", **f},
+        {"t": "poly", "pts": [(a, -12, -6), (a, -8, -6), (a, -8, 6), (a, -12, 6)], "c": "plate", **f},
+        {"t": "poly", "pts": [(a, 8, -6), (a, 12, -6), (a, 12, 6), (a, 8, 6)], "c": "plate", **f},
+    ]
+
+
 INCLINE = {
     "keys": [_inc(22, 7), _inc(17, -22), _inc(8, -47)],
     "supported": "sentado en banco inclinado",
@@ -56,9 +66,7 @@ INCLINE = {
         {"t": "line", "a": (_hip[0] - 4, _hip[1] + 40), "b": (_hip[0] - 24, 214), "w": 4, "c": "bench"},
         {"t": "line", "a": (_hip[0] + 6, _hip[1] + 40), "b": (_hip[0] + 28, 214), "w": 4, "c": "bench"},
         {"t": "line", "a": (_hip[0] - 24, 212), "b": (_hip[0] + 28, 212), "w": 4, "c": "bench"},
-        {"t": "dumbbell", "at": "hand_f"},
-        {"t": "dumbbell", "at": "hand", "front": True},
-    ],
+    ] + _dbell("hand_f") + _dbell("hand", front=True),
 }
 
 # ---------- 2. Press banca con barra (acostado, pies en el suelo, barra sobre el pecho) ----------
@@ -76,9 +84,9 @@ BENCH = {
     "keys": [_bp(12, -17), _bp(9, -33), _bp(5, -48)],
     "supported": "tumbado en banco",
     "props": [
-        {"t": "rect", "x": 62, "y": 176, "w": 138, "h": 9, "c": "bench", "r": 3},
+        {"t": "rect", "x": 62, "y": 176, "w": 96, "h": 9, "c": "bench", "r": 3},      # banco corto: los muslos quedan fuera
         {"t": "rect", "x": 72, "y": 185, "w": 6, "h": 29, "c": "bench"},
-        {"t": "rect", "x": 186, "y": 185, "w": 6, "h": 29, "c": "bench"},
+        {"t": "rect", "x": 146, "y": 185, "w": 6, "h": 29, "c": "bench"},
         {"t": "rect", "x": 56, "y": 100, "w": 6, "h": 114, "c": "bench"},     # soporte de la barra
         {"t": "rect", "x": 56, "y": 112, "w": 20, "h": 4, "c": "bench"},
         {"t": "circle", "at": "hand", "r": 14, "c": "plate", "fill": False, "front": True},
@@ -99,7 +107,7 @@ def _cx(dx, dy, dx2=-6):
 
 
 CROSSOVER = {
-    "keys": [_cx(-20, 44, 0), _cx(10, 22), _cx(38, -6)],
+    "keys": [_cx(-20, 44, 0), _cx(10, 45), _cx(32, 33), _cx(44, -8)],   # claves sobre el arco del hombro (radio ~46)
     "props": [
         {"t": "rect", "x": 30, "y": 40, "w": 10, "h": 174, "c": "bench"},
         {"t": "circle", "at": (35, 192), "r": 6, "c": "plate", "fill": False},
@@ -116,8 +124,8 @@ PECDECK = {
     "supported": "sentado en máquina",
     "keys": [
         dict(hip_y=176, legs=0.55, th=10, sn=4, ua=90, fa=180),
-        dict(hip_y=176, legs=0.55, th=10, sn=4, ua=68, fa=195),
-        dict(hip_y=176, legs=0.55, th=10, sn=4, ua=48, fa=212),
+        dict(hip_y=176, legs=0.55, th=10, sn=4, ua=84, fa=200),
+        dict(hip_y=176, legs=0.55, th=10, sn=4, ua=76, fa=232),
     ],
     "props": [
         {"t": "rect", "x": 108, "y": 188, "w": 40, "h": 8, "c": "bench", "r": 3},      # asiento
@@ -140,7 +148,7 @@ LATERAL = {
 }
 
 # ---------- 6. Elevación lateral en polea (frontal, brazo derecho; mano izquierda en la columna) ----------
-_cl = dict(hip_y=146, th=3, sn=3, ua_l=62, fa_l=70, lean=-3)
+_cl = dict(hip_y=146, th=3, sn=3, ua_l=29, fa_l=83, lean=-3)
 CABLELAT = {
     "view": "front",
     "keys": [
@@ -149,9 +157,9 @@ CABLELAT = {
         dict(_cl, ua_r=84, fa_r=76, shr=2),
     ],
     "props": [
-        {"t": "rect", "x": 44, "y": 60, "w": 10, "h": 154, "c": "bench"},
-        {"t": "circle", "at": (49, 196), "r": 6, "c": "plate", "fill": False},
-        {"t": "line", "a": (49, 196), "b": "hand_r", "w": 2, "c": "prop", "front": True},
+        {"t": "rect", "x": 62, "y": 60, "w": 10, "h": 154, "c": "bench"},
+        {"t": "circle", "at": (67, 196), "r": 6, "c": "plate", "fill": False},
+        {"t": "line", "a": (67, 196), "b": "hand_r", "w": 2, "c": "prop", "front": True},
         {"t": "circle", "at": "hand_r", "r": 4, "c": "prop", "front": True},
     ],
 }
@@ -172,11 +180,14 @@ MSP = {
     "keys": [_ms(22, -20), _ms(18, -34), _ms(12, -47)],
     "supported": "sentado en máquina",
     "props": [
-        {"t": "rect", "x": 94, "y": 20, "w": 8, "h": 194, "c": "bench"},               # columna/guía
-        {"t": "rect", "x": 104, "y": 112, "w": 8, "h": 70, "c": "bench", "r": 3},      # respaldo
+        {"t": "rect", "x": 86, "y": 20, "w": 8, "h": 194, "c": "bench"},               # columna/guía
+        {"t": "rect", "x": 96, "y": 106, "w": 12, "h": 78, "c": "bench", "r": 4},      # respaldo ancho
+        {"t": "circle", "at": (90, 112), "r": 5, "c": "plate"},                        # pivote de la palanca
+        {"t": "line", "a": (90, 112), "b": "hand_f", "w": 4, "c": "bench"},            # palanca (brazo lejano)
+        {"t": "line", "a": (90, 112), "b": "hand", "w": 5, "c": "bench"},              # palanca hasta el asa
         {"t": "rect", "x": 102, "y": 188, "w": 56, "h": 8, "c": "bench", "r": 3},      # asiento
         {"t": "rect", "x": 118, "y": 196, "w": 10, "h": 18, "c": "bench"},
-        {"t": "circle", "at": "hand", "r": 4, "c": "prop", "front": True},
+        {"t": "line", "a": ("hand", -8, 0), "b": ("hand", 8, 0), "w": 4, "c": "prop", "front": True},   # asa horizontal
     ],
 }
 
@@ -230,11 +241,11 @@ def _dip(sx, sy, torso):
 
 
 DIP = {
-    "keys": [_dip(_H[0] - 3, _H[1] - 47, 12), _dip(_H[0] - 5, _H[1] - 36, 20), _dip(_H[0] - 6, _H[1] - 24, 28)],
+    "keys": [_dip(_H[0] - 3, _H[1] - 47, 12), _dip(_H[0] - 8, _H[1] - 30, 26), _dip(_H[0] - 14, _H[1] - 12, 38)],
     "supported": "colgado de las barras, rodillas en el cojín de la máquina",
     "props": [
         {"t": "rect", "x": 188, "y": 70, "w": 10, "h": 144, "c": "bench"},                  # torre
-        {"t": "rect", "x": _H[0] - 16, "y": _H[1] - 3, "w": 50, "h": 6, "c": "prop"},       # barra de apoyo
+        {"t": "rect", "x": _H[0], "y": _H[1] - 3, "w": 34, "h": 6, "c": "prop"},             # barra de apoyo (solo delante de la mano)
         {"t": "rect", "x": 176, "y": _H[1] - 3, "w": 14, "h": 6, "c": "bench"},
         {"t": "poly", "pts": [("knee", -12, 5), ("knee", 14, 5), ("knee", 14, 12), ("knee", -12, 12)], "c": "prop"},
         {"t": "poly", "pts": [("knee", 6, 12), ("knee", 14, 12), (188, 208), (188, 196)], "c": "bench"},
