@@ -6,6 +6,12 @@ enum class CardioTone { SOFT, HARD, RECOVERY, DONE }
 /** Colores ARGB (`0xAARRGGBB`) de una familia: [accent] para texto y barra, [container] para el fondo de la tarjeta. */
 data class CardioToneColors(val accent: Long, val container: Long)
 
+/** Estado de una etapa en la tira de progreso del bloque. */
+enum class CardioStageState { COMPLETED, CURRENT, FUTURE }
+
+/** Una etapa (fase) del bloque para la tira: su tono y si ya pasó, es la actual o falta. */
+data class CardioStage(val tone: CardioTone, val state: CardioStageState, val name: String)
+
 /**
  * Lo que la pantalla de cardio con fases muestra en un instante: el reloj grande es la cuenta
  * regresiva de la FASE actual; el bloque completo va en [blockLabel].
@@ -26,6 +32,15 @@ data class CardioPhaseDisplay(
     /** Ej. "Siguiente: Exigente (4 min)"; nulo en la última fase o con el bloque terminado. */
     val nextLabel: String?,
     val finished: Boolean,
+    /** Fase actual 1-based (= [phaseTotal] con el bloque terminado); 0 si no hay agenda. */
+    val phaseIndex: Int = 0,
+    val phaseTotal: Int = 0,
+    /** Una entrada por fase, en orden. */
+    val stages: List<CardioStage> = emptyList(),
+    /** "Fase 3 de 5"; nulo si el bloque tiene una sola fase (sería ruido) o terminó con 1 fase. */
+    val stageLabel: String? = null,
+    /** Descripción de accesibilidad, ej. "Fase 3 de 5: Recuperación"; nula con una sola fase. */
+    val stageDescription: String? = null,
 )
 
 /**
@@ -66,6 +81,20 @@ object CardioPhaseDisplays {
     fun blockLabel(remainingSeconds: Int, totalSeconds: Int): String =
         "Restan ${formatClock(remainingSeconds)} de ${formatClock(totalSeconds)}"
 
+    /** "Fase 3 de 5". */
+    fun stageLabel(index: Int, total: Int): String = "Fase $index de $total"
+
+    /** Etapas de la tira: las anteriores a [currentIndex] (0-based) completas; con [finished] todas completas. */
+    fun stagesOf(schedule: List<CardioSegment>, currentIndex: Int, finished: Boolean): List<CardioStage> =
+        schedule.mapIndexed { i, seg ->
+            val state = when {
+                finished || i < currentIndex -> CardioStageState.COMPLETED
+                i == currentIndex -> CardioStageState.CURRENT
+                else -> CardioStageState.FUTURE
+            }
+            CardioStage(toneOf(seg.kind), state, seg.name)
+        }
+
     /** Estado de presentación en [elapsedSeconds]; nulo en cardio libre (agenda vacía): ahí va el cronómetro simple. */
     fun at(schedule: List<CardioSegment>, elapsedSeconds: Int): CardioPhaseDisplay? {
         if (schedule.isEmpty()) return null
@@ -86,6 +115,11 @@ object CardioPhaseDisplays {
                 blockLabel = label,
                 nextLabel = null,
                 finished = true,
+                phaseIndex = schedule.size,
+                phaseTotal = schedule.size,
+                stages = stagesOf(schedule, schedule.size, true),
+                stageLabel = if (schedule.size > 1) "Fases completadas: ${schedule.size} de ${schedule.size}" else null,
+                stageDescription = if (schedule.size > 1) "Bloque terminado: ${schedule.size} de ${schedule.size} fases completas" else null,
             )
         }
         val current = status.current
@@ -101,6 +135,11 @@ object CardioPhaseDisplays {
             blockLabel = label,
             nextLabel = status.next?.let { "Siguiente: ${it.name} (${CardioPhasePlanner.durationLabel(it.durationSeconds)})" },
             finished = false,
+            phaseIndex = current.index + 1,
+            phaseTotal = schedule.size,
+            stages = stagesOf(schedule, current.index, false),
+            stageLabel = if (schedule.size > 1) stageLabel(current.index + 1, schedule.size) else null,
+            stageDescription = if (schedule.size > 1) "${stageLabel(current.index + 1, schedule.size)}: ${current.name}" else null,
         )
     }
 

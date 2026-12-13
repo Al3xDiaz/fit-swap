@@ -7,6 +7,13 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.example.fitswap.domain.logic.CardioStageState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -851,6 +858,16 @@ private fun CardioPhaseCard(display: CardioPhaseDisplay) {
             verticalArrangement = Arrangement.spacedBy(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            if (display.stageLabel != null) {
+                Text(
+                    display.stageLabel,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.testTag("cardioPhaseIndex"),
+                )
+                CardioStageStrip(display, dark, accent)
+            }
             Text(
                 display.title,
                 style = MaterialTheme.typography.headlineMedium,
@@ -890,6 +907,37 @@ private fun CardioPhaseCard(display: CardioPhaseDisplay) {
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.testTag("cardioNextPhase"),
                 )
+            }
+        }
+    }
+}
+
+/** Tira de segmentos iguales (uno por fase) con el tono de cada fase: completas sólidas con check,
+ * la actual más alta y con borde, las futuras desvaídas. */
+@Composable
+private fun CardioStageStrip(display: CardioPhaseDisplay, dark: Boolean, border: Color) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(22.dp)
+            .testTag("cardioPhaseStrip")
+            .semantics(mergeDescendants = true) { contentDescription = display.stageDescription.orEmpty() },
+    ) {
+        display.stages.forEach { stage ->
+            val color = Color(CardioPhaseDisplays.colors(stage.tone, dark).accent)
+            val shape = RoundedCornerShape(4.dp)
+            val base = Modifier.weight(1f)
+            when (stage.state) {
+                CardioStageState.COMPLETED -> Box(
+                    base.height(12.dp).clip(shape).background(color.copy(alpha = 0.65f)),
+                    contentAlignment = Alignment.Center,
+                ) { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(10.dp), tint = Color.White) }
+                CardioStageState.CURRENT -> Box(
+                    base.height(20.dp).clip(shape).background(color).border(2.dp, MaterialTheme.colorScheme.onSurface, shape),
+                )
+                CardioStageState.FUTURE -> Box(base.height(12.dp).clip(shape).background(color.copy(alpha = 0.22f)))
             }
         }
     }

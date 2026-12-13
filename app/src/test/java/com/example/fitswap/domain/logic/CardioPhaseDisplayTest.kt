@@ -163,4 +163,67 @@ class CardioPhaseDisplayTest {
         val lb = luminance(b)
         return (maxOf(la, lb) + 0.05) / (minOf(la, lb) + 0.05)
     }
+
+    private fun states(d: CardioPhaseDisplay) = d.stages.map { it.state }
+    private val C = CardioStageState.COMPLETED
+    private val U = CardioStageState.CURRENT
+    private val F = CardioStageState.FUTURE
+
+    @Test
+    fun `etapa al inicio es fase 1 de 5`() {
+        val d = CardioPhaseDisplays.at(intervals, 0)!!
+        assertEquals(1, d.phaseIndex)
+        assertEquals(5, d.phaseTotal)
+        assertEquals("Fase 1 de 5", d.stageLabel)
+        assertEquals(listOf(U, F, F, F, F), states(d))
+    }
+
+    @Test
+    fun `etapa en el limite 299 y 300`() {
+        assertEquals(1, CardioPhaseDisplays.at(intervals, 299)!!.phaseIndex)
+        val d = CardioPhaseDisplays.at(intervals, 300)!!
+        assertEquals(2, d.phaseIndex)
+        assertEquals(listOf(C, U, F, F, F), states(d))
+    }
+
+    @Test
+    fun `etapa fase 3 de los intervalos es recuperacion`() {
+        val d = CardioPhaseDisplays.at(intervals, 5 * 60 + 4 * 60 + 10)!!
+        assertEquals("Fase 3 de 5", d.stageLabel)
+        assertEquals("Fase 3 de 5: Recuperación", d.stageDescription)
+        assertEquals(listOf(C, C, U, F, F), states(d))
+        assertEquals(
+            listOf(CardioTone.SOFT, CardioTone.HARD, CardioTone.RECOVERY, CardioTone.HARD, CardioTone.RECOVERY),
+            d.stages.map { it.tone },
+        )
+    }
+
+    @Test
+    fun `etapa fase 5 de los intervalos`() {
+        val d = CardioPhaseDisplays.at(intervals, 16 * 60 + 1)!!
+        assertEquals("Fase 5 de 5: Recuperación", d.stageDescription)
+        assertEquals(listOf(C, C, C, C, U), states(d))
+    }
+
+    @Test
+    fun `etapa con bloque terminado todas completas`() {
+        val d = CardioPhaseDisplays.at(intervals, 19 * 60)!!
+        assertEquals(5, d.phaseIndex)
+        assertEquals(listOf(C, C, C, C, C), states(d))
+        assertEquals("Bloque terminado: 5 de 5 fases completas", d.stageDescription)
+    }
+
+    @Test
+    fun `etapa con una sola fase no muestra indicador`() {
+        val d = CardioPhaseDisplays.at(warmup, 10)!!
+        assertNull(d.stageLabel)
+        assertNull(d.stageDescription)
+        assertEquals(1, d.phaseTotal)
+        assertNull(CardioPhaseDisplays.at(warmup, 300)!!.stageLabel)
+    }
+
+    @Test
+    fun `etapa en cardio libre no hay display`() {
+        assertNull(CardioPhaseDisplays.at(emptyList(), 100))
+    }
 }

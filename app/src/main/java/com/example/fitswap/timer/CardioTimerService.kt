@@ -168,6 +168,7 @@ class CardioTimerService : Service() {
             phaseStatus != null -> {
                 val r = phaseStatus.remainingSeconds
                 title = (if (paused) "En pausa · " else "") +
+                    (if (schedule.size > 1) "Fase ${phaseStatus.current.index + 1} de ${schedule.size} · " else "") +
                     "${phaseStatus.current.name} · quedan ${"%02d:%02d".format(r / 60, r % 60)}"
                 text = phaseStatus.next?.let { "Siguiente: ${it.name} (${CardioPhasePlanner.durationLabel(it.durationSeconds)})" }
                     ?: "Última fase — ${phaseStatus.current.hint}"
