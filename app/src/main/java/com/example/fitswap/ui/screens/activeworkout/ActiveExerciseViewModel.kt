@@ -115,6 +115,9 @@ data class ActiveExerciseUiState(
     /** Series efectivas de la sesión anterior más reciente (antes de hoy), en orden de registro;
      * alimenta la línea "Anterior → Hoy" y la sugerencia de doble progresión. */
     val previousSession: PreviousSession? = null,
+    /** Ejercicio de fuerza sin historial propio ni de sustitutos: hay que pedir el peso de trabajo
+     * en vez de asumir 1 kg en silencio. */
+    val needsWeightPrompt: Boolean = false,
 )
 
 /** Series efectivas de la última sesión previa a hoy de un ejercicio. */
@@ -161,6 +164,10 @@ class ActiveExerciseViewModel @Inject constructor(
     private var planIndex = 0
     private var loggedSetSeq = 0
     private var effectiveWeightKg = 1.0
+
+    /** El usuario ya fijó, editó u omitió el peso en esta pantalla: no se vuelve a pedir ni se
+     * pisa al cambiar de ejercicio por una alternativa. */
+    private var weightTouched = false
     private var manualStageWeightOverrideKg: Double? = null
     private var substitutedExercise: Exercise? = null
     private var historyJob: Job? = null
@@ -252,11 +259,15 @@ class ActiveExerciseViewModel @Inject constructor(
                 }
 
                 val lastWeight = resolveSuggestedWeight(activeExercise)
-                effectiveWeightKg = SetPlanner.suggestedEffectiveWeight(lastWeight)
-                manualStageWeightOverrideKg = null
+                if (!weightTouched) {
+                    effectiveWeightKg = SetPlanner.suggestedEffectiveWeight(lastWeight)
+                    manualStageWeightOverrideKg = null
+                }
                 _uiState.update {
                     it.copy(
                         lastLoggedWeightKg = lastWeight,
+                        needsWeightPrompt = lastWeight == null && !weightTouched &&
+                            activeExercise.type == ExerciseType.STRENGTH,
                         previousExerciseId = previousRoutineExerciseId,
                         nextExerciseId = nextRoutineExerciseId,
                     )
@@ -401,6 +412,9 @@ class ActiveExerciseViewModel @Inject constructor(
     fun onEffectiveWeightInputChanged(text: String) {
         _uiState.update { it.copy(effectiveWeightInput = text) }
         text.toDoubleOrNull()?.let { parsed ->
+            weightTouched = true
+            // Un peso de trabajo nuevo vuelve a derivar el calentamiento de la serie en curso.
+            manualStageWeightOverrideKg = null
             effectiveWeightKg = parsed.coerceAtLeast(0.0)
             recomputeStageWeight()
         }
@@ -420,6 +434,7 @@ class ActiveExerciseViewModel @Inject constructor(
         _uiState.update { it.copy(currentStageWeightInput = text) }
         text.toDoubleOrNull()?.let { parsed ->
             if (_uiState.value.currentStageWeightIsEffective) {
+                weightTouched = true
                 effectiveWeightKg = parsed.coerceAtLeast(0.0)
             } else {
                 manualStageWeightOverrideKg = parsed.coerceAtLeast(0.0)
@@ -471,12 +486,34 @@ class ActiveExerciseViewModel @Inject constructor(
      * fase, reps ni completitud — se usa mientras el usuario edita los campos de peso, para no
      * pisar lo que está tipeando en otros campos (ver [refreshUiState] para el recálculo
      * completo que sí corresponde al avanzar de etapa). */
+    /** Confirma el peso de trabajo pedido en el sheet inicial: los calentamientos se derivan de él. */
+    fun confirmWeightPrompt(kg: Double) {
+        weightTouched = true
+        effectiveWeightKg = kg.coerceAtLeast(0.0)
+        manualStageWeightOverrideKg = null
+        _uiState.update { it.copy(needsWeightPrompt = false) }
+        refreshUiState()
+    }
+
+    /** "Omitir": se queda con el peso por defecto y no vuelve a preguntar en esta pantalla. */
+    fun skipWeightPrompt() {
+        weightTouched = true
+        _uiState.update { it.copy(needsWeightPrompt = false) }
+    }
+
+    /** Peso derivado de una etapa que no es efectiva. Con el esquema estructurado se redondea a
+     * discos (2,5 kg); el esquema heredado conserva el cálculo exacto de siempre. */
+    private fun derivedStageWeight(set: PlannedSet): Double {
+        val raw = set.weightFactor * effectiveWeightKg
+        return if (routineExercise?.hasStructuredScheme == true) SetPlanner.roundToIncrement(raw) else raw
+    }
+
     private fun recomputeStageWeight() {
         val current = plan.getOrNull(planIndex)
         val stageWeightKg = when {
             current == null -> effectiveWeightKg
             current.type == SetType.EFFECTIVE -> effectiveWeightKg
-            else -> manualStageWeightOverrideKg ?: (current.weightFactor * effectiveWeightKg)
+            else -> manualStageWeightOverrideKg ?: derivedStageWeight(current)
         }
         _uiState.update { it.copy(effectiveWeightKg = effectiveWeightKg, currentStageWeightKg = stageWeightKg) }
     }
@@ -618,7 +655,7 @@ class ActiveExerciseViewModel @Inject constructor(
         val stageWeightKg = when {
             current == null -> effectiveWeightKg
             current.type == SetType.EFFECTIVE -> effectiveWeightKg
-            else -> manualStageWeightOverrideKg ?: (current.weightFactor * effectiveWeightKg)
+            else -> manualStageWeightOverrideKg ?: derivedStageWeight(current)
         }
         val effectiveSetsDone = plan.take(planIndex).count { it.type == SetType.EFFECTIVE }
         val effectiveSetsTotal = plan.count { it.type == SetType.EFFECTIVE }

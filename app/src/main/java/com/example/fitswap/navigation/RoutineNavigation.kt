@@ -93,7 +93,12 @@ fun NavGraphBuilder.editRoutineScreen(navController: NavHostController) {
     }
 }
 
-fun NavGraphBuilder.activeExerciseScreen(navController: NavHostController, onOpenDrawer: () -> Unit) {
+fun NavGraphBuilder.activeExerciseScreen(
+    navController: NavHostController,
+    onOpenDrawer: () -> Unit,
+    isDrawerOpen: () -> Boolean = { false },
+    onCloseDrawer: () -> Unit = {},
+) {
     composable(
         route = ACTIVE_EXERCISE_ROUTE_PATTERN,
         arguments = listOf(
@@ -115,6 +120,8 @@ fun NavGraphBuilder.activeExerciseScreen(navController: NavHostController, onOpe
             onSwapExercise = { navController.navigate(swapExerciseRoute(routineId, dayId, exerciseId)) },
             onOpenNotes = { navController.navigate(notesRoute(routineId, dayId, exerciseId)) },
             onOpenDrawer = onOpenDrawer,
+            isDrawerOpen = isDrawerOpen,
+            onCloseDrawer = onCloseDrawer,
             onPreviousExercise = { previousExerciseId ->
                 navController.navigate(activeExerciseRoute(routineId, dayId, previousExerciseId)) {
                     popUpTo(ACTIVE_EXERCISE_ROUTE_PATTERN) { inclusive = true }

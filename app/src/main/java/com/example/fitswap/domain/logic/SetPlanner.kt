@@ -35,6 +35,17 @@ object SetPlanner {
     fun suggestedEffectiveWeight(lastLoggedWeightKg: Double?): Double =
         lastLoggedWeightKg ?: DEFAULT_EFFECTIVE_WEIGHT_KG
 
+    /** Paso de redondeo de los pesos derivados (calentamiento/aproximación): discos de 1,25 kg. */
+    const val WEIGHT_STEP_KG = 2.5
+
+    /**
+     * Redondea un peso derivado al múltiplo de [step] más cercano (nunca menos de un paso: una
+     * barra o mancuerna vacía no es un calentamiento útil). El peso de trabajo que escribe el
+     * usuario no se redondea: esto es solo para lo que calcula la app.
+     */
+    fun roundToIncrement(kg: Double, step: Double = WEIGHT_STEP_KG): Double =
+        if (kg <= 0.0) 0.0 else (Math.round(kg / step) * step).coerceAtLeast(step)
+
     /**
      * [restSeconds] es el descanso global de Configuraciones; en el esquema estructurado el
      * descanso propio del ejercicio ([RoutineExercise.restSeconds]) tiene prioridad.

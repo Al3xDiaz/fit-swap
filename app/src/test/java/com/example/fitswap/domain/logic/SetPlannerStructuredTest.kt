@@ -76,3 +76,14 @@ class SetPlannerStructuredTest {
         assertEquals(0.6, plan[1].weightFactor)
     }
 }
+
+class SetPlannerRoundingTest {
+    @Test
+    fun `rounds derived weights to 2_5 kg steps with a one step minimum`() {
+        assertEquals(32.5, SetPlanner.roundToIncrement(31.25))
+        assertEquals(30.0, SetPlanner.roundToIncrement(30.9))
+        assertEquals(2.5, SetPlanner.roundToIncrement(0.5))
+        assertEquals(0.0, SetPlanner.roundToIncrement(0.0))
+        assertEquals(10.0, SetPlanner.roundToIncrement(9.0, step = 5.0))
+    }
+}

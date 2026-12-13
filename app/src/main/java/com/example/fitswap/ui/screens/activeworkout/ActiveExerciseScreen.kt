@@ -84,6 +84,8 @@ fun ActiveExerciseScreen(
     onSwapExercise: () -> Unit,
     onOpenNotes: () -> Unit,
     onOpenDrawer: () -> Unit,
+    isDrawerOpen: () -> Boolean = { false },
+    onCloseDrawer: () -> Unit = {},
     onPreviousExercise: (exerciseId: String) -> Unit,
     onNextExercise: (exerciseId: String) -> Unit,
     viewModel: ActiveExerciseViewModel = hiltViewModel(),
@@ -108,7 +110,9 @@ fun ActiveExerciseScreen(
         }
     }
 
-    BackHandler { showFinishRoutineDialog = true }
+    // Con el menú lateral abierto, "atrás" lo cierra (este handler, al ser más interno, le ganaba
+    // al del drawer y abría directamente el diálogo de terminar rutina).
+    BackHandler { if (isDrawerOpen()) onCloseDrawer() else showFinishRoutineDialog = true }
 
     Scaffold(
         topBar = {
@@ -219,6 +223,14 @@ fun ActiveExerciseScreen(
         val target = uiState.autoAdvanceToExerciseId ?: return@LaunchedEffect
         viewModel.consumeAutoAdvance()
         onNextExercise(target)
+    }
+
+    if (uiState.needsWeightPrompt && !uiState.isLoading) {
+        WeightPromptSheet(
+            exerciseName = uiState.exercise?.name.orEmpty(),
+            onConfirm = viewModel::confirmWeightPrompt,
+            onSkip = viewModel::skipWeightPrompt,
+        )
     }
 
     val techniqueExercise = uiState.exercise

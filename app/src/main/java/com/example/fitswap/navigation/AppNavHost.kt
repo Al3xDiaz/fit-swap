@@ -87,7 +87,9 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
             editRoutineScreen(navController = navController)
             activeExerciseScreen(
                 navController = navController,
-                onOpenDrawer = { scope.launch { drawerState.open() } }
+                onOpenDrawer = { scope.launch { drawerState.open() } },
+                isDrawerOpen = { drawerState.targetValue == DrawerValue.Open },
+                onCloseDrawer = { scope.launch { drawerState.close() } }
             )
             swapExerciseScreen(navController = navController)
             notesScreen(navController = navController)

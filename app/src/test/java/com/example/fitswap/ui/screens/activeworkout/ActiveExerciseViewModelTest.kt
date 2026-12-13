@@ -127,6 +127,39 @@ class ActiveExerciseViewModelTest {
     }
 
     @Test
+    fun `sin historial se pide el peso, con historial no`() = runTest {
+        val sinHistorial = viewModel(ELEVACIONES_ID).uiState.first { !it.isLoading }
+        val conHistorial = viewModel(PRESS_DE_PECHO_ID).uiState.first { !it.isLoading }
+
+        assertEquals(true, sinHistorial.needsWeightPrompt)
+        assertEquals(false, conHistorial.needsWeightPrompt)
+    }
+
+    @Test
+    fun `confirmar el peso inicial lo fija y deja de pedirlo`() = runTest {
+        val viewModel = viewModel(ELEVACIONES_ID)
+        viewModel.uiState.first { !it.isLoading }
+
+        viewModel.confirmWeightPrompt(40.0)
+
+        val state = viewModel.uiState.value
+        assertEquals(40.0, state.effectiveWeightKg, 0.0)
+        assertEquals(false, state.needsWeightPrompt)
+    }
+
+    @Test
+    fun `omitir el peso inicial conserva el valor por defecto y no vuelve a preguntar`() = runTest {
+        val viewModel = viewModel(ELEVACIONES_ID)
+        viewModel.uiState.first { !it.isLoading }
+
+        viewModel.skipWeightPrompt()
+
+        val state = viewModel.uiState.value
+        assertEquals(1.0, state.effectiveWeightKg, 0.0)
+        assertEquals(false, state.needsWeightPrompt)
+    }
+
+    @Test
     fun `peso efectivo sugerido es el ultimo registrado cuando el ejercicio tiene historial`() = runTest {
         val viewModel = viewModel(PRESS_DE_PECHO_ID)
 
