@@ -1,10 +1,9 @@
 package com.example.fitswap.data.local.dao
 
 import androidx.room.Dao
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
+import androidx.room.Upsert
 import com.example.fitswap.data.local.entity.ExerciseEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -24,15 +23,17 @@ interface ExerciseDao {
     @Query("SELECT id FROM exercises")
     suspend fun allIds(): List<String>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    /** Upsert, no `REPLACE`: `REPLACE` hace un DELETE físico de la fila existente y eso dispara el
+     * `ON DELETE CASCADE` de las tablas hijas (historial, notas, galería, cardio, sustitutos),
+     * borrando datos del usuario cada vez que se reinserta un ejercicio que ya existía (por
+     * ejemplo al importar un respaldo). `@Upsert` actualiza la fila en el lugar. */
+    @Upsert
     suspend fun insertAll(exercises: List<ExerciseEntity>)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun insert(exercise: ExerciseEntity)
 
-    /** A diferencia de [insert] (usado para altas y seed), no hace un DELETE+INSERT físico —
-     * evita que un `UPDATE` dispare el `ON DELETE CASCADE` de tablas hijas (galería, historial,
-     * etc.) que referencian este id aunque no cambie. */
+    /** Actualiza una fila existente sin tocar las tablas hijas (ver el comentario de [insert]). */
     @Update
     suspend fun update(exercise: ExerciseEntity)
 
