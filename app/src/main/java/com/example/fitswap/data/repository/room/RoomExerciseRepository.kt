@@ -8,7 +8,6 @@ import com.example.fitswap.data.local.dao.GalleryDao
 import com.example.fitswap.data.local.dao.HistoryDao
 import com.example.fitswap.data.local.dao.NoteDao
 import com.example.fitswap.data.local.dao.SubstituteDao
-import com.example.fitswap.data.local.entity.SOURCE_USER
 import com.example.fitswap.data.local.entity.toDomain
 import com.example.fitswap.data.local.entity.toEntity
 import com.example.fitswap.data.repository.ExerciseRepository
@@ -42,8 +41,23 @@ class RoomExerciseRepository @Inject constructor(
     override suspend fun updateExercise(exercise: Exercise) {
         // Conserva el origen (catálogo/usuario) y marca el ejercicio como editado, para que una
         // actualización del catálogo no pise los cambios del usuario.
-        val source = exerciseDao.getExercise(exercise.id)?.source ?: SOURCE_USER
-        exerciseDao.update(exercise.toEntity(source = source, userEdited = true))
+        // El formulario solo conoce nombre/grupo/equipo/tags/tipo: los datos de catálogo (slug,
+        // notas, músculos, imágenes) se conservan de la fila existente en vez de borrarse.
+        val existing = exerciseDao.getExercise(exercise.id)
+        if (existing == null) {
+            exerciseDao.update(exercise.toEntity(userEdited = true))
+            return
+        }
+        exerciseDao.update(
+            existing.copy(
+                name = exercise.name,
+                muscleGroup = exercise.muscleGroup,
+                equipment = exercise.equipment,
+                tags = exercise.tags,
+                type = exercise.type,
+                userEdited = true,
+            )
+        )
     }
 
     override suspend fun deleteExercise(exerciseId: String): Boolean {

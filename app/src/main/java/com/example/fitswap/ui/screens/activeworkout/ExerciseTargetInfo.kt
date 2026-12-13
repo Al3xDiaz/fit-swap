@@ -35,7 +35,11 @@ private fun restText(seconds: Int): String = when {
 
 /** "Anterior: 40 kg × 10 · 9 · 8" y, si ya llegó al tope del rango, la sugerencia de subir peso. */
 internal fun previousSessionSummary(session: PreviousSession): String =
-    "Anterior: ${formatKg(session.topWeightKg)} kg × " + session.sets.joinToString(" · ") { "${it.reps}" }
+    if (session.sets.map { it.weightKg }.distinct().size == 1) {
+        "Anterior: ${formatKg(session.topWeightKg)} kg × " + session.sets.joinToString(" · ") { "${it.reps}" }
+    } else {
+        "Anterior: " + session.sets.joinToString(" · ") { "${formatKg(it.weightKg)} kg × ${it.reps}" }
+    }
 
 private fun formatKg(kg: Double): String = if (kg % 1.0 == 0.0) "%.0f".format(kg) else "%.1f".format(kg)
 
@@ -51,7 +55,7 @@ fun ExerciseTargetInfo(
         target?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
         previousSession?.let {
             Text(previousSessionSummary(it), style = MaterialTheme.typography.bodyMedium)
-            if (it.reachedTopOfRange(plannedExercise?.repsMax)) {
+            if (it.reachedTopOfRange(plannedExercise?.let { p -> p.repsMax ?: p.repsMin })) {
                 Text(
                     "Llegaste al tope del rango: hoy prueba un poco más de peso.",
                     style = MaterialTheme.typography.bodyMedium,

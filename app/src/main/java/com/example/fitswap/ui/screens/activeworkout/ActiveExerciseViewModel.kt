@@ -122,7 +122,7 @@ data class PreviousSession(val date: java.time.LocalDate, val sets: List<History
     val topWeightKg: Double get() = sets.maxOf { it.weightKg }
     /** Todas las series de la sesión llegaron al tope del rango → toca subir peso (doble progresión). */
     fun reachedTopOfRange(repsMax: Int?): Boolean =
-        repsMax != null && sets.isNotEmpty() && sets.all { it.reps >= repsMax }
+        repsMax != null && sets.isNotEmpty() && sets.all { it.reps >= repsMax && it.weightKg >= topWeightKg }
 }
 
 private const val COMPLETION_COUNTDOWN_SECONDS = 3
@@ -292,7 +292,7 @@ class ActiveExerciseViewModel @Inject constructor(
             historyRepository.observeHistory(activeExercise.id).collect { points ->
                 val effective = points.filter { it.type == SetType.EFFECTIVE && it.date < today }
                 val lastDate = effective.maxOfOrNull { it.date }
-                val session = lastDate?.let { date -> PreviousSession(date, effective.filter { it.date == date }) }
+                val session = lastDate?.let { date -> PreviousSession(date, effective.filter { it.date == date }.sortedBy { it.id }) }
                 _uiState.update { it.copy(previousSession = session) }
             }
         }
@@ -300,8 +300,10 @@ class ActiveExerciseViewModel @Inject constructor(
 
     /** Suma [seconds] al descanso en curso (o arranca uno de esa duración si no hay). */
     fun addRestSeconds(seconds: Int) {
-        val remaining = _uiState.value.restRemainingSeconds ?: 0
-        startRestTimer(remaining + seconds)
+        val remaining = _uiState.value.restRemainingSeconds
+        // Sin descanso en curso arranca el propio del ejercicio (el que muestra "Objetivo").
+        val base = remaining?.plus(seconds) ?: (routineExercise?.restSeconds ?: seconds)
+        startRestTimer(base)
     }
 
     /** Salta el descanso en curso. */

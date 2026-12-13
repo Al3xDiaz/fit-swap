@@ -93,6 +93,41 @@ class CatalogContractTest {
     }
 
     @Test
+    fun `raw json alternatives are reciprocal without relying on the parser`() {
+        val raw = kotlinx.serialization.json.Json.parseToJsonElement(read("exercises.json"))
+            .let { it as kotlinx.serialization.json.JsonArray }
+            .associate { e ->
+                val o = e as kotlinx.serialization.json.JsonObject
+                (o.getValue("id") as kotlinx.serialization.json.JsonPrimitive).content.toInt() to
+                    (o.getValue("alternatives") as kotlinx.serialization.json.JsonArray)
+                        .map { (it as kotlinx.serialization.json.JsonPrimitive).content.toInt() }
+            }
+        assertTrue(raw.size >= 60, "se esperaban ~62 ejercicios, hay ${raw.size}")
+        raw.forEach { (id, alts) ->
+            alts.forEach { alt -> assertTrue(id in raw[alt].orEmpty(), "$id lista a $alt pero no al revés") }
+        }
+    }
+
+    @Test
+    fun `assets do not reference third party gif sources`() {
+        dir.listFiles()!!.forEach { file ->
+            val text = file.readText(Charsets.UTF_8).lowercase()
+            listOf("gymvisual", "jefit", "strengthlog", "hasaneyldrm", ".gif").forEach {
+                assertTrue(it !in text, "${file.name} menciona '$it'")
+            }
+        }
+    }
+
+    @Test
+    fun `media links are https and point to the license text`() {
+        data.exercises.mapNotNull { it.media }.flatMap { it.images }.forEach { img ->
+            assertTrue(img.url.startsWith("https://wger.de/"), img.url)
+            assertTrue(img.sourceUrl.startsWith("https://wger.de/"), img.sourceUrl)
+            assertTrue(img.licenseUrl.startsWith("https://creativecommons.org/"), img.licenseUrl)
+        }
+    }
+
+    @Test
     fun `rest label formatting`() {
         assertEquals("45 s", CatalogParser.restLabel(45))
         assertEquals("2 min", CatalogParser.restLabel(120))

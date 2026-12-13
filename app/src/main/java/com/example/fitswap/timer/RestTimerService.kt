@@ -112,6 +112,9 @@ class RestTimerService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
+        // También cubre la cancelación vía stopService (botón "Saltar"): sin esto el contador
+        // quedaría publicado en la UI aunque el servicio ya no corre.
+        restTimerController.updateRemaining(null)
         scope.cancel()
     }
 }

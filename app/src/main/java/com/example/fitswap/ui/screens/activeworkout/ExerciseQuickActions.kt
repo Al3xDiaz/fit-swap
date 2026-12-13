@@ -38,11 +38,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
+import coil.compose.SubcomposeAsyncImage
+import androidx.compose.material3.CircularProgressIndicator
 import com.example.fitswap.domain.model.Exercise
 
 /** Una acción rápida: botón circular con ícono y una etiqueta corta debajo. */
@@ -81,9 +84,13 @@ fun ExerciseQuickActions(
             QuickAction("quickAction_rest", Icons.Filled.Timer, "Descanso", "Iniciar un descanso de 30 segundos", onAddRest)
         },
         QuickAction("quickAction_history", Icons.Filled.History, "Historial", "Ver el historial del ejercicio", onHistory),
-    ) + if (restRunning) {
-        listOf(QuickAction("quickAction_skipRest", Icons.Filled.SkipNext, "Saltar", "Saltar el descanso en curso", onSkipRest))
-    } else emptyList()
+    ).let { base ->
+        // "Saltar" va primero mientras corre el descanso: en pantallas de ~360 dp el final de la
+        // fila queda fuera de vista y es justo cuando más se necesita.
+        if (restRunning) {
+            listOf(QuickAction("quickAction_skipRest", Icons.Filled.SkipNext, "Saltar", "Saltar el descanso en curso", onSkipRest)) + base
+        } else base
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -109,12 +116,20 @@ fun ExerciseQuickActions(
                     text = action.label,
                     style = MaterialTheme.typography.labelSmall,
                     textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    modifier = Modifier.padding(top = 4.dp),
+                    maxLines = 2,
+                    // La etiqueta es visual: el botón ya tiene su descripción para TalkBack.
+                    modifier = Modifier.padding(top = 4.dp).clearAndSetSemantics { },
                 )
             }
         }
     }
+}
+
+/** Abre solo enlaces https (los enlaces vienen de un asset, pero no se confía en el esquema). */
+private fun openHttps(uriHandler: androidx.compose.ui.platform.UriHandler, url: String) {
+    if (!url.startsWith("https://")) return
+    // Sin navegador instalado openUri lanza ActivityNotFoundException.
+    runCatching { uriHandler.openUri(url) }
 }
 
 /**
@@ -133,7 +148,7 @@ fun TechniqueDialog(exercise: Exercise, onDismiss: () -> Unit) {
                 modifier = Modifier.verticalScroll(rememberScrollState()).testTag("techniqueDialog"),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                exercise.notes?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                exercise.notes?.let { Text("Indicaciones: $it", style = MaterialTheme.typography.bodyMedium) }
 
                 val media = exercise.media
                 if (media != null && media.images.isNotEmpty()) {
@@ -151,22 +166,47 @@ fun TechniqueDialog(exercise: Exercise, onDismiss: () -> Unit) {
                         ) {
                             Column {
                                 Box(Modifier.fillMaxWidth().heightIn(min = 160.dp, max = 260.dp)) {
-                                    AsyncImage(
+                                    SubcomposeAsyncImage(
                                         model = image.url,
                                         contentDescription = "Demostración de ${exercise.name}",
                                         contentScale = ContentScale.Fit,
                                         modifier = Modifier.fillMaxWidth().heightIn(min = 160.dp, max = 260.dp),
+                                        loading = { Box(Modifier.fillMaxWidth().heightIn(min = 160.dp), Alignment.Center) { CircularProgressIndicator() } },
+                                        error = {
+                                            Box(Modifier.fillMaxWidth().heightIn(min = 160.dp), Alignment.Center) {
+                                                Text(
+                                                    "No se pudo cargar la imagen (¿sin conexión?)",
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    textAlign = TextAlign.Center,
+                                                    modifier = Modifier.padding(16.dp),
+                                                )
+                                            }
+                                        },
                                     )
                                 }
-                                Text(
-                                    text = "Imagen: ${image.author} · ${image.license} · wger.de",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier
-                                        .clickable { uriHandler.openUri(image.sourceUrl) }
-                                        .padding(8.dp)
-                                        .semantics { contentDescription = "Autoría de la imagen, abrir la fuente" },
-                                )
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    Text(
+                                        text = "Imagen: ${image.author} (wger.de)",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier
+                                            .clickable(role = Role.Button) { openHttps(uriHandler, image.sourceUrl) }
+                                            .heightIn(min = 48.dp)
+                                            .padding(vertical = 8.dp),
+                                    )
+                                    Text(
+                                        text = image.license,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier
+                                            .clickable(role = Role.Button) { openHttps(uriHandler, image.licenseUrl) }
+                                            .heightIn(min = 48.dp)
+                                            .padding(vertical = 8.dp),
+                                    )
+                                }
                             }
                         }
                     }
@@ -180,8 +220,9 @@ fun TechniqueDialog(exercise: Exercise, onDismiss: () -> Unit) {
         },
         confirmButton = {
             TextButton(onClick = {
-                uriHandler.openUri(
-                    "https://www.google.com/search?q=" + Uri.encode("${exercise.name} técnica correcta ejercicio")
+                openHttps(
+                    uriHandler,
+                    "https://www.google.com/search?q=" + Uri.encode("${exercise.name} técnica correcta ejercicio"),
                 )
             }) { Text("Buscar técnica en la web") }
         },
