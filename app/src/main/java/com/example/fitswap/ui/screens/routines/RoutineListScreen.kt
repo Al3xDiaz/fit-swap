@@ -76,6 +76,7 @@ fun RoutineListScreen(
             )
             if (showDayPicker) {
                 WeekDayPickerDialog(
+                    labelFor = { d -> defaultRoutine.days.firstOrNull { it.dayOfWeek == d }?.displayLabel() ?: d.toSpanishLabel() },
                     onDaySelected = { day ->
                         viewModel.selectWeekDay(day)
                         showDayPicker = false
@@ -253,6 +254,7 @@ private fun DefaultRoutineHome(
 
 @Composable
 private fun WeekDayPickerDialog(
+    labelFor: (DayOfWeek) -> String,
     onDaySelected: (DayOfWeek) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -263,7 +265,7 @@ private fun WeekDayPickerDialog(
             Column {
                 WEEK_DAYS_ES.forEach { day ->
                     Text(
-                        text = day.toSpanishLabel(),
+                        text = labelFor(day),
                         style = MaterialTheme.typography.bodyLarge,
                         modifier = Modifier
                             .fillMaxWidth()
