@@ -27,6 +27,7 @@ private const val PROGRESS_NOTIFICATION_ID = 2001
 private const val ALERT_NOTIFICATION_ID = 2002
 private const val MILESTONE_INTERVAL_SECONDS = 600 // 10 minutos (solo cardio libre, sin fases)
 private const val WAKE_LOCK_TIMEOUT_MILLIS = 4 * 60 * 60 * 1000L
+private const val OPEN_APP_REQUEST_CODE = 2
 const val EXTRA_PHASE_KINDS = "phaseKinds"
 const val EXTRA_PHASE_MINUTES = "phaseMinutes"
 
@@ -187,6 +188,7 @@ class CardioTimerService : Service() {
             .setSmallIcon(R.drawable.ic_notification_timer)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
+            .setContentIntent(openAppPendingIntent(this, OPEN_APP_REQUEST_CODE))
         if (paused) {
             builder.addAction(android.R.drawable.ic_media_play, "Reanudar", actionIntent(ACTION_CARDIO_RESUME))
         } else {
@@ -203,12 +205,12 @@ class CardioTimerService : Service() {
             .setContentText(text)
             .setSmallIcon(R.drawable.ic_notification_timer)
             .setAutoCancel(true)
+            .setContentIntent(openAppPendingIntent(this, OPEN_APP_REQUEST_CODE))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setSilent(true)
             .build()
 
-    /** Notificaciones sin `setContentIntent`: tocarlas no hace nada — solo se accionan con los
-     * botones "Pausar"/"Reanudar"/"Detener" de la notificación de progreso. */
+    /** Acciones "Pausar"/"Reanudar"/"Detener" de la notificación de progreso; tocar el cuerpo abre la app. */
     private fun actionIntent(action: String): PendingIntent = PendingIntent.getService(
         this,
         action.hashCode(),

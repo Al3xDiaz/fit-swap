@@ -163,6 +163,18 @@ fun ActiveExerciseScreen(
                     onNotes = onOpenNotes,
                 )
             }
+            // Visible en TODAS las pestañas y tipos de ejercicio (fuerza, cardio, movilidad) mientras
+            // corra un descanso, sea el de la serie, el rápido o el de entre ejercicios; el de entre
+            // ejercicios de fuerza ya tiene su propia tarjeta en TrainingTab.
+            val betweenCardShown = uiState.betweenExercisesRestActive && uiState.isComplete &&
+                uiState.exerciseType == ExerciseType.STRENGTH
+            uiState.restRemainingSeconds?.takeIf { !betweenCardShown }?.let { remaining ->
+                RestTimerBanner(
+                    remainingSeconds = remaining,
+                    onAddRest = { viewModel.addRestSeconds(30) },
+                    onSkipRest = viewModel::skipRest,
+                )
+            }
             SecondaryTabRow(selectedTabIndex = pagerState.currentPage) {
                 Tab(
                     selected = pagerState.currentPage == 0,
@@ -226,7 +238,6 @@ fun ActiveExerciseScreen(
                                 onRegisterSet = viewModel::registerSet,
                                 onCompleteExercise = viewModel::completeExercise,
                                 onChooseProgression = viewModel::chooseProgression,
-                                onSkipRest = viewModel::skipRest,
                                 onAddRest = { viewModel.addRestSeconds(BetweenExercisesRest.EXTEND_STEP_SECONDS) },
                                 onNextExercise = viewModel::goToNextExercise,
                                 onDiscardExerciseData = viewModel::discardExerciseData,
@@ -338,7 +349,6 @@ private fun TrainingTab(
     onRegisterSet: () -> Unit,
     onCompleteExercise: () -> Unit,
     onChooseProgression: (ProgressionDecision) -> Unit,
-    onSkipRest: () -> Unit,
     onAddRest: () -> Unit,
     onNextExercise: () -> Unit,
     onDiscardExerciseData: () -> Unit,
@@ -489,17 +499,6 @@ private fun TrainingTab(
                 ) {
                     Text("Registrar serie")
                 }
-            }
-        }
-
-        uiState.restRemainingSeconds?.takeIf { !uiState.betweenExercisesRestActive }?.let { remaining ->
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = "⏱ Descanso: ${formatSeconds(remaining)}",
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.testTag("restTimerLabel")
-                )
-                TextButton(onClick = onSkipRest, modifier = Modifier.testTag("skipRestButton")) { Text("Saltar") }
             }
         }
 
@@ -907,3 +906,25 @@ private fun cardioPhaseLabel(phase: String): String = when (phase) {
 private fun formatWeight(kg: Double): String = "%.1f".format(kg)
 
 private fun formatSeconds(seconds: Int): String = "%02d:%02d".format(seconds / 60, seconds % 60)
+
+/** Contador del descanso en curso con sus controles (+30 s y saltar). */
+@Composable
+private fun RestTimerBanner(
+    remainingSeconds: Int,
+    onAddRest: () -> Unit,
+    onSkipRest: () -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+    ) {
+        Text(
+            text = "⏱ Descanso: ${formatSeconds(remainingSeconds)}",
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.weight(1f).testTag("restTimerLabel"),
+        )
+        TextButton(onClick = onAddRest, modifier = Modifier.testTag("bannerAddRestButton")) { Text("+30 s") }
+        TextButton(onClick = onSkipRest, modifier = Modifier.testTag("skipRestButton")) { Text("Saltar") }
+    }
+}

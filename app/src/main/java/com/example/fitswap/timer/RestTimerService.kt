@@ -21,6 +21,7 @@ const val REST_TIMER_PROGRESS_CHANNEL_ID = "rest_timer_progress"
 private const val PROGRESS_NOTIFICATION_ID = 1001
 private const val DONE_NOTIFICATION_ID = 1002
 private const val ALERT_TAIL_MILLIS = 1_600L
+private const val OPEN_APP_REQUEST_CODE = 1
 internal const val ACTION_CANCEL = "com.example.fitswap.timer.ACTION_CANCEL"
 
 /**
@@ -95,6 +96,7 @@ class RestTimerService : Service() {
             .setSmallIcon(R.drawable.ic_notification_timer)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
+            .setContentIntent(openAppPendingIntent(this, OPEN_APP_REQUEST_CODE))
             .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Cancelar", cancelIntent())
             .build()
     }
@@ -105,12 +107,12 @@ class RestTimerService : Service() {
             .setContentText(if (betweenExercises) "Es hora del siguiente ejercicio" else "Es hora de la siguiente serie")
             .setSmallIcon(R.drawable.ic_notification_timer)
             .setAutoCancel(true)
+            .setContentIntent(openAppPendingIntent(this, OPEN_APP_REQUEST_CODE))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setSilent(true) // el sonido/vibración los pone AudioAlertPlayer (foco de audio + ajustes)
             .build()
 
-    /** Notificaciones sin `setContentIntent`: tocarlas no hace nada — solo se pueden accionar
-     * con el botón "Cancelar" de la notificación de progreso. */
+    /** Acción "Cancelar" de la notificación de progreso; tocar el cuerpo abre la app. */
     private fun cancelIntent(): PendingIntent = PendingIntent.getService(
         this,
         0,

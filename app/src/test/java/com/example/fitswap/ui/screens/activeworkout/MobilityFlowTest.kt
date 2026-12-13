@@ -245,4 +245,45 @@ class MobilityFlowTest {
         assertEquals(180, restAfter(S_COMP))
         assertEquals(180, restAfter(S_UNKNOWN))
     }
+
+    private val sinDescanso = RoutineExercise(
+        id = "$DAY-sin-descanso",
+        exercise = Exercise("sd", "Fuerza sin descanso", "Pecho", "Barra", slug = "sd"),
+        approachSets = 0, effectiveSets = 2, effectiveRepsLabel = "8–10", restLabel = "—",
+        repsMin = 8, repsMax = 10,
+    )
+
+    @Test
+    fun `boton rapido de descanso en un ejercicio sin descanso definido muestra el contador`() = runTest {
+        val h = harness(sinDescanso, listOf(sinDescanso))
+        h.vm.uiState.first { !it.isLoading }
+        assertNull(h.vm.uiState.value.restRemainingSeconds)
+
+        h.vm.addRestSeconds(30)
+
+        assertEquals(30, h.restTimer.lastStartedSeconds)
+        val state = h.vm.uiState.first { it.restRemainingSeconds != null }
+        assertEquals(30, state.restRemainingSeconds)
+        assertEquals(30, state.restTotalSeconds)
+        assertFalse(state.betweenExercisesRestActive)
+
+        h.vm.addRestSeconds(30)
+        assertEquals(60, h.vm.uiState.value.restRemainingSeconds)
+        h.vm.skipRest()
+        assertNull(h.vm.uiState.value.restRemainingSeconds)
+    }
+
+    @Test
+    fun `boton rapido de descanso tambien publica el contador en cardio y en movilidad`() = runTest {
+        for (active in listOf(CARDIO_START, M1)) {
+            val h = harness(active, day)
+            h.vm.uiState.first { !it.isLoading }
+
+            h.vm.addRestSeconds(30)
+
+            assertEquals(30, h.vm.uiState.value.restRemainingSeconds)
+            h.vm.skipRest()
+            assertNull(h.vm.uiState.value.restRemainingSeconds)
+        }
+    }
 }
