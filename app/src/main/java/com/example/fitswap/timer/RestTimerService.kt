@@ -21,7 +21,7 @@ const val REST_TIMER_PROGRESS_CHANNEL_ID = "rest_timer_progress"
 const val REST_TIMER_DONE_CHANNEL_ID = "rest_timer_done"
 private const val PROGRESS_NOTIFICATION_ID = 1001
 private const val DONE_NOTIFICATION_ID = 1002
-private const val ACTION_CANCEL = "com.example.fitswap.timer.ACTION_CANCEL"
+internal const val ACTION_CANCEL = "com.example.fitswap.timer.ACTION_CANCEL"
 
 /**
  * Foreground service que corre el descanso entre series independiente de la pantalla/ViewModel

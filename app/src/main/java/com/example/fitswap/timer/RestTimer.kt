@@ -10,4 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 interface RestTimer {
     val remainingSeconds: StateFlow<Int?>
     fun start(totalSeconds: Int)
+
+    /** Cancela el descanso en curso (botón "saltar descanso"); sin efecto si no hay uno. */
+    fun cancel() {}
 }

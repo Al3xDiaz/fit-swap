@@ -110,7 +110,20 @@ data class ActiveExerciseUiState(
     val nextExerciseId: String? = null,
     val galleryItems: List<GalleryItem> = emptyList(),
     val historySummaries: List<ExerciseHistorySummary> = emptyList(),
+    /** Esquema del ejercicio dentro de la rutina (rango de reps, RIR, descanso, calentamiento…). */
+    val plannedExercise: RoutineExercise? = null,
+    /** Series efectivas de la sesión anterior más reciente (antes de hoy), en orden de registro;
+     * alimenta la línea "Anterior → Hoy" y la sugerencia de doble progresión. */
+    val previousSession: PreviousSession? = null,
 )
+
+/** Series efectivas de la última sesión previa a hoy de un ejercicio. */
+data class PreviousSession(val date: java.time.LocalDate, val sets: List<HistoryPoint>) {
+    val topWeightKg: Double get() = sets.maxOf { it.weightKg }
+    /** Todas las series de la sesión llegaron al tope del rango → toca subir peso (doble progresión). */
+    fun reachedTopOfRange(repsMax: Int?): Boolean =
+        repsMax != null && sets.isNotEmpty() && sets.all { it.reps >= repsMax }
+}
 
 private const val COMPLETION_COUNTDOWN_SECONDS = 3
 
@@ -250,6 +263,7 @@ class ActiveExerciseViewModel @Inject constructor(
                 }
                 refreshUiState()
                 loadHistorySummaries(activeExercise)
+                loadPreviousSession(activeExercise)
 
                 galleryJob?.cancel()
                 galleryJob = viewModelScope.launch {
@@ -268,6 +282,30 @@ class ActiveExerciseViewModel @Inject constructor(
         val substitutes = substituteRepository.substitutesFor(exercise.id)
         return substitutes.firstNotNullOfOrNull { historyRepository.lastWeightKg(it.id) }
     }
+
+    private var previousSessionJob: Job? = null
+
+    private fun loadPreviousSession(activeExercise: Exercise) {
+        previousSessionJob?.cancel()
+        previousSessionJob = viewModelScope.launch {
+            val today = currentDateProvider.today()
+            historyRepository.observeHistory(activeExercise.id).collect { points ->
+                val effective = points.filter { it.type == SetType.EFFECTIVE && it.date < today }
+                val lastDate = effective.maxOfOrNull { it.date }
+                val session = lastDate?.let { date -> PreviousSession(date, effective.filter { it.date == date }) }
+                _uiState.update { it.copy(previousSession = session) }
+            }
+        }
+    }
+
+    /** Suma [seconds] al descanso en curso (o arranca uno de esa duración si no hay). */
+    fun addRestSeconds(seconds: Int) {
+        val remaining = _uiState.value.restRemainingSeconds ?: 0
+        startRestTimer(remaining + seconds)
+    }
+
+    /** Salta el descanso en curso. */
+    fun skipRest() = restTimerController.cancel()
 
     /** Historial del ejercicio activo y de cada uno de sus sustitutos, por separado — cada uno
      * mantiene su propio peso/progreso independiente (tab "Historial"). */
@@ -602,6 +640,7 @@ class ActiveExerciseViewModel @Inject constructor(
                 effectiveSetsTotal = effectiveSetsTotal,
                 isComplete = current == null,
                 hasLoggedDataToday = planIndex > 0,
+                plannedExercise = exercise,
             )
         }
 

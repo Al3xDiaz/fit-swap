@@ -30,6 +30,12 @@ class AndroidRestTimerController @Inject constructor(
         ContextCompat.startForegroundService(context, intent)
     }
 
+    override fun cancel() {
+        if (_remainingSeconds.value == null) return
+        val intent = Intent(context, RestTimerService::class.java).setAction(ACTION_CANCEL)
+        ContextCompat.startForegroundService(context, intent)
+    }
+
     /** Llamado únicamente por [RestTimerService] para publicar el conteo restante. */
     internal fun updateRemaining(seconds: Int?) {
         _remainingSeconds.value = seconds

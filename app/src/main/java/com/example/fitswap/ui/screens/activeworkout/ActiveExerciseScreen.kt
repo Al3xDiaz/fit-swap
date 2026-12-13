@@ -25,8 +25,12 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material3.AssistChip
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -87,6 +91,7 @@ fun ActiveExerciseScreen(
     val pagerState = rememberPagerState(pageCount = { 3 })
     val pagerScope = rememberCoroutineScope()
     var showFinishRoutineDialog by remember { mutableStateOf(false) }
+    var showTechnique by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
@@ -109,11 +114,6 @@ fun ActiveExerciseScreen(
             AppTopBar(
                 title = uiState.exercise?.name.orEmpty(),
                 navigationIcon = { MenuNavigationIcon(onMenuClick = onOpenDrawer) },
-                actions = {
-                    IconButton(onClick = onSwapExercise, modifier = Modifier.testTag("swapExerciseButton")) {
-                        Icon(Icons.Filled.SwapHoriz, contentDescription = "Cambiar ejercicio")
-                    }
-                }
             )
         },
         bottomBar = {
@@ -130,6 +130,17 @@ fun ActiveExerciseScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
+            if (!uiState.isLoading) {
+                ExerciseQuickActions(
+                    restRunning = uiState.restRemainingSeconds != null,
+                    onSwap = onSwapExercise,
+                    onTechnique = { showTechnique = true },
+                    onNotes = onOpenNotes,
+                    onAddRest = { viewModel.addRestSeconds(30) },
+                    onSkipRest = viewModel::skipRest,
+                    onHistory = { pagerScope.launch { pagerState.animateScrollToPage(2) } },
+                )
+            }
             SecondaryTabRow(selectedTabIndex = pagerState.currentPage) {
                 Tab(
                     selected = pagerState.currentPage == 0,
@@ -209,6 +220,11 @@ fun ActiveExerciseScreen(
         onNextExercise(target)
     }
 
+    val techniqueExercise = uiState.exercise
+    if (showTechnique && techniqueExercise != null) {
+        TechniqueDialog(exercise = techniqueExercise, onDismiss = { showTechnique = false })
+    }
+
     if (showFinishRoutineDialog) {
         FinishRoutineDialog(
             onSave = {
@@ -282,16 +298,18 @@ private fun TrainingTab(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         if (exercise != null) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AssistChip(onClick = {}, label = { Text(exercise.muscleGroup) })
-                AssistChip(onClick = {}, label = { Text(exercise.equipment) })
-                exercise.tags.forEach { tag -> AssistChip(onClick = {}, label = { Text(tag) }) }
-            }
+            Text(
+                text = listOf(exercise.muscleGroup, exercise.equipment).filter { it.isNotBlank() }.joinToString(" · "),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
+        ExerciseTargetInfo(plannedExercise = uiState.plannedExercise, previousSession = uiState.previousSession)
 
         Row(
             modifier = Modifier
@@ -376,9 +394,10 @@ private fun TrainingTab(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text("Reps:")
-                    IconButton(onClick = onDecrementReps, modifier = Modifier.testTag("repsMinusButton")) {
-                        Text("-")
-                    }
+                    FilledTonalIconButton(
+                        onClick = onDecrementReps,
+                        modifier = Modifier.size(56.dp).testTag("repsMinusButton"),
+                    ) { Icon(Icons.Filled.Remove, contentDescription = "Una repetición menos") }
                     OutlinedTextField(
                         value = uiState.currentRepsInput,
                         onValueChange = onRepsInputChange,
@@ -388,9 +407,10 @@ private fun TrainingTab(
                             .testTag("repsValue")
                             .onFocusChanged { onRepsFocusChange(it.isFocused) }
                     )
-                    IconButton(onClick = onIncrementReps, modifier = Modifier.testTag("repsPlusButton")) {
-                        Text("+")
-                    }
+                    FilledTonalIconButton(
+                        onClick = onIncrementReps,
+                        modifier = Modifier.size(56.dp).testTag("repsPlusButton"),
+                    ) { Icon(Icons.Filled.Add, contentDescription = "Una repetición más") }
                 }
 
                 Button(
@@ -460,14 +480,21 @@ private fun CardioTab(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         if (exercise != null) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AssistChip(onClick = {}, label = { Text(exercise.muscleGroup) })
-                AssistChip(onClick = {}, label = { Text(exercise.equipment) })
-                exercise.tags.forEach { tag -> AssistChip(onClick = {}, label = { Text(tag) }) }
+            Text(
+                text = listOf(exercise.muscleGroup, exercise.equipment).filter { it.isNotBlank() }.joinToString(" · "),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        uiState.plannedExercise?.cardioPhases?.takeIf { it.isNotEmpty() }?.let { phases ->
+            Column(modifier = Modifier.testTag("cardioPhases")) {
+                Text("Fases del bloque", style = MaterialTheme.typography.titleSmall)
+                phases.forEach { Text("• ${cardioPhaseLabel(it.phase)}: ${it.min} min · RPE ${it.rpe}") }
             }
         }
 
@@ -710,6 +737,14 @@ private fun phaseLabel(phase: PhaseStatus): String {
         PhaseState.PENDING -> "○"
     }
     return "$name $marker"
+}
+
+private fun cardioPhaseLabel(phase: String): String = when (phase) {
+    "warmup" -> "Calentamiento"
+    "easy" -> "Suave"
+    "high" -> "Fuerte"
+    "recovery" -> "Recuperación"
+    else -> phase
 }
 
 private fun formatWeight(kg: Double): String = "%.1f".format(kg)
