@@ -23,7 +23,7 @@ interface AudioAlertPlayer {
 interface AlertBackend {
     fun deviceState(): AlertDeviceState
 
-    /** Pide foco transitorio (`AUDIOFOCUS_GAIN_TRANSIENT`); `true` si se concedió. */
+    /** Pide foco transitorio que permite bajar el volumen de otras apps (ducking, sin pausarlas) (`AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK`); `true` si se concedió. */
     fun requestFocus(): Boolean
 
     /** Devuelve el foco (la música ajena se reanuda). Idempotente. */

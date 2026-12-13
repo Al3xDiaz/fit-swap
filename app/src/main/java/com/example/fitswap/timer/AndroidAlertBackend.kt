@@ -52,7 +52,7 @@ class AndroidAlertBackend @Inject constructor(
     @Synchronized
     override fun requestFocus(): Boolean {
         val result = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+            val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
                 .setAudioAttributes(attributes)
                 .setOnAudioFocusChangeListener(focusListener)
                 .build()
@@ -61,7 +61,7 @@ class AndroidAlertBackend @Inject constructor(
         } else {
             @Suppress("DEPRECATION")
             audioManager.requestAudioFocus(
-                focusListener, AudioManager.STREAM_NOTIFICATION, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT,
+                focusListener, AudioManager.STREAM_NOTIFICATION, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK,
             )
         }
         return result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
