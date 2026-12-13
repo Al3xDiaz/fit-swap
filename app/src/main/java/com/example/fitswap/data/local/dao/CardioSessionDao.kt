@@ -13,6 +13,12 @@ interface CardioSessionDao {
     @Query("SELECT * FROM cardio_sessions WHERE exerciseId = :exerciseId ORDER BY date DESC")
     fun observeSessions(exerciseId: String): Flow<List<CardioSessionEntity>>
 
+    @Query("SELECT * FROM cardio_sessions")
+    suspend fun getAll(): List<CardioSessionEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(sessions: List<CardioSessionEntity>)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(session: CardioSessionEntity)
 

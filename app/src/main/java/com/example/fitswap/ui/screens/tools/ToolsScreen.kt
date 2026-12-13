@@ -103,6 +103,12 @@ fun ToolsScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(text = "Backup de tus datos", style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = "Incluye rutinas, historial, progresión, cardio, mediciones, perfil corporal, notas, " +
+                    "ajustes, galería y tus ejercicios propios. Importar reemplaza esos datos y es todo o nada. " +
+                    "Las fotos y videos no viajan en el archivo: en otro dispositivo pueden no abrirse.",
+                style = MaterialTheme.typography.bodySmall,
+            )
             Button(
                 onClick = { exportLauncher.launch(EXPORT_FILE_NAME) },
                 modifier = Modifier

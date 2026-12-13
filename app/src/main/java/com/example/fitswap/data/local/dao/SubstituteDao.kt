@@ -34,6 +34,9 @@ interface SubstituteDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertAlternatives(alternatives: List<ExerciseAlternativeEntity>)
 
+    @Query("SELECT * FROM exercise_alternatives")
+    suspend fun allAlternatives(): List<ExerciseAlternativeEntity>
+
     @Query("DELETE FROM exercise_alternatives WHERE exerciseId IN (:exerciseIds)")
     suspend fun deleteAlternativesFor(exerciseIds: List<String>)
 

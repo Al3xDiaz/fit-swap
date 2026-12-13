@@ -10,6 +10,12 @@ interface ExerciseProgressionDao {
     @Query("SELECT * FROM exercise_progression WHERE exerciseId = :exerciseId")
     suspend fun get(exerciseId: String): ExerciseProgressionEntity?
 
+    @Query("SELECT * FROM exercise_progression")
+    suspend fun getAll(): List<ExerciseProgressionEntity>
+
+    @Upsert
+    suspend fun putAll(entities: List<ExerciseProgressionEntity>)
+
     @Upsert
     suspend fun put(entity: ExerciseProgressionEntity)
 

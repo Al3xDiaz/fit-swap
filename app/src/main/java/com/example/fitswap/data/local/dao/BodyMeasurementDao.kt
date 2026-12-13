@@ -12,6 +12,9 @@ interface BodyMeasurementDao {
     @Query("SELECT * FROM body_measurements")
     fun observeMeasurements(): Flow<List<BodyMeasurementEntity>>
 
+    @Query("SELECT * FROM body_measurements")
+    suspend fun getAll(): List<BodyMeasurementEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(entry: BodyMeasurementEntity)
 

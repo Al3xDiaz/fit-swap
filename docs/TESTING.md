@@ -37,6 +37,7 @@ ayuda a mantener esa trazabilidad legible. Ejemplos (no exhaustivo):
 | Terminar rutina | Al confirmar "Terminar rutina?" se cierra la sesión y vuelve a Rutinas; al cancelar, se mantiene en el menú de sesión | UI |
 | Editar rutina | Eliminar un día o ejercicio se refleja en el detalle de la rutina; la rutina por defecto no ofrece "Eliminar rutina" | Integración + UI |
 | Import/export | Exportar y volver a importar el mismo archivo reproduce el mismo estado (rutinas, ejercicios, historial) | Integración |
+| Import/export v2 | Round-trip con todos los tipos de dato; un JSON v1 literal se importa sin borrar secciones nuevas; versión futura o JSON inválido se rechazan sin tocar datos; un fallo a mitad restaura el estado (`BackupCodecTest`, `ToolsViewModelTest`; con Room real: `RoomBackupRepositoryTest`, solo instrumentada) | Unitaria + Integración |
 
 ## Convenciones
 

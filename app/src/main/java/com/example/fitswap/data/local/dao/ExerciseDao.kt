@@ -27,6 +27,10 @@ interface ExerciseDao {
     @Query("SELECT id FROM exercises WHERE userEdited = 1")
     suspend fun userEditedIds(): List<String>
 
+    /** Ejercicios creados por el usuario o del catálogo que el usuario editó (para el respaldo). */
+    @Query("SELECT * FROM exercises WHERE source = 'USER' OR userEdited = 1")
+    suspend fun userOwnedExercises(): List<ExerciseEntity>
+
     /** Upsert, no `REPLACE`: `REPLACE` hace un DELETE físico de la fila existente y eso dispara el
      * `ON DELETE CASCADE` de las tablas hijas (historial, notas, galería, cardio, sustitutos),
      * borrando datos del usuario cada vez que se reinserta un ejercicio que ya existía (por

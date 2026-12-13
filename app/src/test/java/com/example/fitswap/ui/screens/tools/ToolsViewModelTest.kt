@@ -1,15 +1,24 @@
 package com.example.fitswap.ui.screens.tools
 
 import com.example.fitswap.MainDispatcherRule
-import com.example.fitswap.data.repository.fake.FakeHistoryRepository
-import com.example.fitswap.data.repository.fake.FakeNotesRepository
+import com.example.fitswap.data.repository.fake.FakeBackupRepository
 import com.example.fitswap.data.repository.fake.FakeRoutineRepository
-import com.example.fitswap.data.repository.fake.FakeSettingsRepository
 import com.example.fitswap.data.repository.fake.FakeUserDataResetRepository
 import com.example.fitswap.data.repository.fake.FakeWorkoutSessionRepository
 import org.junit.Assert.assertFalse
-import com.example.fitswap.domain.model.AppSettings
 import com.example.fitswap.domain.model.AppTheme
+import com.example.fitswap.domain.model.BiologicalSex
+import com.example.fitswap.domain.model.BodyMeasurementEntry
+import com.example.fitswap.domain.model.BodyProfile
+import com.example.fitswap.domain.model.CardioSession
+import com.example.fitswap.domain.model.Exercise
+import com.example.fitswap.domain.model.ExportedAlternative
+import com.example.fitswap.domain.model.ExportedExercise
+import com.example.fitswap.domain.model.ExportedProgression
+import com.example.fitswap.domain.model.GalleryItem
+import com.example.fitswap.domain.model.HistoryPoint
+import com.example.fitswap.domain.model.ProgressionDecision
+import com.example.fitswap.domain.model.SetType
 import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -23,59 +32,137 @@ class ToolsViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
+    private val day = LocalDate.of(2026, 9, 1)
+
     private fun viewModel(
-        routineRepository: FakeRoutineRepository = FakeRoutineRepository(),
-        historyRepository: FakeHistoryRepository = FakeHistoryRepository(),
-        notesRepository: FakeNotesRepository = FakeNotesRepository(),
-        settingsRepository: FakeSettingsRepository = FakeSettingsRepository(),
+        backupRepository: FakeBackupRepository = FakeBackupRepository(),
         userDataResetRepository: FakeUserDataResetRepository = FakeUserDataResetRepository(),
         workoutSessionRepository: FakeWorkoutSessionRepository = FakeWorkoutSessionRepository(),
-    ) = ToolsViewModel(
-        routineRepository, historyRepository, notesRepository, settingsRepository,
-        userDataResetRepository, workoutSessionRepository,
-    )
+    ) = ToolsViewModel(backupRepository, userDataResetRepository, workoutSessionRepository)
+
+    /** Rellena todos los tipos de dato durable del respaldo v2. */
+    private suspend fun populate(backup: FakeBackupRepository) {
+        backup.settings.updateTheme(AppTheme.DARK)
+        backup.notes.setNote("press-de-pecho", day, "nota de prueba")
+        backup.history.addHistoryPoint(HistoryPoint("h1", "press-de-pecho", day, SetType.EFFECTIVE, 8, 60.0))
+        backup.exercises = listOf(ExportedExercise(Exercise("mio", "Mío", "Pecho", "Barra")))
+        backup.exerciseAlternatives = listOf(ExportedAlternative("mio", "press-de-pecho"))
+        backup.progression = listOf(ExportedProgression("press-de-pecho", ProgressionDecision.UP, day))
+        backup.cardioSessions = listOf(CardioSession("c1", "cinta", day, 600, 2.0, null, 90))
+        backup.bodyMeasurements = listOf(BodyMeasurementEntry("m1", day, 81.0, waistCm = 84.0))
+        backup.bodyProfile = BodyProfile(BiologicalSex.MALE, 180.0)
+        backup.galleryItems = listOf(GalleryItem("g1", "mio", "content://media/1", true))
+    }
 
     @Test
-    fun `exportar y volver a importar reproduce el mismo estado en repos vacios`() = runTest {
-        val routineRepository = FakeRoutineRepository()
-        val historyRepository = FakeHistoryRepository()
-        val notesRepository = FakeNotesRepository()
-        val settingsRepository = FakeSettingsRepository()
-        settingsRepository.updateTheme(AppTheme.DARK)
-        notesRepository.setNote("press-de-pecho", LocalDate.of(2026, 9, 1), "nota de prueba")
-
-        val viewModel = viewModel(routineRepository, historyRepository, notesRepository, settingsRepository)
-
-        val exportedJson = viewModel.buildExportJson()
-        val routinesBeforeReset = routineRepository.observeRoutines().first()
-        val historyBeforeReset = historyRepository.observeAllHistory().first()
-        val notesBeforeReset = notesRepository.observeAllNotes().first()
+    fun `exportar y volver a importar reproduce todos los tipos de dato`() = runTest {
+        val source = FakeBackupRepository()
+        populate(source)
+        val exportedJson = viewModel(source).buildExportJson()
+        val before = source.exportData()
+        assertEquals(2, before.formatVersion)
 
         // Simula una reinstalación: repos vacíos antes de reimportar el backup.
-        routineRepository.replaceRoutines(emptyList())
-        historyRepository.replaceAllHistory(emptyList())
-        notesRepository.replaceAllNotes(emptyList())
-        settingsRepository.replaceSettings(AppSettings())
-
+        val fresh = FakeBackupRepository()
+        val viewModel = viewModel(fresh)
         viewModel.importFromJson(exportedJson)
 
-        assertEquals(routinesBeforeReset, routineRepository.observeRoutines().first())
-        assertEquals(historyBeforeReset, historyRepository.observeAllHistory().first())
-        assertEquals(notesBeforeReset, notesRepository.observeAllNotes().first())
-        assertEquals(AppTheme.DARK, settingsRepository.observeSettings().first().theme)
+        assertEquals(before, fresh.exportData())
+        assertEquals(AppTheme.DARK, fresh.settings.observeSettings().first().theme)
         assertEquals("Importación completa", viewModel.uiState.first().message)
     }
 
     @Test
-    fun `importar un json invalido expone un error y no toca los repos`() = runTest {
-        val routineRepository = FakeRoutineRepository()
-        val viewModel = viewModel(routineRepository = routineRepository)
-        val routinesBefore = routineRepository.observeRoutines().first()
+    fun `importar un json v1 literal funciona y no borra las secciones que el archivo no trae`() = runTest {
+        val backup = FakeBackupRepository()
+        populate(backup)
+        val v1 = """
+            {"routines": [], "history": [], "notes": [],
+             "settings": {"theme": "LIGHT"}}
+        """.trimIndent()
+        val viewModel = viewModel(backup)
+
+        viewModel.importFromJson(v1)
+
+        assertEquals("Importación completa", viewModel.uiState.value.message)
+        // Lo que el v1 sí trae se reemplaza...
+        assertTrue(backup.history.observeAllHistory().first().isEmpty())
+        assertEquals(AppTheme.LIGHT, backup.settings.observeSettings().first().theme)
+        // ...y lo que no trae se conserva.
+        assertEquals(1, backup.cardioSessions.size)
+        assertEquals(1, backup.galleryItems.size)
+        assertEquals(1, backup.progression.size)
+        assertEquals(1, backup.bodyMeasurements.size)
+        assertEquals(1, backup.exercises.size)
+        assertEquals(180.0, backup.bodyProfile.heightCm!!, 0.0)
+    }
+
+    @Test
+    fun `una version futura se rechaza sin tocar ningun dato`() = runTest {
+        val backup = FakeBackupRepository()
+        populate(backup)
+        val before = backup.exportData()
+        val viewModel = viewModel(backup)
+
+        viewModel.importFromJson("""{"formatVersion": 99, "routines": [], "history": [], "notes": [], "settings": {}}""")
+
+        assertEquals(before, backup.exportData())
+        assertEquals(0, backup.importCount)
+        val message = viewModel.uiState.value.message!!
+        assertTrue(message, message.startsWith("Error al importar"))
+        assertTrue(message, message.contains("versión más nueva de la app"))
+    }
+
+    @Test
+    fun `importar un json invalido expone un error y no toca los datos`() = runTest {
+        val backup = FakeBackupRepository()
+        populate(backup)
+        val before = backup.exportData()
+        val viewModel = viewModel(backup)
 
         viewModel.importFromJson("esto no es json")
 
-        assertEquals(routinesBefore, routineRepository.observeRoutines().first())
+        assertEquals(before, backup.exportData())
+        assertEquals(0, backup.importCount)
         assertTrue(viewModel.uiState.first().message?.startsWith("Error al importar") == true)
+    }
+
+    @Test
+    fun `si la importacion falla a mitad se restaura el estado previo completo`() = runTest {
+        val source = FakeBackupRepository()
+        populate(source)
+        val json = viewModel(source).buildExportJson()
+
+        val target = FakeBackupRepository()
+        target.notes.setNote("otro", day, "nota previa")
+        target.bodyProfile = BodyProfile(BiologicalSex.FEMALE, 160.0)
+        val before = target.exportData()
+        for (step in 1..10) {
+            target.failAtStep = step
+            val viewModel = viewModel(target)
+
+            viewModel.importFromJson(json)
+
+            assertEquals("paso $step", before, target.exportData())
+            val message = viewModel.uiState.value.message!!
+            assertTrue(message, message.startsWith("Error al importar"))
+            assertTrue(message, message.contains("No se modificó ningún dato"))
+        }
+    }
+
+    @Test
+    fun `referencias a ejercicios inexistentes se rechazan sin tocar nada`() = runTest {
+        val target = FakeBackupRepository(knownExerciseIds = setOf("press-de-pecho"))
+        val before = target.exportData()
+        val source = FakeBackupRepository()
+        source.history.addHistoryPoint(HistoryPoint("h1", "fantasma", day, SetType.EFFECTIVE, 8, 60.0))
+        val json = viewModel(source).buildExportJson()
+        val viewModel = viewModel(target)
+
+        viewModel.importFromJson(json)
+
+        assertEquals(before, target.exportData())
+        assertTrue(viewModel.uiState.value.message!!.startsWith("Error al importar"))
     }
 
     @Test
@@ -121,7 +208,7 @@ class ToolsViewModelTest {
     fun `limpiar datos no toca las rutinas del repositorio de rutinas`() = runTest {
         val routineRepository = FakeRoutineRepository()
         val before = routineRepository.observeRoutines().first()
-        val viewModel = viewModel(routineRepository = routineRepository)
+        val viewModel = viewModel(FakeBackupRepository(routines = routineRepository))
 
         viewModel.onClearDataConfirmed()
 
