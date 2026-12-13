@@ -119,16 +119,20 @@ class MobilityFlowTest {
     private val day = listOf(CARDIO_START, M1, M2, M3, S_ISO, S_COMP, S_UNKNOWN, CARDIO_END)
 
     @Test
-    fun `un ejercicio de movilidad muestra dosis y navegacion sin pedir peso ni armar series`() = runTest {
+    fun `el bloque de movilidad expone todos sus movimientos como un solo paso sin pedir peso ni series`() = runTest {
         val h = harness(M1, day)
 
         val state = h.vm.uiState.first { !it.isLoading }
 
         assertEquals(ExerciseType.MOBILITY, state.exerciseType)
+        assertEquals(listOf(M1.id, M2.id, M3.id), state.mobilityMovements.map { it.routineExerciseId })
+        assertEquals(listOf("6-8 por pierna", "10", "2x10 con pausa de 2 s"), state.mobilityMovements.map { it.dose })
+        assertEquals(0, state.mobilityIndex)
+        assertEquals(M1.exercise, state.exercise)
         assertEquals("6-8 por pierna", state.plannedExercise?.effectiveRepsLabel)
+        // El bloque entero es un paso: anterior = cardio, siguiente = primer ejercicio de fuerza.
         assertEquals(CARDIO_START.id, state.previousExerciseId)
-        assertEquals(M2.id, state.nextExerciseId)
-        assertEquals(S_ISO.id, state.mobilitySkipTargetId)
+        assertEquals(S_ISO.id, state.nextExerciseId)
         assertFalse(state.needsWeightPrompt)
         assertNull(state.currentSet)
         assertEquals(0, state.effectiveSetsTotal)
@@ -136,78 +140,89 @@ class MobilityFlowTest {
     }
 
     @Test
-    fun `Hecho avanza al siguiente ejercicio del bloque sin descanso ni registros`() = runTest {
-        val h = harness(M1, day)
-        h.vm.uiState.first { !it.isLoading }
-
-        h.vm.completeMobility()
-
-        val state = h.vm.uiState.first()
-        assertEquals(M2.id, state.autoAdvanceToExerciseId)
-        assertFalse(state.betweenExercisesRestActive)
-        assertNull(h.restTimer.lastStartedSeconds)
-        assertNull(state.restRemainingSeconds)
-        assertTrue(h.setRepository.observeLoggedSets(M1.id, today.today()).first().isEmpty())
-        assertTrue(h.historyRepository.observeHistory(M1.exercise.id).first().isEmpty())
-        assertTrue(h.cardioRepository.observeSessions(M1.exercise.id).first().isEmpty())
-        assertNull(h.progression.lastDecision(M1.exercise.id))
-    }
-
-    @Test
-    fun `Hecho en el ultimo de movilidad pasa al primer ejercicio de fuerza sin descanso`() = runTest {
-        val h = harness(M3, day)
-        h.vm.uiState.first { !it.isLoading }
-
-        h.vm.completeMobility()
-
-        assertEquals(S_ISO.id, h.vm.uiState.first().autoAdvanceToExerciseId)
-        assertNull(h.restTimer.lastStartedSeconds)
-    }
-
-    @Test
-    fun `Saltar movilidad salta todo el bloque hasta el primer ejercicio de fuerza desde cualquier punto`() = runTest {
-        listOf(M1, M2, M3).forEach { active ->
-            val h = harness(active, day)
-            h.vm.uiState.first { !it.isLoading }
-
-            h.vm.skipMobility()
-
-            val state = h.vm.uiState.first()
-            assertEquals(S_ISO.id, state.autoAdvanceToExerciseId)
-            assertNull(h.restTimer.lastStartedSeconds)
-            assertTrue(h.setRepository.observeLoggedSets(S_ISO.id, today.today()).first().isEmpty())
+    fun `abrir cualquier slot del bloque da el mismo bloque y navegacion`() = runTest {
+        listOf(M1, M2, M3).forEachIndexed { i, active ->
+            val state = harness(active, day).vm.uiState.first { !it.isLoading }
+            assertEquals(3, state.mobilityMovements.size)
+            assertEquals(i, state.mobilityIndex)
+            assertEquals(active.exercise, state.exercise)
+            assertEquals(CARDIO_START.id, state.previousExerciseId)
+            assertEquals(S_ISO.id, state.nextExerciseId)
         }
     }
 
     @Test
-    fun `si el bloque de movilidad es lo ultimo del dia Saltar no avanza a ninguna parte`() = runTest {
+    fun `las flechas cambian de movimiento y el ejercicio mostrado, sin salir de los extremos`() = runTest {
+        val h = harness(M1, day)
+        h.vm.uiState.first { !it.isLoading }
+
+        h.vm.selectMobilityMovement(1)
+        assertEquals(1, h.vm.uiState.value.mobilityIndex)
+        assertEquals(M2.exercise, h.vm.uiState.value.exercise)
+        assertEquals("10", h.vm.uiState.value.plannedExercise?.effectiveRepsLabel)
+
+        h.vm.selectMobilityMovement(2)
+        assertEquals(M3.exercise, h.vm.uiState.value.exercise)
+
+        h.vm.selectMobilityMovement(3)
+        h.vm.selectMobilityMovement(-1)
+        assertEquals(2, h.vm.uiState.value.mobilityIndex)
+        assertNull(h.vm.uiState.value.autoAdvanceToExerciseId)
+    }
+
+    @Test
+    fun `Hecho desde cualquier movimiento pasa al primer ejercicio de fuerza sin descanso ni registros`() = runTest {
+        listOf(M1, M2, M3).forEach { active ->
+            val h = harness(active, day)
+            h.vm.uiState.first { !it.isLoading }
+
+            h.vm.completeMobility()
+
+            val state = h.vm.uiState.first()
+            assertEquals(S_ISO.id, state.autoAdvanceToExerciseId)
+            assertFalse(state.betweenExercisesRestActive)
+            assertNull(h.restTimer.lastStartedSeconds)
+            assertNull(state.restRemainingSeconds)
+            listOf(M1, M2, M3, S_ISO).forEach { re ->
+                assertTrue(h.setRepository.observeLoggedSets(re.id, today.today()).first().isEmpty())
+                assertTrue(h.historyRepository.observeHistory(re.exercise.id).first().isEmpty())
+                assertTrue(h.cardioRepository.observeSessions(re.exercise.id).first().isEmpty())
+                assertNull(h.progression.lastDecision(re.exercise.id))
+            }
+        }
+    }
+
+    @Test
+    fun `si el bloque de movilidad es lo ultimo del dia Hecho no avanza a ninguna parte`() = runTest {
         val h = harness(M2, listOf(CARDIO_START, M1, M2))
         val state = h.vm.uiState.first { !it.isLoading }
-        assertNull(state.mobilitySkipTargetId)
         assertNull(state.nextExerciseId)
+        assertEquals(2, state.mobilityMovements.size)
 
-        h.vm.skipMobility()
         h.vm.completeMobility()
 
         assertNull(h.vm.uiState.first().autoAdvanceToExerciseId)
     }
 
     @Test
-    fun `completar o saltar fuera de movilidad no hace nada`() = runTest {
+    fun `completar o elegir movimiento fuera de movilidad no hace nada`() = runTest {
         val h = harness(S_ISO, day)
         h.vm.uiState.first { !it.isLoading }
 
         h.vm.completeMobility()
-        h.vm.skipMobility()
+        h.vm.selectMobilityMovement(1)
 
-        assertNull(h.vm.uiState.first().autoAdvanceToExerciseId)
+        val state = h.vm.uiState.first()
+        assertNull(state.autoAdvanceToExerciseId)
+        assertTrue(state.mobilityMovements.isEmpty())
     }
 
     @Test
     fun `tras la fuerza el descanso entre ejercicios sigue disparandose y el orden previo no cambia`() = runTest {
         val h = harness(S_ISO, day)
         h.vm.uiState.first { !it.isLoading }
-        assertEquals(M3.id, h.vm.uiState.value.previousExerciseId)
+        // Anterior desde la fuerza vuelve al inicio del bloque de movilidad (un solo paso).
+        assertEquals(M1.id, h.vm.uiState.value.previousExerciseId)
         assertEquals(S_COMP.id, h.vm.uiState.value.nextExerciseId)
         repeat(2) { h.vm.registerSet() }
 

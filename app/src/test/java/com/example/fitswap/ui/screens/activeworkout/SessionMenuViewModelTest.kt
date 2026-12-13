@@ -186,20 +186,35 @@ class SessionMenuViewModelTest {
     }
 
     @Test
-    fun `los ejercicios de movilidad se listan en orden y marcados como bloque de movilidad`() = runTest {
+    fun `los slots de movilidad consecutivos son una sola entrada Movilidad con su cantidad`() = runTest {
         val viewModel = viewModel(
             activeExerciseId = "d-m2", routineRepository = mobilityRoutines(), dayId = "d", routineId = "r",
         )
 
         val state = viewModel.uiState.first { !it.isLoading }
 
-        assertEquals(listOf("d-cardio-start", "d-m1", "d-m2", "d-press"), state.items.map { it.routineExerciseId })
-        assertEquals(listOf(false, true, true, false), state.items.map { it.isMobility })
-        // Movilidad previa al ejercicio en curso cuenta como hecha; el cardio sin sesión, pendiente.
+        assertEquals(listOf("d-cardio-start", "d-m1", "d-press"), state.items.map { it.routineExerciseId })
+        assertEquals(listOf(false, true, false), state.items.map { it.isMobility })
+        assertEquals(listOf("Calentamiento en remo", "Movilidad", "Press"), state.items.map { it.exerciseName })
+        assertEquals(2, state.items[1].movementCount)
+        // Activo estando en cualquier slot del bloque; el cardio sin sesión, pendiente.
         assertEquals(
-            listOf(SessionExerciseStatus.PENDING, SessionExerciseStatus.DONE, SessionExerciseStatus.ACTIVE, SessionExerciseStatus.PENDING),
+            listOf(SessionExerciseStatus.PENDING, SessionExerciseStatus.ACTIVE, SessionExerciseStatus.PENDING),
             state.items.map { it.status },
         )
+    }
+
+    @Test
+    fun `la entrada Movilidad esta pendiente antes del bloque y hecha despues`() = runTest {
+        val antes = viewModel(
+            activeExerciseId = "d-cardio-start", routineRepository = mobilityRoutines(), dayId = "d", routineId = "r",
+        ).uiState.first { !it.isLoading }
+        assertEquals(SessionExerciseStatus.PENDING, antes.items.first { it.isMobility }.status)
+
+        val despues = viewModel(
+            activeExerciseId = "d-press", routineRepository = mobilityRoutines(), dayId = "d", routineId = "r",
+        ).uiState.first { !it.isLoading }
+        assertEquals(SessionExerciseStatus.DONE, despues.items.first { it.isMobility }.status)
     }
 
     @Test
@@ -215,7 +230,7 @@ class SessionMenuViewModelTest {
 
         val state = viewModel.uiState.first { !it.isLoading }
 
-        assertEquals(SessionExerciseStatus.PENDING, state.items.first { it.routineExerciseId == "d-m1" }.status)
+        assertEquals(SessionExerciseStatus.PENDING, state.items.first { it.isMobility }.status)
     }
 
     @Test

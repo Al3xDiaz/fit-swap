@@ -126,7 +126,7 @@ fun ActiveExerciseScreen(
     Scaffold(
         topBar = {
             AppTopBar(
-                title = uiState.exercise?.name.orEmpty(),
+                title = if (uiState.exerciseType == ExerciseType.MOBILITY) "Movilidad" else uiState.exercise?.name.orEmpty(),
                 navigationIcon = { MenuNavigationIcon(onMenuClick = onOpenDrawer) },
             )
         },
@@ -186,8 +186,8 @@ fun ActiveExerciseScreen(
                         0 -> if (uiState.exerciseType == ExerciseType.MOBILITY) {
                             MobilityTab(
                                 uiState = uiState,
+                                onSelectMovement = viewModel::selectMobilityMovement,
                                 onDone = viewModel::completeMobility,
-                                onSkipBlock = viewModel::skipMobility,
                             )
                         } else if (uiState.exerciseType == ExerciseType.CARDIO) {
                             CardioTab(

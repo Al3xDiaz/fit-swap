@@ -33,4 +33,17 @@ class ExerciseCatalogViewModelTest {
         val exercises = viewModel.exercises.first { it.size == 1 }
         assertEquals(ExerciseCatalog.caminarEnCinta, exercises.single())
     }
+
+    @Test
+    fun `seleccionar una categoria deja solo los ejercicios de ese tipo y null vuelve a todos`() = runTest {
+        val viewModel = ExerciseCatalogViewModel(FakeExerciseRepository())
+        viewModel.exercises.first { it.isNotEmpty() }
+
+        viewModel.selectType(com.example.fitswap.domain.model.ExerciseType.CARDIO)
+        val cardio = viewModel.exercises.first { list -> list.isNotEmpty() && list.all { it.type == com.example.fitswap.domain.model.ExerciseType.CARDIO } }
+        assertEquals(ExerciseCatalog.allExercises.count { it.type == com.example.fitswap.domain.model.ExerciseType.CARDIO }, cardio.size)
+
+        viewModel.selectType(null)
+        assertEquals(ExerciseCatalog.allExercises.size, viewModel.exercises.first { it.size == ExerciseCatalog.allExercises.size }.size)
+    }
 }

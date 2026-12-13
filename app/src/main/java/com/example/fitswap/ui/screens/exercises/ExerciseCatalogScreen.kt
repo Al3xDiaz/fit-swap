@@ -1,6 +1,12 @@
 package com.example.fitswap.ui.screens.exercises
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.FilterChip
+import com.example.fitswap.domain.model.ExerciseType
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.getValue
@@ -38,6 +44,7 @@ fun ExerciseCatalogScreen(
 ) {
     val query by viewModel.query.collectAsStateWithLifecycle()
     val exercises by viewModel.exercises.collectAsStateWithLifecycle()
+    val selectedType by viewModel.selectedType.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
@@ -66,6 +73,18 @@ fun ExerciseCatalogScreen(
                     .testTag("exerciseSearchField")
             )
 
+            Row(
+                modifier = Modifier
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                CategoryChip("Todos", "categoryAll", selectedType == null) { viewModel.selectType(null) }
+                CategoryChip("Fuerza", "categoryStrength", selectedType == ExerciseType.STRENGTH) { viewModel.selectType(ExerciseType.STRENGTH) }
+                CategoryChip("Cardio", "categoryCardio", selectedType == ExerciseType.CARDIO) { viewModel.selectType(ExerciseType.CARDIO) }
+                CategoryChip("Movilidad", "categoryMobility", selectedType == ExerciseType.MOBILITY) { viewModel.selectType(ExerciseType.MOBILITY) }
+            }
+
             if (exercises.isEmpty()) {
                 Box(
                     modifier = Modifier
@@ -89,6 +108,16 @@ fun ExerciseCatalogScreen(
             }
         }
     }
+}
+
+@Composable
+private fun CategoryChip(label: String, tag: String, selected: Boolean, onClick: () -> Unit) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(label) },
+        modifier = Modifier.testTag(tag),
+    )
 }
 
 @Composable

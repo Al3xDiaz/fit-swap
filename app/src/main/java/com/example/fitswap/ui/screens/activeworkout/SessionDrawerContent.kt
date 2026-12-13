@@ -56,18 +56,7 @@ fun SessionDrawerContent(
             CircularProgressIndicator(modifier = Modifier.padding(16.dp))
         } else {
             LazyColumn {
-                itemsIndexed(uiState.items, key = { _, item -> item.routineExerciseId }) { index, item ->
-                    if (item.isMobility && uiState.items.getOrNull(index - 1)?.isMobility != true) {
-                        Text(
-                            text = "Movilidad",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("sessionMenuMobilityHeader")
-                                .padding(start = 16.dp, top = 12.dp, end = 16.dp)
-                        )
-                    }
+                itemsIndexed(uiState.items, key = { _, item -> item.routineExerciseId }) { _, item ->
                     SessionDrawerRow(
                         item = item,
                         onClick = {
@@ -120,7 +109,11 @@ private fun SessionDrawerRow(item: SessionMenuItem, onClick: () -> Unit) {
         SessionExerciseStatus.PENDING -> "○"
     }
     Text(
-        text = "$marker  ${item.exerciseName}",
+        text = if (item.isMobility) {
+            "$marker  ${item.exerciseName} · ${item.movementCount} movimientos"
+        } else {
+            "$marker  ${item.exerciseName}"
+        },
         style = MaterialTheme.typography.bodyLarge,
         modifier = Modifier
             .fillMaxWidth()

@@ -26,8 +26,11 @@ data class SessionMenuItem(
     val routineExerciseId: String,
     val exerciseName: String,
     val status: SessionExerciseStatus,
-    /** Ejercicio del bloque "Movilidad": el menú los agrupa bajo ese título. */
+    /** Entrada única "Movilidad": agrupa todos los slots MOBILITY consecutivos del día;
+     * [routineExerciseId] es el primero del bloque. */
     val isMobility: Boolean = false,
+    /** Cantidad de movimientos del bloque (solo si [isMobility]). */
+    val movementCount: Int = 0,
 )
 
 data class SessionMenuUiState(
@@ -61,22 +64,32 @@ class SessionMenuViewModel @Inject constructor(
 
             val today = currentDateProvider.today()
             val activeIndex = day.exercises.indexOfFirst { it.id == activeRoutineExerciseId }
-            val items = day.exercises.mapIndexed { index, routineExercise ->
+            val items = mutableListOf<SessionMenuItem>()
+            var index = 0
+            while (index < day.exercises.size) {
+                val routineExercise = day.exercises[index]
                 if (routineExercise.exercise.type == ExerciseType.MOBILITY) {
-                    // Movilidad: no registra nada, así que no hay "hecho" persistido; se considera
-                    // hecho lo que queda antes del ejercicio en curso (el bloque va primero).
+                    // Los slots de movilidad consecutivos son UN paso: una sola entrada. No registra
+                    // nada, así que no hay "hecho" persistido; se considera hecho si el ejercicio en
+                    // curso está después del bloque (el bloque va antes de la fuerza).
+                    var end = index
+                    while (end + 1 < day.exercises.size && day.exercises[end + 1].exercise.type == ExerciseType.MOBILITY) end++
                     val status = when {
-                        index == activeIndex -> SessionExerciseStatus.ACTIVE
-                        activeIndex >= 0 && index < activeIndex -> SessionExerciseStatus.DONE
+                        activeIndex in index..end -> SessionExerciseStatus.ACTIVE
+                        activeIndex > end -> SessionExerciseStatus.DONE
                         else -> SessionExerciseStatus.PENDING
                     }
-                    return@mapIndexed SessionMenuItem(
+                    items += SessionMenuItem(
                         routineExerciseId = routineExercise.id,
-                        exerciseName = routineExercise.exercise.name,
+                        exerciseName = "Movilidad",
                         status = status,
                         isMobility = true,
+                        movementCount = end - index + 1,
                     )
+                    index = end + 1
+                    continue
                 }
+                index++
                 val substitution = workoutSessionRepository.observeSubstitution(routineExercise.id).first()
                 val shown = substitution ?: routineExercise.exercise
                 // El plan de series solo existe para fuerza: el cardio se resuelve por sus sesiones.
@@ -91,7 +104,7 @@ class SessionMenuViewModel @Inject constructor(
                     isDone -> SessionExerciseStatus.DONE
                     else -> SessionExerciseStatus.PENDING
                 }
-                SessionMenuItem(
+                items += SessionMenuItem(
                     routineExerciseId = routineExercise.id,
                     exerciseName = shown.name,
                     status = status,

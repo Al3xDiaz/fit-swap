@@ -140,10 +140,15 @@ data class ActiveExerciseUiState(
     val betweenExercisesRestActive: Boolean = false,
     /** El descanso entre ejercicios llegó a 0: se resalta "Siguiente ejercicio". */
     val betweenExercisesRestFinished: Boolean = false,
-    /** Solo para [ExerciseType.MOBILITY]: id del primer ejercicio del día que no es de movilidad
-     * (destino de "Saltar movilidad"), o nulo si el bloque llega hasta el final del día. */
-    val mobilitySkipTargetId: String? = null,
+    /** Solo para [ExerciseType.MOBILITY]: los movimientos del bloque de movilidad del día (slots
+     * MOBILITY consecutivos) — la sesión los trata como un único paso. */
+    val mobilityMovements: List<MobilityMovement> = emptyList(),
+    /** Movimiento mostrado del bloque (estado de UI, no persistido). */
+    val mobilityIndex: Int = 0,
 )
+
+/** Un movimiento del bloque de movilidad: su slot en la rutina, el ejercicio y la dosis (texto). */
+data class MobilityMovement(val routineExerciseId: String, val exercise: Exercise, val dose: String)
 
 /** Series efectivas de la última sesión previa a hoy de un ejercicio. */
 data class PreviousSession(val date: java.time.LocalDate, val sets: List<HistoryPoint>) {
@@ -223,6 +228,7 @@ class ActiveExerciseViewModel @Inject constructor(
      * manual, no depende de si el actual está completo). */
     private var nextRoutineExerciseId: String? = null
     private var previousRoutineExerciseId: String? = null
+    private var mobilityBlock: List<RoutineExercise> = emptyList()
 
     init {
         viewModelScope.launch {
@@ -265,11 +271,20 @@ class ActiveExerciseViewModel @Inject constructor(
             nextRoutineExerciseId = day.exercises.getOrNull(exerciseIndex + 1)?.id
             previousRoutineExerciseId = day.exercises.getOrNull(exerciseIndex - 1)?.id
 
-            // Movilidad: solo se muestra (GIF, notas, dosis) y se marca "Hecho"/"Saltar". No hay
-            // plan de series, peso, historial, progresión, sustitución ni descanso.
+            // Movilidad: el bloque (slots MOBILITY consecutivos) es UN solo paso de la sesión. Solo
+            // se muestra (GIF, dosis, indicaciones) y se marca "Hecho". No hay plan de series, peso,
+            // historial, progresión, sustitución ni descanso.
             if (exercise.exercise.type == ExerciseType.MOBILITY) {
-                val skipTarget = day.exercises.drop(exerciseIndex + 1)
-                    .firstOrNull { it.exercise.type != ExerciseType.MOBILITY }?.id
+                val exercises = day.exercises
+                var first = exerciseIndex
+                while (first > 0 && exercises[first - 1].exercise.type == ExerciseType.MOBILITY) first--
+                var last = exerciseIndex
+                while (last < exercises.lastIndex && exercises[last + 1].exercise.type == ExerciseType.MOBILITY) last++
+                mobilityBlock = exercises.subList(first, last + 1)
+                previousRoutineExerciseId = exercises.getOrNull(first - 1)?.id
+                nextRoutineExerciseId = exercises.getOrNull(last + 1)?.id
+                val movements = mobilityBlock.map { MobilityMovement(it.id, it.exercise, it.effectiveRepsLabel) }
+                val index = (exerciseIndex - first).coerceIn(0, movements.lastIndex)
                 _uiState.update {
                     it.copy(
                         isLoading = false,
@@ -278,15 +293,19 @@ class ActiveExerciseViewModel @Inject constructor(
                         plannedExercise = exercise,
                         previousExerciseId = previousRoutineExerciseId,
                         nextExerciseId = nextRoutineExerciseId,
-                        mobilitySkipTargetId = skipTarget,
+                        mobilityMovements = movements,
+                        mobilityIndex = index,
                     )
                 }
-                galleryJob = viewModelScope.launch {
-                    galleryRepository.observeGallery(exercise.exercise.id).collect { items ->
-                        _uiState.update { it.copy(galleryItems = items) }
-                    }
-                }
+                showMobilityMovement(index)
                 return@launch
+            }
+
+            // Un ejercicio que sigue a un bloque de movilidad vuelve (Anterior) al inicio del bloque.
+            if (exerciseIndex > 0 && day.exercises[exerciseIndex - 1].exercise.type == ExerciseType.MOBILITY) {
+                var first = exerciseIndex - 1
+                while (first > 0 && day.exercises[first - 1].exercise.type == ExerciseType.MOBILITY) first--
+                previousRoutineExerciseId = day.exercises[first].id
             }
 
             // El plan de series (warmup/approach/effective) solo aplica a peso — un ejercicio de
@@ -528,18 +547,31 @@ class ActiveExerciseViewModel @Inject constructor(
         }
     }
 
-    /** "Hecho" en un ejercicio de movilidad: avanza al siguiente del día. No registra nada ni
-     * dispara descanso (el descanso entre ejercicios solo sale de [completeExercise]). */
+    /** Muestra el movimiento [index] del bloque de movilidad (flechas del stepper). */
+    fun selectMobilityMovement(index: Int) {
+        if (_uiState.value.exerciseType != ExerciseType.MOBILITY) return
+        if (index !in mobilityBlock.indices) return
+        _uiState.update { it.copy(mobilityIndex = index) }
+        showMobilityMovement(index)
+    }
+
+    private fun showMobilityMovement(index: Int) {
+        val slot = mobilityBlock.getOrNull(index) ?: return
+        _uiState.update { it.copy(exercise = slot.exercise, plannedExercise = slot, galleryItems = emptyList()) }
+        galleryJob?.cancel()
+        galleryJob = viewModelScope.launch {
+            galleryRepository.observeGallery(slot.exercise.id).collect { items ->
+                _uiState.update { it.copy(galleryItems = items) }
+            }
+        }
+    }
+
+    /** "Hecho" (o "Saltar") en la movilidad: pasa al primer ejercicio que no es de movilidad del
+     * día. No registra nada ni dispara descanso (el descanso entre ejercicios solo sale de
+     * [completeExercise]); saltar y terminar son lo mismo porque nada de la movilidad se persiste. */
     fun completeMobility() {
         if (_uiState.value.exerciseType != ExerciseType.MOBILITY) return
         val target = nextRoutineExerciseId ?: return
-        _uiState.update { it.copy(autoAdvanceToExerciseId = target) }
-    }
-
-    /** "Saltar movilidad": salta todo el bloque hasta el primer ejercicio que no es de movilidad. */
-    fun skipMobility() {
-        if (_uiState.value.exerciseType != ExerciseType.MOBILITY) return
-        val target = _uiState.value.mobilitySkipTargetId ?: nextRoutineExerciseId ?: return
         _uiState.update { it.copy(autoAdvanceToExerciseId = target) }
     }
 
