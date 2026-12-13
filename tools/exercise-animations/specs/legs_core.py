@@ -1,43 +1,8 @@
-# Piernas / core: 11 ejercicios. Las poses se calculan con una IK de 2 huesos local (solo para acertar ángulos).
+# Piernas / core: 11 ejercicios, todos con IK del motor (ft/hd/kb/eb): pies y manos fijos a su apoyo/equipo,
+# el movimiento sale de root/torso. Vista lateral mirando a la derecha; abductores/aductores en vista frontal.
 import math
 
-T, S_, U, F_ = 34, 32, 26, 24          # muslo, pierna, brazo, antebrazo (igual que engine.L)
 TORSO = 44
-
-
-def _ang(dx, dy):
-    return math.degrees(math.atan2(dx, dy))
-
-
-def ik(p0, p1, l1, l2, pick):
-    """Devuelve (a1, a2) absolutos (convención del motor). pick(knee)->valor: se elige el mayor."""
-    dx, dy = p1[0] - p0[0], p1[1] - p0[1]
-    d = min(math.hypot(dx, dy), l1 + l2 - 0.05)
-    base = math.atan2(dx, dy)
-    al = math.acos((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))
-    best = None
-    for s in (1, -1):
-        a1 = base + s * al
-        k = (p0[0] + l1 * math.sin(a1), p0[1] + l1 * math.cos(a1))
-        if best is None or pick(k) > pick(best[1]):
-            best = (a1, k)
-    a1, k = best
-    return math.degrees(a1), _ang(p1[0] - k[0], p1[1] - k[1])
-
-
-fwd = lambda k: k[0]        # rodilla hacia delante (derecha)
-down = lambda k: k[1]       # codo/rodilla hacia abajo
-up = lambda k: -k[1]
-
-
-def leg(hip, ankle, pick=fwd, far=False):
-    a, b = ik(hip, ankle, T, S_, pick)
-    return {"thigh_f": a, "shin_f": b} if far else {"thigh": a, "shin": b}
-
-
-def arm(sh, hand, pick=down):
-    a, b = ik(sh, hand, U, F_, pick)
-    return {"uarm": a, "farm": b}
 
 
 def tdir(t):
@@ -45,251 +10,272 @@ def tdir(t):
     return (math.sin(r), -math.cos(r))
 
 
-def torso_angle(hip, sh):
-    return math.degrees(math.atan2(sh[0] - hip[0], -(sh[1] - hip[1])))
+def sh_of(hip, t):
+    d = tdir(t)
+    return (hip[0] + TORSO * d[0], hip[1] + TORSO * d[1])
 
 
-def arrow(x, y, dirn, n=14, c="prop"):
-    """Flecha vertical simple (dirn = 'up'|'down') con su punta."""
-    s = -1 if dirn == "up" else 1
-    tip = y + s * n
-    return [
-        {"t": "line", "a": (x, y), "b": (x, tip - s * 3), "w": 3, "c": c},
-        {"t": "poly", "pts": [(x - 5, tip - s * 6), (x + 5, tip - s * 6), (x, tip + s * 1)], "c": c},
-    ]
+def on_torso(hip, t, along, out):
+    """Punto en el cuerpo: `along` px desde la cadera hacia el hombro y `out` px hacia el frente del tronco."""
+    d = tdir(t)
+    n = (math.cos(math.radians(t)), math.sin(math.radians(t)))
+    return (hip[0] + along * d[0] + out * n[0], hip[1] + along * d[1] + out * n[1])
 
 
 # ---------------------------------------------------------------- HACK SQUAT
-# Respaldo inclinado 30° (cuerpo reclinado), plataforma de pies inclinada 40°.
-inc = math.radians(30)
-u_up = (-math.sin(inc), -math.cos(inc))           # sube por el respaldo (izq-arriba)
-hk_ankle = (150, 206)
-hk_top = (120, 152)
-hk_bot = (hk_top[0] - 27 * u_up[0], hk_top[1] - 27 * u_up[1])   # baja por el respaldo
-hk_foot = 130
+# Respaldo inclinado 40° (cuerpo reclinado), plataforma de pies inclinada 40°. Cadera y espalda se deslizan
+# juntas por el respaldo; los pies quedan fijos en la plataforma y las rodillas se doblan solas.
+HK_T = -40
+HK_U = (math.sin(math.radians(HK_T)), -math.cos(math.radians(HK_T)))      # sube por el respaldo (izq-arriba)
+HK_ANK = (152, 200)
+HK_TOP = (110, 152)
+HK_BOT = (HK_TOP[0] - 23 * HK_U[0], HK_TOP[1] - 23 * HK_U[1])
 
 
-def hk_pose(hip, hand_off=(8, 6)):
-    sh = (hip[0] + TORSO * u_up[0], hip[1] + TORSO * u_up[1])
-    p = dict(root=hip, torso=-30, head=8, foot=hk_foot, **leg(hip, hk_ankle))
-    p.update(arm(sh, (hip[0] + 14, hip[1] - 4), pick=down))
-    return p
+def hk_pose(hip):
+    hand = (hip[0] + 13, hip[1] - 2)
+    return dict(root=hip, torso=HK_T, head=6, ft=HK_ANK, ft_f=(HK_ANK[0] - 3, HK_ANK[1] + 2), foot=130, foot_f=130,
+                kb=1, kb_f=1, hd=hand, hd_f=(hand[0] - 3, hand[1] + 1), eb=-1, eb_f=-1)
 
 
 def hk_props():
-    perp = (-math.cos(inc), math.sin(inc))        # detrás/abajo del respaldo
-    def pt(base, k, o): return (base[0] + k * u_up[0] + o * perp[0], base[1] + k * u_up[1] + o * perp[1])
-    a_top, a_bot = 64, -34
-    back = [pt(hk_top, a_top, 6), pt(hk_top, a_bot, 6), pt(hk_top, a_bot, 15), pt(hk_top, a_top, 15)]
-    inc2 = math.radians(40)
-    d = (math.cos(inc2), -math.sin(inc2))
-    n = (-math.sin(inc2), -math.cos(inc2))
-    s0 = (hk_ankle[0] - 5 * n[0], hk_ankle[1] - 5 * n[1])
-    pl = [(s0[0] - 22 * d[0], s0[1] - 22 * d[1]), (s0[0] + 40 * d[0], s0[1] + 40 * d[1])]
-    plate = [pl[0], pl[1], (pl[1][0] - 7 * n[0], pl[1][1] - 7 * n[1]), (pl[0][0] - 7 * n[0], pl[0][1] - 7 * n[1])]
-    plate_pt = (108, 200)
+    n = (-HK_U[1], HK_U[0])            # normal que sale hacia detrás/abajo del respaldo
+    nn = (-n[0], -n[1])                # normal hacia el cuerpo
+    base = (HK_TOP[0] + 0 * HK_U[0], HK_TOP[1])
+    def pt(k, o): return (base[0] + k * HK_U[0] + o * nn[0], base[1] + k * HK_U[1] + o * nn[1])
+    # respaldo: de y=0 (cadera arriba) hasta bastante por encima del hombro
+    back = [pt(-44, -7), pt(70, -7), pt(70, -17), pt(-44, -17)]
+    rail = [pt(-44, -17), pt(70, -17), pt(70, -21), pt(-44, -21)]
+    foot_base = (back[0][0] + 0, 0)
+    d = (math.cos(math.radians(40)), -math.sin(math.radians(40)))
+    nrm = (-math.sin(math.radians(40)), -math.cos(math.radians(40)))
+    s0 = (HK_ANK[0] - 6 * nrm[0], HK_ANK[1] - 6 * nrm[1])
+    pl = [(s0[0] - 22 * d[0], s0[1] - 22 * d[1]), (s0[0] + 34 * d[0], s0[1] + 34 * d[1])]
+    plate = [pl[0], pl[1], (pl[1][0] - 8 * nrm[0], pl[1][1] - 8 * nrm[1]), (pl[0][0] - 8 * nrm[0], pl[0][1] - 8 * nrm[1])]
+    leg_a = (pl[0][0] - 4 * nrm[0], pl[0][1] - 4 * nrm[1])
     return [
-        {"t": "poly", "pts": plate, "c": "bench"},
+        {"t": "poly", "pts": rail, "c": "bench"},
         {"t": "poly", "pts": back, "c": "bench"},
-        {"t": "line", "a": pt(hk_top, a_bot + 6, 18), "b": (pt(hk_top, a_bot + 6, 18)[0] - 25, 214), "w": 4, "c": "bench"},
-        {"t": "circle", "at": plate_pt, "r": 13, "c": "plate", "front": False},
-        {"t": "circle", "at": plate_pt, "r": 4, "c": "bench"},
+        {"t": "poly", "pts": plate, "c": "bench"},
+        {"t": "line", "a": (pl[1][0] - 4 * nrm[0], pl[1][1] - 4 * nrm[1]), "b": (pl[1][0] + 2, 214), "w": 5, "c": "bench"},
+        {"t": "line", "a": (rail[0][0] + 6, rail[0][1] + 8), "b": (rail[0][0] - 10, 214), "w": 5, "c": "bench"},
+        {"t": "line", "a": (rail[1][0] - 6, rail[1][1] - 6), "b": (rail[1][0] - 22, 214), "w": 5, "c": "bench"},
+        {"t": "circle", "at": ("shoulder", 0, 2), "r": 7, "c": "plate", "front": False},   # hombrera
     ]
 
 
-# ---------------------------------------------------------------- LEG EXTENSION
+# ---------------------------------------------------------------- LEG EXTENSION (solo se mueve la pierna)
+LE_HIP = (96, 168)
+
+
 def le(shin):
-    return dict(root=(96, 168), torso=-6, head=0, thigh=90, shin=shin, uarm=20, farm=95)
+    hand = (112, 168)
+    return dict(root=LE_HIP, torso=-6, head=0, thigh=88, shin=shin, thigh_f=88, shin_f=shin,
+                hd=hand, hd_f=(hand[0] - 2, hand[1]), eb=-1, eb_f=-1)
 
 
-# ---------------------------------------------------------------- ROMANIAN DEADLIFT
-rd_ank = (114, 208)
-rd_top_hip = (114, 142)
-rd_bot_hip = (92, 150)
+# ---------------------------------------------------------------- ROMANIAN DEADLIFT (bisagra de cadera)
+RD_A, RD_AF = (114, 212), (108, 212)
 
 
-def rd_pose(hip, torso, ua):
-    return dict(root=hip, torso=torso, head=-8 if torso > 30 else 0, uarm=ua, farm=ua, foot=90, **leg(hip, rd_ank, fwd))
+def rd_pose(hip, torso, hand):
+    return dict(root=hip, torso=torso, head=-10 if torso > 30 else 0, ft=RD_A, ft_f=RD_AF, kb=1, kb_f=1,
+                hd=hand, hd_f=(hand[0] - 3, hand[1]), eb=-1, eb_f=-1)
 
 
 # ---------------------------------------------------------------- SEATED LEG CURL
+LC_HIP = (92, 166)
+
+
 def lc(shin):
-    return dict(root=(92, 166), torso=-8, thigh=88, shin=shin, uarm=10, farm=75)
+    hand = (106, 168)
+    return dict(root=LC_HIP, torso=-8, thigh=88, shin=shin, thigh_f=88, shin_f=shin,
+                hd=hand, hd_f=(hand[0] - 2, hand[1]), eb=-1, eb_f=-1)
 
 
 # ---------------------------------------------------------------- SMITH BULGARIAN SPLIT SQUAT
-bg_front, bg_rear = (150, 208), (62, 160)
+BG_FRONT, BG_REAR = (152, 212), (82, 178)
+BG_X, BG_T = 124, 10
 
 
 def bg_pose(hy):
-    hip = (116, hy)
-    p = dict(root=hip, torso=4, head=0, uarm=-30, farm=170, foot=90)
-    p.update(leg(hip, bg_front, fwd))
-    p.update(leg(hip, bg_rear, down, far=True))
-    return p
+    hip = (BG_X, hy)
+    sh = sh_of(hip, BG_T)
+    hand = (sh[0] + 8, sh[1] - 4)
+    return dict(root=hip, torso=BG_T, head=-4, ft=BG_FRONT, kb=1, ft_f=BG_REAR, kb_f=1, foot=90, foot_f=-90,
+                hd=hand, hd_f=(hand[0] - 1, hand[1] + 3), eb=-1, eb_f=-1)
 
 
 # ---------------------------------------------------------------- CALF RAISES
-toe_st = (150, 197)           # punta del pie fija sobre el bloque
-def ankle_for(foot):
+# La punta del pie (apoyo sobre el escalón) rueda ligeramente hacia delante/arriba al ponerse de puntillas.
+TOE_DOWN, TOE_UP = (150, 199), (154, 194)
+A_DOWN, A_UP = 155, 2
+
+
+def ankle_for(foot, toe):
     r = math.radians(foot)
-    return (toe_st[0] - 9 * math.sin(r), toe_st[1] - 9 * math.cos(r))
+    return (toe[0] - 9 * math.sin(r), toe[1] - 9 * math.cos(r))
 
 
-def sc_pose(foot):
-    ank = ankle_for(foot)
-    hip = (ank[0], ank[1] - (T + S_))
-    sh = (hip[0], hip[1] - TORSO)
-    p = dict(root=hip, torso=0, foot=foot, thigh=0, shin=0, thigh_f=0, shin_f=0)
-    p.update(arm(sh, (sh[0] + 6, sh[1] - 4), pick=down))
-    return p
+def sc_pose(foot, toe):
+    ank = ankle_for(foot, toe)
+    hip = (ank[0] - 2, ank[1] - 66)
+    sh = sh_of(hip, 0)
+    hand = (sh[0] + 8, sh[1] + 14)
+    return dict(root=hip, torso=0, head=0, ft=ank, ft_f=(ank[0] - 3, ank[1]), foot=foot, foot_f=foot,
+                kb=1, kb_f=1, hd=hand, hd_f=(hand[0] - 2, hand[1]), eb=-1, eb_f=-1)
 
 
-def sit_pose(foot):
-    ank = ankle_for(foot)
-    knee = (ank[0], ank[1] - S_)
-    hip = (knee[0] - T, knee[1])
-    return dict(root=hip, torso=0, foot=foot, thigh=90, shin=0, thigh_f=90, shin_f=0, uarm=25, farm=95)
+def sit_pose(foot, toe):
+    ank = ankle_for(foot, toe)
+    knee = (ank[0], ank[1] - 32)
+    hip = (knee[0] - 34, knee[1])
+    hand = (hip[0] + 20, hip[1] - 4)
+    return dict(root=hip, torso=0, head=0, ft=ank, ft_f=(ank[0] - 3, ank[1]), foot=foot, foot_f=foot,
+                kb=1, kb_f=1, hd=hand, hd_f=(hand[0] - 2, hand[1]), eb=-1, eb_f=-1)
 
 
-# ---------------------------------------------------------------- HIP THRUST
-ht_S = (68, 172)
-ht_ank = (146, 208)
+# ---------------------------------------------------------------- HIP THRUST (máquina/barra sobre la cadera)
+HT_S = (66, 170)          # omóplatos sobre el borde del banco
+HT_ANK = (136, 212)
 
 
 def ht_pose(t):
     d = tdir(t)
-    hip = (ht_S[0] - TORSO * d[0], ht_S[1] - TORSO * d[1])
-    p = dict(root=hip, torso=t, head=-5, foot=90, **leg(hip, ht_ank, up if False else fwd))
-    p.update(arm(ht_S, (hip[0] - 2, hip[1] - 9), pick=down))
-    return p
+    hip = (HT_S[0] - TORSO * d[0], HT_S[1] - TORSO * d[1])
+    bar = (hip[0] + 1, hip[1] - 13)
+    return dict(root=hip, torso=t, head=-20, ft=HT_ANK, ft_f=(HT_ANK[0] - 4, 212), kb=1, kb_f=1, foot=90, foot_f=90,
+                hd=(bar[0] + 2, bar[1] + 1), hd_f=(bar[0] - 1, bar[1] + 2), eb=-1, eb_f=-1)
 
 
 # ---------------------------------------------------------------- MACHINE CRUNCH
+CR_HIP = (98, 170)
+
+
 def cr(t, head):
-    hip = (100, 170)
-    d = tdir(t)
-    sh = (hip[0] + TORSO * d[0], hip[1] + TORSO * d[1])
-    p = dict(root=hip, torso=t, head=head, thigh=82, shin=2, thigh_f=82, shin_f=2)
-    p.update(arm(sh, (sh[0] + 9, sh[1] + 12), pick=down))
-    return p
+    hand = on_torso(CR_HIP, t, 34, 13)
+    return dict(root=CR_HIP, torso=t, head=head, ft=(134, 210), ft_f=(130, 210), kb=1, kb_f=1, foot=90, foot_f=90,
+                hd=hand, hd_f=(hand[0] - 2, hand[1] + 2), eb=-1, eb_f=-1)
 
 
-# ---------------------------------------------------------------- ABDUCTOR / ADDUCTOR (aprox., vista lateral)
-def ab(far_thigh, far_shin):
-    return dict(root=(100, 168), torso=-6, thigh=88, shin=4, thigh_f=far_thigh, shin_f=far_shin, uarm=15, farm=90)
+# ---------------------------------------------------------------- ABDUCTOR / ADDUCTOR (vista frontal)
+AB_CLOSED = dict(hip_y=156, legs=0.72, th=3, sn=3, ua=18, fa=8)
+AB_OPEN = dict(hip_y=156, legs=0.72, th=60, sn=44, ua=18, fa=8)
 
 
-machine_sit = [
-    {"t": "rect", "x": 72, "y": 176, "w": 62, "h": 9, "c": "bench"},
-    {"t": "rect", "x": 100, "y": 185, "w": 8, "h": 29, "c": "bench"},
-    {"t": "rect", "x": 74, "y": 112, "w": 10, "h": 66, "c": "bench", "r": 4},
-]
+def ab_props(sign):
+    """sign=+1: almohadillas por FUERA de las rodillas (abductores); -1: por DENTRO (aductores)."""
+    out = [
+        {"t": "rect", "x": 106, "y": 104, "w": 44, "h": 56, "c": "bench", "r": 5},        # respaldo
+        {"t": "rect", "x": 100, "y": 163, "w": 56, "h": 8, "c": "bench", "r": 3},         # asiento
+        {"t": "rect", "x": 124, "y": 171, "w": 8, "h": 36, "c": "bench"},                 # columna
+        {"t": "rect", "x": 98, "y": 205, "w": 60, "h": 8, "c": "bench", "r": 3},          # base
+    ]
+    for k, side in (("knee_r", 1), ("knee_l", -1)):
+        out.append({"t": "line", "a": (k, sign * side * 9, 0), "b": (128 + side * 30, 196), "w": 4, "c": "bench",
+                    "ok": "brazo de palanca de la máquina entre la almohadilla y su eje"})
+        out.append({"t": "circle", "at": (k, sign * side * 9, 0), "r": 6, "c": "prop", "front": True})
+    return out
+
 
 SPECS = {
     "hack-squat": {
-        "keys": [hk_pose(hk_top), hk_pose(hk_bot)],
+        "supported": "reclinado en el respaldo del carro, pies en la plataforma",
+        "keys": [hk_pose(HK_TOP), hk_pose(HK_BOT)],
         "props": hk_props(),
     },
     "leg-extension": {
-        "keys": [le(5), le(88)],
+        "supported": "sentado en la máquina, solo se mueve la pierna",
+        "keys": [le(3), le(88)],
         "props": [
-            {"t": "rect", "x": 66, "y": 176, "w": 78, "h": 9, "c": "bench"},
-            {"t": "rect", "x": 100, "y": 185, "w": 8, "h": 29, "c": "bench"},
-            {"t": "rect", "x": 74, "y": 108, "w": 11, "h": 70, "c": "bench", "r": 4},
-            {"t": "line", "a": (140, 188), "b": ("foot", -4, -2), "w": 4, "c": "prop"},
-            {"t": "circle", "at": ("foot", -4, -2), "r": 6, "c": "prop", "front": True},
-            {"t": "circle", "at": (140, 188), "r": 5, "c": "bench"},
-            {"t": "rect", "x": 130, "y": 190, "w": 22, "h": 24, "c": "bench"},
+            {"t": "rect", "x": 66, "y": 176, "w": 68, "h": 9, "c": "bench", "r": 3},
+            {"t": "rect", "x": 96, "y": 185, "w": 8, "h": 29, "c": "bench"},
+            {"t": "rect", "x": 72, "y": 108, "w": 11, "h": 70, "c": "bench", "r": 4},
+            {"t": "rect", "x": 130, "y": 196, "w": 20, "h": 18, "c": "bench"},
+            {"t": "line", "a": (140, 196), "b": ("foot", -2, -4), "w": 4, "c": "bench",
+             "ok": "palanca de la máquina entre el eje fijo y el rodillo del tobillo"},
+            {"t": "circle", "at": ("foot", -2, -4), "r": 6, "c": "prop", "front": True},
         ],
     },
     "romanian-deadlift": {
-        "keys": [rd_pose(rd_top_hip, 0, 4), rd_pose(rd_bot_hip, 62, -8)],
-        "props": [{"t": "circle", "at": "hand", "r": 16, "c": "plate", "front": True},
+        "keys": [rd_pose((113, 147), 0, (122, 152)), rd_pose((90, 155), 66, (126, 176))],
+        "props": [{"t": "circle", "at": "hand", "r": 15, "c": "plate", "front": True},
                   {"t": "circle", "at": "hand", "r": 4, "c": "bench", "front": True}],
     },
     "seated-leg-curl": {
-        "keys": [lc(86), lc(-2)],
+        "supported": "sentado en la máquina, solo se mueve la pierna",
+        "keys": [lc(86), lc(-4)],
         "props": [
-            {"t": "rect", "x": 56, "y": 176, "w": 76, "h": 9, "c": "bench"},
-            {"t": "rect", "x": 96, "y": 185, "w": 8, "h": 29, "c": "bench"},
-            {"t": "rect", "x": 66, "y": 108, "w": 11, "h": 70, "c": "bench", "r": 4},
-            {"t": "rect", "x": 108, "y": 146, "w": 34, "h": 8, "c": "prop", "front": True},
-            {"t": "line", "a": ("knee", 0, -12), "b": (154, 150), "w": 3, "c": "bench"},
-            {"t": "circle", "at": ("foot", 2, -8), "r": 6, "c": "prop", "front": True},
-            {"t": "line", "a": ("foot", 2, -8), "b": (150, 190), "w": 3, "c": "bench"},
-            {"t": "circle", "at": (150, 190), "r": 5, "c": "bench"},
+            {"t": "rect", "x": 56, "y": 174, "w": 76, "h": 9, "c": "bench", "r": 3},
+            {"t": "rect", "x": 90, "y": 183, "w": 8, "h": 31, "c": "bench"},
+            {"t": "rect", "x": 62, "y": 106, "w": 11, "h": 70, "c": "bench", "r": 4},
+            {"t": "rect", "x": 96, "y": 150, "w": 34, "h": 8, "c": "prop", "r": 4, "front": True},     # almohadilla del muslo
+            {"t": "circle", "at": ("foot", -5, 5), "r": 6, "c": "prop", "front": True},                 # rodillo tras el tobillo
         ],
     },
     "smith-bulgarian-split-squat": {
-        "keys": [bg_pose(152), bg_pose(178)],
+        "keys": [bg_pose(153), bg_pose(180)],
         "props": [
-            {"t": "rect", "x": 40, "y": 168, "w": 36, "h": 9, "c": "bench"},
-            {"t": "rect", "x": 46, "y": 177, "w": 6, "h": 37, "c": "bench"},
-            {"t": "rect", "x": 66, "y": 177, "w": 6, "h": 37, "c": "bench"},
-            {"t": "rect", "x": 119, "y": 30, "w": 5, "h": 184, "c": "bench"},
-            {"t": "circle", "at": ("shoulder", 0, -3), "r": 8, "c": "plate", "front": True},
-            {"t": "circle", "at": ("shoulder", 0, -3), "r": 3, "c": "bench", "front": True},
+            {"t": "rect", "x": 44, "y": 185, "w": 50, "h": 8, "c": "bench", "r": 3},
+            {"t": "rect", "x": 50, "y": 193, "w": 6, "h": 21, "c": "bench"},
+            {"t": "rect", "x": 82, "y": 193, "w": 6, "h": 21, "c": "bench"},
+            {"t": "rect", "x": 137, "y": 20, "w": 4, "h": 194, "c": "bench"},       # guía de la Smith
+            {"t": "circle", "at": ("shoulder", 8, -4), "r": 8, "c": "plate", "front": True},
+            {"t": "circle", "at": ("shoulder", 8, -4), "r": 3, "c": "bench", "front": True},
         ],
     },
     "standing-calf-raise": {
-        "keys": [sc_pose(135), sc_pose(22)],
+        "supported": "de pie sobre el escalón de la máquina",
+        "keys": [sc_pose(A_DOWN, TOE_DOWN), sc_pose(A_UP, TOE_UP)],
         "props": [
-            {"t": "rect", "x": 108, "y": 197, "w": 52, "h": 17, "c": "bench"},
+            {"t": "poly", "pts": [(116, 214), (116, 200), (150, 200), (160, 193), (160, 214)], "c": "bench"},
             {"t": "rect", "x": 62, "y": 28, "w": 9, "h": 186, "c": "bench"},
-            {"t": "line", "a": (66, 56), "b": ("shoulder", -3, -3), "w": 5, "c": "bench"},
-            {"t": "circle", "at": ("shoulder", -3, -3), "r": 8, "c": "prop", "front": True},
+            {"t": "line", "a": (66, 70), "b": ("shoulder", -3, -2), "w": 5, "c": "bench",
+             "ok": "yugo de hombros de la máquina que sube con el cuerpo"},
+            {"t": "circle", "at": ("shoulder", -3, -2), "r": 7, "c": "prop", "front": True},
         ],
     },
     "seated-calf-raise": {
-        "keys": [sit_pose(135), sit_pose(22)],
+        "supported": "sentado en la máquina, apoyado en los metatarsos",
+        "keys": [sit_pose(A_DOWN, TOE_DOWN), sit_pose(A_UP, TOE_UP)],
         "props": [
-            {"t": "rect", "x": 108, "y": 197, "w": 52, "h": 17, "c": "bench"},
-            {"t": "rect", "x": 66, "y": 164, "w": 62, "h": 9, "c": "bench"},
-            {"t": "rect", "x": 92, "y": 173, "w": 8, "h": 41, "c": "bench"},
-            {"t": "rect", "x": 66, "y": 90, "w": 10, "h": 76, "c": "bench", "r": 4},
-            {"t": "line", "a": (190, 130), "b": ("knee", -2, -12), "w": 4, "c": "bench"},
-            {"t": "circle", "at": ("knee", -2, -12), "r": 8, "c": "prop", "front": True},
-            {"t": "rect", "x": 184, "y": 120, "w": 12, "h": 94, "c": "bench"},
+            {"t": "poly", "pts": [(124, 214), (124, 200), (150, 200), (160, 193), (160, 214)], "c": "bench"},
+            {"t": "rect", "x": 64, "y": 168, "w": 62, "h": 9, "c": "bench", "r": 3},
+            {"t": "rect", "x": 92, "y": 177, "w": 8, "h": 37, "c": "bench"},
+            {"t": "rect", "x": 64, "y": 100, "w": 10, "h": 70, "c": "bench", "r": 4},
+            {"t": "circle", "at": ("knee", -2, -9), "r": 8, "c": "prop", "front": True},
         ],
     },
     "hip-thrust-machine": {
-        "keys": [ht_pose(-52), ht_pose(-86)],
+        "supported": "espalda alta apoyada en el banco",
+        "keys": [ht_pose(-60), ht_pose(-92)],
         "props": [
-            {"t": "rect", "x": 44, "y": 180, "w": 44, "h": 34, "c": "bench", "r": 4},
-            {"t": "line", "a": ("hip", 0, -7), "b": (200, 120), "w": 4, "c": "bench"},
-            {"t": "circle", "at": (200, 120), "r": 5, "c": "bench"},
-            {"t": "rect", "x": 194, "y": 128, "w": 12, "h": 86, "c": "bench"},
-            {"t": "circle", "at": ("hip", 0, -7), "r": 8, "c": "prop", "front": True},
+            {"t": "rect", "x": 40, "y": 178, "w": 46, "h": 36, "c": "bench", "r": 4},
+            {"t": "circle", "at": ("hip", 1, -13), "r": 11, "c": "plate", "front": True},
+            {"t": "circle", "at": ("hip", 1, -13), "r": 4, "c": "bench", "front": True},
         ],
     },
     "machine-crunch": {
-        "keys": [cr(-4, 0), cr(52, 20)],
+        "supported": "sentado en la máquina",
+        "keys": [cr(-4, 0), cr(50, 14)],
         "props": [
-            {"t": "rect", "x": 66, "y": 178, "w": 70, "h": 9, "c": "bench"},
-            {"t": "rect", "x": 96, "y": 187, "w": 8, "h": 27, "c": "bench"},
+            {"t": "rect", "x": 66, "y": 178, "w": 70, "h": 9, "c": "bench", "r": 3},
+            {"t": "rect", "x": 94, "y": 187, "w": 8, "h": 27, "c": "bench"},
             {"t": "rect", "x": 66, "y": 116, "w": 10, "h": 64, "c": "bench", "r": 4},
-            {"t": "line", "a": ("shoulder", 9, 12), "b": (150, 140), "w": 4, "c": "bench"},
-            {"t": "circle", "at": (150, 140), "r": 5, "c": "bench"},
-            {"t": "circle", "at": ("shoulder", 9, 12), "r": 9, "c": "prop", "front": True},
-            {"t": "circle", "at": ("foot", 4, -6), "r": 6, "c": "prop", "front": True},
-            {"t": "rect", "x": 134, "y": 186, "w": 22, "h": 28, "c": "bench"},
+            {"t": "line", "a": "hand", "b": (162, 128), "w": 4, "c": "bench"},
+            {"t": "circle", "at": (162, 128), "r": 5, "c": "bench"},
+            {"t": "circle", "at": ("hand", 2, 0), "r": 9, "c": "prop", "front": True},
+            {"t": "rect", "x": 138, "y": 200, "w": 22, "h": 14, "c": "bench"},
         ],
     },
-    # APROXIMADO: movimiento frontal. Se muestra la pierna lejana separándose (sube) de la cercana + flecha.
     "hip-abductor-machine": {
-        "keys": [ab(88, 4), ab(116, 50)],
-        "props": machine_sit + [
-            {"t": "circle", "at": ("knee", 2, -5), "r": 6, "c": "prop", "front": True},
-            {"t": "circle", "at": ("knee_f", 2, -5), "r": 6, "c": "prop"},
-        ] + arrow(160, 138, "up"),
+        "view": "front", "supported": "sentado en la máquina",
+        "keys": [dict(AB_CLOSED), dict(AB_OPEN)],
+        "props": ab_props(1),
     },
-    # APROXIMADO: inverso (juntar). Empieza abierto, termina cerrado, flecha hacia abajo.
     "hip-adductor-machine": {
-        "keys": [ab(116, 50), ab(88, 4)],
-        "props": machine_sit + [
-            {"t": "circle", "at": ("knee", 2, -5), "r": 6, "c": "prop", "front": True},
-            {"t": "circle", "at": ("knee_f", 2, -5), "r": 6, "c": "prop"},
-        ] + arrow(160, 128, "down"),
+        "view": "front", "supported": "sentado en la máquina",
+        "keys": [dict(AB_OPEN), dict(AB_CLOSED)],
+        "props": ab_props(-1),
     },
 }

@@ -1,190 +1,270 @@
-# Espalda y bíceps (vista lateral, mirando a la derecha).
+# Espalda y bíceps. Vista lateral (mirando a la derecha) salvo reverse-pec-deck, face-pull y dumbbell-shrug (frontal).
+# Convenciones: pies/manos fijos con IK (ft/hd); en los curls la mano NO está fija a nada (el peso viaja con ella),
+# así que el brazo usa ángulos absolutos con el codo pegado al costado: el antebrazo describe un arco real.
 FLOOR = 214
 
 
-def _tower(x, top=24):
-    return [
-        {"t": "rect", "x": x, "y": top, "w": 10, "h": FLOOR - top, "c": "bench"},
-    ]
+def _hbar(w=12, th=4):
+    """Barra vista de lado: trazo horizontal centrado en la mano."""
+    return {"t": "line", "a": ("hand", -w, 0), "b": ("hand", w, 0), "w": th, "c": "prop", "front": True}
 
 
-def _bar(at="hand", w=10):
-    return {"t": "line", "a": (at, -w, 0) if isinstance(at, str) else at, "b": (at, w, 0), "w": 4, "c": "prop", "front": True}
+STAND = dict(ft=(118, FLOOR - 2), ft_f=(110, FLOOR - 2), kb=1, kb_f=1)  # de pie, pies fijos al suelo
 
 
 SPECS = {
+    # Jalón al pecho agarre ancho: sentado, muslos bajo el rodillo, barra baja desde arriba hasta la clavícula,
+    # codos hacia abajo/atrás, pecho sacado (leve inclinación atrás).
     "wide-lat-pulldown": {
+        "supported": "sentado en la máquina con rodilleras",
         "keys": [
-            dict(root=(110, 178), torso=-6, thigh=86, shin=-3, uarm=172, farm=176),
-            dict(root=(110, 178), torso=-14, thigh=86, shin=-3, uarm=-12, farm=162),
+            dict(root=(104, 177), torso=-4, ft=(142, 212), ft_f=(148, 212), kb=1, kb_f=1,
+                 hd=(118, 92), hd_f=(120, 92), eb=-1, eb_f=-1),
+            dict(root=(104, 177), torso=-18, ft=(142, 212), ft_f=(148, 212), kb=1, kb_f=1,
+                 hd=(106, 133), hd_f=(108, 133), eb=-1, eb_f=-1),
         ],
         "props": [
-            {"t": "rect", "x": 170, "y": 24, "w": 10, "h": 190, "c": "bench"},
-            {"t": "rect", "x": 112, "y": 20, "w": 68, "h": 8, "c": "bench"},
-            {"t": "circle", "at": (122, 34), "r": 6, "c": "plate", "fill": False},
-            {"t": "rect", "x": 86, "y": 186, "w": 56, "h": 8, "c": "bench"},
-            {"t": "rect", "x": 112, "y": 186, "w": 6, "h": 28, "c": "bench"},
-            {"t": "rect", "x": 124, "y": 164, "w": 26, "h": 7, "c": "bench"},
-            {"t": "line", "a": (122, 34), "b": "hand", "w": 2, "c": "prop"},
-            {"t": "line", "a": ("hand", -12, 0), "b": ("hand", 12, 0), "w": 4, "c": "prop", "front": True},
+            {"t": "rect", "x": 196, "y": 24, "w": 10, "h": 190, "c": "bench"},       # torre
+            {"t": "rect", "x": 118, "y": 20, "w": 88, "h": 8, "c": "bench"},        # viga superior
+            {"t": "circle", "at": (121, 33), "r": 6, "c": "plate", "fill": False},   # polea
+            {"t": "line", "a": (121, 38), "b": "hand", "w": 2, "c": "prop"},        # cable a la barra
+            {"t": "rect", "x": 82, "y": 185, "w": 50, "h": 8, "c": "bench"},        # asiento
+            {"t": "rect", "x": 104, "y": 193, "w": 6, "h": 21, "c": "bench"},
+            {"t": "rect", "x": 116, "y": 160, "w": 38, "h": 7, "c": "bench", "r": 3},  # rodillera sobre muslos
+            {"t": "rect", "x": 152, "y": 160, "w": 6, "h": 54, "c": "bench"},
+            _hbar(15, 4),
+            {"t": "line", "a": ("hand", -15, 0), "b": ("hand", -15, 5), "w": 3, "c": "prop", "front": True},
+            {"t": "line", "a": ("hand", 15, 0), "b": ("hand", 15, 5), "w": 3, "c": "prop", "front": True},
         ],
     },
+
+    # Remo en máquina con apoyo de pecho: pecho contra el cojín, manos en las asas al frente, codos atrás.
     "chest-supported-machine-row": {
+        "supported": "sentado con el pecho apoyado en la máquina",
         "keys": [
-            dict(root=(96, 178), torso=10, thigh=86, shin=-3, uarm=100, farm=98),
-            dict(root=(96, 178), torso=10, thigh=86, shin=-3, uarm=-50, farm=85),
+            dict(root=(96, 177), torso=14, ft=(132, 212), ft_f=(138, 212), kb=1, kb_f=1,
+                 hd=(152, 140), hd_f=(154, 140), eb=-1, eb_f=-1),
+            dict(root=(96, 177), torso=14, ft=(132, 212), ft_f=(138, 212), kb=1, kb_f=1,
+                 hd=(128, 154), hd_f=(130, 154), eb=-1, eb_f=-1),
         ],
         "props": [
-            {"t": "rect", "x": 80, "y": 186, "w": 40, "h": 8, "c": "bench"},
-            {"t": "rect", "x": 98, "y": 194, "w": 6, "h": 20, "c": "bench"},
-            {"t": "rect", "x": 196, "y": 70, "w": 10, "h": 144, "c": "bench"},
-            {"t": "rect", "x": 118, "y": 98, "w": 12, "h": 60, "c": "bench", "r": 5},
-            {"t": "rect", "x": 122, "y": 156, "w": 8, "h": 58, "c": "bench"},
-            {"t": "line", "a": "hand", "b": (200, 140), "w": 4, "c": "prop"},
-            {"t": "line", "a": ("hand", 0, -9), "b": ("hand", 0, 9), "w": 4, "c": "prop", "front": True},
+            {"t": "rect", "x": 72, "y": 185, "w": 46, "h": 8, "c": "bench"},           # asiento
+            {"t": "rect", "x": 94, "y": 193, "w": 6, "h": 21, "c": "bench"},
+            {"t": "rect", "x": 116, "y": 100, "w": 12, "h": 56, "c": "bench", "r": 5}, # cojín de pecho
+            {"t": "rect", "x": 122, "y": 150, "w": 8, "h": 64, "c": "bench"},          # columna
+            {"t": "rect", "x": 150, "y": 205, "w": 40, "h": 9, "c": "bench"},          # base
+            {"t": "line", "a": ("hand", 0, -9), "b": ("hand", 0, 9), "w": 4, "c": "prop", "front": True},  # asa vista de lado
         ],
     },
+
+    # Remo sentado en polea baja: pies en la plataforma, rodillas ligeramente flexionadas, espalda recta;
+    # el asa viaja horizontal hacia el abdomen con los codos pegados.
     "seated-cable-row": {
+        "supported": "sentado en el suelo/banco con los pies en la plataforma",
         "keys": [
-            dict(root=(106, 172), torso=10, thigh=68, shin=32, uarm=72, farm=82),
-            dict(root=(106, 172), torso=-8, thigh=68, shin=32, uarm=-28, farm=85),
+            dict(root=(90, 178), torso=12, ft=(142, 198), ft_f=(146, 198), foot=70, kb=1, kb_f=1,
+                 hd=(138, 154), hd_f=(140, 154), eb=-1, eb_f=-1),
+            dict(root=(90, 178), torso=-4, ft=(142, 198), ft_f=(146, 198), foot=70, kb=1, kb_f=1,
+                 hd=(112, 154), hd_f=(114, 154), eb=-1, eb_f=-1),
         ],
         "props": [
-            {"t": "rect", "x": 66, "y": 180, "w": 62, "h": 8, "c": "bench"},
-            {"t": "rect", "x": 90, "y": 188, "w": 6, "h": 26, "c": "bench"},
-            {"t": "rect", "x": 164, "y": 186, "w": 7, "h": 28, "c": "bench"},
-            {"t": "rect", "x": 150, "y": 205, "w": 40, "h": 9, "c": "bench"},
-            {"t": "rect", "x": 208, "y": 150, "w": 10, "h": 64, "c": "bench"},
-            {"t": "circle", "at": (212, 166), "r": 6, "c": "plate", "fill": False},
-            {"t": "line", "a": (212, 166), "b": "hand", "w": 2, "c": "prop"},
+            {"t": "rect", "x": 60, "y": 185, "w": 60, "h": 8, "c": "bench"},           # asiento / banco
+            {"t": "rect", "x": 80, "y": 193, "w": 6, "h": 21, "c": "bench"},
+            {"t": "rect", "x": 150, "y": 200, "w": 30, "h": 14, "c": "bench"},         # plataforma de pies
+            {"t": "rect", "x": 206, "y": 140, "w": 10, "h": 74, "c": "bench"},         # torre de polea
+            {"t": "circle", "at": (208, 154), "r": 6, "c": "plate", "fill": False},
+            {"t": "line", "a": (203, 154), "b": "hand", "w": 2, "c": "prop"},           # cable horizontal
             {"t": "line", "a": ("hand", 0, -10), "b": ("hand", 0, 10), "w": 5, "c": "prop", "front": True},
         ],
     },
+
+    # Remo a una mano: mano contraria apoyada en el banco, rodilla contraria sobre el banco, espalda casi
+    # horizontal; la mancuerna sube hacia la cadera con el codo pegado, no se gira el tronco.
     "one-arm-dumbbell-row": {
+        "supported": "mano y rodilla apoyadas en el banco",
         "keys": [
-            dict(root=(85, 150), torso=75, head=-25, thigh=0, shin=-85, uarm=0, farm=0,
-                 uarm_f=25, farm_f=15, thigh_f=35, shin_f=0),
-            dict(root=(85, 150), torso=75, head=-25, thigh=0, shin=-85, uarm=-65, farm=-5,
-                 uarm_f=25, farm_f=15, thigh_f=35, shin_f=0),
+            dict(root=(84, 147), torso=72, head=-22, ft=(76, 212), kb=1,
+                 hd=(125, 177), eb=-1, hd_f=(128, 183), eb_f=-1,
+                 thigh_f=22, shin_f=-92, foot_f=-90),
+            dict(root=(84, 147), torso=72, head=-22, ft=(76, 212), kb=1,
+                 hd=(98, 150), eb=-1, hd_f=(128, 183), eb_f=-1,
+                 thigh_f=22, shin_f=-92, foot_f=-90),
         ],
         "props": [
-            {"t": "rect", "x": 50, "y": 184, "w": 115, "h": 9, "c": "bench"},
-            {"t": "rect", "x": 58, "y": 193, "w": 6, "h": 21, "c": "bench"},
-            {"t": "rect", "x": 150, "y": 193, "w": 6, "h": 21, "c": "bench"},
-            {"t": "dumbbell", "at": "hand", "front": True},
+            {"t": "rect", "x": 56, "y": 184, "w": 90, "h": 9, "c": "bench"},
+            {"t": "rect", "x": 62, "y": 193, "w": 6, "h": 21, "c": "bench"},
+            {"t": "rect", "x": 134, "y": 193, "w": 6, "h": 21, "c": "bench"},
+            {"t": "line", "a": ("hand", -9, 0), "b": ("hand", 9, 0), "w": 4, "c": "prop", "front": True},
+            {"t": "dumbbell", "at": ("hand", 9, 0), "front": True},
+            {"t": "dumbbell", "at": ("hand", -9, 0), "front": True},
         ],
     },
+
+    # Jalón con brazos rectos: de pie frente a la polea alta, ligera inclinación, brazos casi rectos
+    # bajan en arco desde arriba-adelante hasta los muslos.
     "straight-arm-pulldown": {
         "keys": [
-            dict(root=(100, 148), torso=25, head=-10, thigh=6, shin=-6, uarm=138, farm=138),
-            dict(root=(100, 148), torso=25, head=-10, thigh=6, shin=-6, uarm=15, farm=15),
+            dict(root=(96, 147), torso=26, head=-10, ft=(98, 212), ft_f=(114, 212), kb=1, kb_f=1,
+                 uarm=120, farm=116, uarm_f=124, farm_f=120),
+            dict(root=(96, 147), torso=30, head=-10, ft=(98, 212), ft_f=(114, 212), kb=1, kb_f=1,
+                 uarm=14, farm=8, uarm_f=18, farm_f=12),
         ],
         "props": [
-            {"t": "rect", "x": 190, "y": 24, "w": 10, "h": 190, "c": "bench"},
-            {"t": "rect", "x": 170, "y": 20, "w": 30, "h": 8, "c": "bench"},
-            {"t": "circle", "at": (176, 34), "r": 6, "c": "plate", "fill": False},
-            {"t": "line", "a": (176, 34), "b": "hand", "w": 2, "c": "prop"},
-            {"t": "line", "a": ("hand", -9, 0), "b": ("hand", 9, 0), "w": 4, "c": "prop", "front": True},
+            {"t": "rect", "x": 192, "y": 24, "w": 10, "h": 190, "c": "bench"},
+            {"t": "rect", "x": 160, "y": 20, "w": 42, "h": 8, "c": "bench"},
+            {"t": "circle", "at": (166, 34), "r": 6, "c": "plate", "fill": False},
+            {"t": "line", "a": (166, 40), "b": "hand", "w": 2, "c": "prop"},
+            {"t": "line", "a": ("hand", -10, 0), "b": ("hand", 10, 0), "w": 4, "c": "prop", "front": True},
         ],
     },
+
+    # Face pull (frontal): polea a la altura de la cara; arranca con brazos al frente y tira la cuerda hacia la
+    # cara abriendo los codos altos (a la altura de los hombros) y dejando las manos junto a las orejas.
     "face-pull": {
+        "view": "front",
         "keys": [
-            dict(root=(106, 148), torso=-4, thigh=4, shin=-2, uarm=88, farm=90),
-            dict(root=(106, 148), torso=-6, thigh=4, shin=-2, uarm=-72, farm=135),
+            dict(hip_y=148, th=3, sn=3, ua=40, fa=247),
+            dict(hip_y=148, th=3, sn=3, ua=95, fa=236),
         ],
         "props": [
-            {"t": "rect", "x": 200, "y": 50, "w": 10, "h": 164, "c": "bench"},
-            {"t": "circle", "at": (203, 104), "r": 6, "c": "plate", "fill": False},
-            {"t": "line", "a": (203, 104), "b": "hand", "w": 2, "c": "prop"},
-            {"t": "circle", "at": "hand", "r": 4, "c": "prop", "front": True},
+            {"t": "line", "a": "hand_r", "b": (128, 90), "w": 3, "c": "prop"},
+            {"t": "line", "a": "hand_l", "b": (128, 90), "w": 3, "c": "prop"},
+            {"t": "circle", "at": "hand_r", "r": 4, "c": "prop", "front": True},
+            {"t": "circle", "at": "hand_l", "r": 4, "c": "prop", "front": True},
+            {"t": "circle", "at": (128, 90), "r": 4, "c": "plate", "fill": False, "front": True},
         ],
     },
+
+    # Pájaros en máquina (reverse pec deck, frontal): sentado frente al cojín; brazos delante -> se abren
+    # hacia los lados a la altura de los hombros.
     "reverse-pec-deck": {
+        "view": "front",
+        "supported": "sentado en la máquina, pecho contra el cojín",
         "keys": [
-            dict(root=(96, 176), torso=2, thigh=86, shin=-3, uarm=88, farm=92),
-            dict(root=(96, 176), torso=2, thigh=86, shin=-3, uarm=-78, farm=-98),
+            dict(hip_y=170, legs=0.5, ua=50, fa=-60),
+            dict(hip_y=170, legs=0.5, ua=90, fa=95),
         ],
         "props": [
-            {"t": "rect", "x": 76, "y": 184, "w": 40, "h": 8, "c": "bench"},
-            {"t": "rect", "x": 92, "y": 192, "w": 6, "h": 22, "c": "bench"},
-            {"t": "rect", "x": 112, "y": 100, "w": 12, "h": 62, "c": "bench", "r": 5},
-            {"t": "rect", "x": 120, "y": 100, "w": 10, "h": 114, "c": "bench"},
-            {"t": "rect", "x": 100, "y": 205, "w": 80, "h": 9, "c": "bench"},
-            {"t": "circle", "at": "hand", "r": 4, "c": "prop", "front": True},
+            {"t": "rect", "x": 98, "y": 177, "w": 60, "h": 8, "c": "bench"},        # asiento
+            {"t": "rect", "x": 118, "y": 185, "w": 20, "h": 29, "c": "bench"},      # pedestal
+            {"t": "rect", "x": 108, "y": 100, "w": 40, "h": 54, "c": "bench", "r": 6},  # cojín de pecho
+            {"t": "line", "a": (128, 118), "b": "hand_r", "w": 6, "c": "bench", "ok": "brazo de la máquina con pivote fijo"},
+            {"t": "line", "a": (128, 118), "b": "hand_l", "w": 6, "c": "bench", "ok": "brazo de la máquina con pivote fijo"},
+            {"t": "circle", "at": "hand_r", "r": 5, "c": "prop", "front": True},
+            {"t": "circle", "at": "hand_l", "r": 5, "c": "prop", "front": True},
         ],
     },
+
+    # Curl con barra EZ (agarre supino): de pie, codos pegados a las costillas, sólo gira el antebrazo.
     "ez-bar-curl": {
         "keys": [
-            dict(root=(118, 148), torso=0, uarm=4, farm=6, thigh=4, shin=-2),
-            dict(root=(118, 148), torso=0, uarm=14, farm=152, thigh=4, shin=-2),
+            dict(root=(116, 148), torso=0, uarm=5, farm=10, uarm_f=-2, farm_f=3, **STAND),
+            dict(root=(116, 148), torso=0, uarm=16, farm=156, uarm_f=10, farm_f=158, **STAND),
         ],
         "props": [
-            {"t": "circle", "at": "hand", "r": 11, "c": "plate", "fill": False, "front": True},
-            {"t": "circle", "at": "hand", "r": 3, "c": "prop", "front": True},
+            _hbar(13, 4),
+            {"t": "circle", "at": ("hand", 0, 0), "r": 4, "c": "plate", "front": True},
         ],
     },
+
+    # Curl inclinado con mancuernas: banco a ~60°, brazos cuelgan por detrás del tronco (máximo estiramiento)
+    # y los antebrazos suben en arco con el codo fijo bajo el hombro.
     "incline-dumbbell-curl": {
+        "supported": "sentado en banco inclinado",
         "keys": [
-            dict(root=(104, 176), torso=-30, head=8, thigh=82, shin=-3, uarm=-8, farm=-8),
-            dict(root=(104, 176), torso=-30, head=8, thigh=82, shin=-3, uarm=-12, farm=165),
+            dict(root=(106, 176), torso=-36, head=12, ft=(138, 212), ft_f=(144, 212), kb=1, kb_f=1,
+                 uarm=2, farm=2, uarm_f=7, farm_f=7),
+            dict(root=(106, 176), torso=-36, head=12, ft=(138, 212), ft_f=(144, 212), kb=1, kb_f=1,
+                 uarm=14, farm=150, uarm_f=18, farm_f=136),
         ],
         "props": [
-            {"t": "poly", "pts": [(100, 182), (92, 178), (56, 116), (66, 110), (96, 160), (112, 184)], "c": "bench"},
-            {"t": "rect", "x": 92, "y": 184, "w": 52, "h": 8, "c": "bench"},
-            {"t": "rect", "x": 100, "y": 192, "w": 6, "h": 22, "c": "bench"},
-            {"t": "rect", "x": 60, "y": 150, "w": 6, "h": 64, "c": "bench"},
+            {"t": "poly", "pts": [(99, 182), (63, 131), (57, 135), (93, 186)], "c": "bench"},  # respaldo
+            {"t": "rect", "x": 98, "y": 183, "w": 52, "h": 8, "c": "bench"},
+            {"t": "rect", "x": 108, "y": 191, "w": 6, "h": 23, "c": "bench"},
+            {"t": "rect", "x": 58, "y": 160, "w": 6, "h": 54, "c": "bench"},
             {"t": "dumbbell", "at": "hand", "front": True},
             {"t": "dumbbell", "at": "hand_f"},
         ],
     },
+
+    # Curl martillo (agarre neutro): se alterna brazo a brazo. La mancuerna se ve con el mango hacia
+    # adelante/atrás (palma hacia el cuerpo), con discos en los extremos.
     "hammer-curl": {
         "keys": [
-            dict(root=(118, 148), torso=0, uarm=5, farm=5, thigh=4, shin=-2),
-            dict(root=(118, 148), torso=0, uarm=10, farm=145, thigh=4, shin=-2),
+            dict(root=(116, 148), torso=0, uarm=16, farm=152, uarm_f=4, farm_f=8, **STAND),
+            dict(root=(116, 148), torso=0, uarm=4, farm=8, uarm_f=16, farm_f=152, **STAND),
         ],
-        "props": [{"t": "dumbbell", "at": "hand", "front": True}, {"t": "dumbbell", "at": "hand_f"}],
+        "props": [
+            {"t": "line", "a": ("hand", -9, 0), "b": ("hand", 9, 0), "w": 4, "c": "prop", "front": True},
+            {"t": "circle", "at": ("hand", -9, 0), "r": 5, "c": "plate", "front": True},
+            {"t": "circle", "at": ("hand", 9, 0), "r": 5, "c": "plate", "front": True},
+            {"t": "line", "a": ("hand_f", -9, 0), "b": ("hand_f", 9, 0), "w": 4, "c": "prop"},
+            {"t": "circle", "at": ("hand_f", -9, 0), "r": 5, "c": "plate"},
+            {"t": "circle", "at": ("hand_f", 9, 0), "r": 5, "c": "plate"},
+        ],
     },
+
+    # Curl bayesiano en polea: de espaldas a la polea baja, el brazo parte por detrás del cuerpo (bíceps
+    # estirado) y el antebrazo sube hasta el hombro con el codo atrasado; zancada ligera.
     "bayesian-cable-curl": {
         "keys": [
-            dict(root=(122, 148), torso=4, thigh=14, shin=-2, thigh_f=-14, shin_f=2, uarm=-38, farm=-40),
-            dict(root=(122, 148), torso=4, thigh=14, shin=-2, thigh_f=-14, shin_f=2, uarm=-12, farm=150),
+            dict(root=(124, 149), torso=6, ft=(140, 212), ft_f=(104, 212), kb=1, kb_f=1,
+                 uarm=-40, farm=-44, uarm_f=-6, farm_f=-4),
+            dict(root=(124, 149), torso=6, ft=(140, 212), ft_f=(104, 212), kb=1, kb_f=1,
+                 uarm=-18, farm=146, uarm_f=-6, farm_f=-4),
         ],
         "props": [
-            {"t": "rect", "x": 14, "y": 150, "w": 12, "h": 64, "c": "bench"},
-            {"t": "circle", "at": (30, 196), "r": 6, "c": "plate", "fill": False},
-            {"t": "line", "a": (30, 196), "b": "hand", "w": 2, "c": "prop"},
-            {"t": "circle", "at": "hand", "r": 4, "c": "prop", "front": True},
+            {"t": "rect", "x": 10, "y": 150, "w": 12, "h": 64, "c": "bench"},       # torre
+            {"t": "circle", "at": (26, 200), "r": 6, "c": "plate", "fill": False},
+            {"t": "line", "a": (26, 200), "b": "hand", "w": 2, "c": "prop"},
+            {"t": "line", "a": ("hand", 0, -8), "b": ("hand", 0, 8), "w": 4, "c": "prop", "front": True},
         ],
     },
+
+    # Encogimientos con mancuernas (frontal): de pie, brazos estirados con mancuernas a los lados; los
+    # hombros suben hacia las orejas y bajan. (Amplificado: ver notas sobre el torso.)
     "dumbbell-shrug": {
+        "view": "front",
         "keys": [
-            dict(root=(120, 151), torso=0, thigh=25, shin=-8, uarm=2, farm=2),
-            dict(root=(120, 146), torso=0, thigh=2, shin=0, uarm=2, farm=2),
+            dict(hip_y=148, th=3, sn=3, ua=5, fa=5, shr=-3),
+            dict(hip_y=148, th=3, sn=3, ua=5, fa=5, shr=20),
         ],
-        "props": [{"t": "dumbbell", "at": "hand", "front": True}, {"t": "dumbbell", "at": "hand_f"}],
+        "props": [
+            {"t": "dumbbell", "at": ("hand_r", 0, 6), "front": True},
+            {"t": "dumbbell", "at": ("hand_l", 0, 6), "front": True},
+        ],
     },
+
+    # Curl inverso con barra EZ: agarre prono (dorso de la mano hacia arriba), muñeca recta, la barra queda
+    # SOBRE la mano, recorrido más corto y sin pasar de ~110° de flexión (trabaja braquiorradial/antebrazo).
     "reverse-ez-curl": {
         "keys": [
-            dict(root=(118, 148), torso=0, uarm=4, farm=6, thigh=4, shin=-2),
-            dict(root=(118, 148), torso=0, uarm=14, farm=148, thigh=4, shin=-2),
+            dict(root=(116, 148), torso=0, uarm=5, farm=10, uarm_f=-2, farm_f=3, **STAND),
+            dict(root=(116, 148), torso=0, uarm=12, farm=118, uarm_f=8, farm_f=122, **STAND),
         ],
         "props": [
-            {"t": "circle", "at": "hand", "r": 11, "c": "plate", "fill": False, "front": True},
-            {"t": "circle", "at": "hand", "r": 3, "c": "prop", "front": True},
+            {"t": "line", "a": ("hand", -13, -6), "b": ("hand", 13, -6), "w": 4, "c": "prop", "front": True},
+            {"t": "circle", "at": ("hand", 0, -1), "r": 5, "c": "body", "front": True},      # dorso/nudillos
+            {"t": "line", "a": ("hand", -13, -6), "b": ("hand", -13, -2), "w": 3, "c": "prop", "front": True},
         ],
     },
+
+    # Dominadas asistidas: manos fijas en la barra, rodillas sobre la plataforma que sube con el cuerpo;
+    # el cuerpo sube verticalmente hasta pasar la barbilla por la barra.
     "assisted-pull-up-machine": {
+        "supported": "colgado de la barra con las rodillas sobre la plataforma asistida",
         "keys": [
-            dict(root=(100, 124), torso=0, thigh=0, shin=-85, foot=-90, uarm=180, farm=180),
-            dict(root=(93, 74), torso=-8, thigh=0, shin=-85, foot=-90, uarm=25, farm=175),
+            dict(root=(116, 136), torso=-5, thigh=14, shin=-72, foot=-90, thigh_f=18, shin_f=-68, foot_f=-90,
+                 hd=(120, 44), hd_f=(122, 44), eb=-1, eb_f=-1),
+            dict(root=(115, 93), torso=-12, thigh=14, shin=-72, foot=-90, thigh_f=18, shin_f=-68, foot_f=-90,
+                 hd=(120, 44), hd_f=(122, 44), eb=-1, eb_f=-1),
         ],
         "props": [
-            {"t": "rect", "x": 140, "y": 12, "w": 10, "h": 202, "c": "bench"},
-            {"t": "rect", "x": 100, "y": 12, "w": 46, "h": 8, "c": "bench"},
-            {"t": "line", "a": (100, 20), "b": (100, 30), "w": 3, "c": "prop"},
-            {"t": "line", "a": (92, 30), "b": (108, 30), "w": 4, "c": "prop", "front": True},
-            {"t": "poly", "pts": [("knee", 10, 12), ("knee", 22, 12), (126, 214), (114, 214)], "c": "bench"},
-            {"t": "poly", "pts": [("knee", -34, 4), ("knee", 24, 4), ("knee", 24, 12), ("knee", -34, 12)], "c": "bench"},
+            {"t": "rect", "x": 152, "y": 30, "w": 10, "h": 184, "c": "bench"},      # columna
+            {"t": "rect", "x": 124, "y": 40, "w": 30, "h": 6, "c": "bench"},        # soporte de la barra
+            {"t": "line", "a": (106, 44), "b": (136, 44), "w": 4, "c": "prop", "front": True},   # barra (trazo horizontal)
+            # plataforma de rodillas, unida a la columna, sube con el cuerpo
+            {"t": "poly", "pts": [("knee", -12, 6), ("knee", 36, 6), ("knee", 36, 13), ("knee", -12, 13)], "c": "bench"},
         ],
     },
 }

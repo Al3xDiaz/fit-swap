@@ -5,7 +5,7 @@ Usa los mismos props, colores y salida que engine.py (ver su docstring). En el s
 
 POSE (grados, plano frontal; la figura está centrada en x=128; "izq/der" son de la pantalla):
   hip_y    = altura de la cadera (por defecto 150).
-  shr      = elevación de los hombros en px (encogimiento; + sube).
+  shr      = elevación de los hombros en px (encogimiento; + sube; el torso no se alarga, el cuello se acorta).
   ua, fa   = ángulo del brazo y del antebrazo, simétricos: 0 = cuelga, 90 = horizontal hacia afuera,
              180 = vertical arriba; negativo = cruzado hacia el cuerpo. Con ua_l/ua_r/fa_l/fa_r se
              controla cada lado (l = izquierda de la pantalla).
@@ -36,12 +36,12 @@ def joints(p):
     lean = math.radians(p.get("lean", 0))
     tx, ty = math.sin(lean), -math.cos(lean)
     hipc = (CX, hip_y)
-    shc = (CX + tx * E.L["torso"], hip_y + ty * E.L["torso"] - p.get("shr", 0))
-    head = (shc[0] + tx * (E.L["neck"] + E.L["head_r"]), shc[1] + ty * (E.L["neck"] + E.L["head_r"]) + p.get("shr", 0) * 0.6)
+    shc = (CX + tx * E.L["torso"], hip_y + ty * E.L["torso"])
+    head = (shc[0] + tx * (E.L["neck"] + E.L["head_r"]), shc[1] + ty * (E.L["neck"] + E.L["head_r"]))
     J = {"head": head, "hip": hipc, "shoulder": shc}
     sc = p.get("legs", 1.0)
     for name, side in (("r", 1), ("l", -1)):
-        sh = (shc[0] + side * SHW, shc[1])
+        sh = (shc[0] + side * SHW, shc[1] - p.get("shr", 0))   # shr: solo suben los hombros (el torso no se alarga)
         ua = p.get("ua_" + name, p.get("ua", 0)); fa = p.get("fa_" + name, p.get("fa", ua))
         el = E._add(sh, _d(ua, side), E.L["uarm"])
         ha = E._add(el, _d(fa, side), E.L["farm"])
@@ -55,7 +55,7 @@ def joints(p):
     return J
 
 
-def draw_frame(pose, props):
+def draw_frame(pose, props, view=None):
     J = joints(pose)
     img = Image.new("RGB", (W * SS, W * SS), E.BG)
     d = ImageDraw.Draw(img)
@@ -76,20 +76,26 @@ def draw_frame(pose, props):
     for pr in props:
         if pr.get("front"):
             E._draw_prop(d, pr, J)
-    return img.resize((W, W), Image.LANCZOS)
+    return E._finish(img, view)
 
 
-def render(spec, steps=10, frame_ms=55, hold_ms=250):
+def render(spec, steps=10, frame_ms=55, hold_ms=250, zoom=True):
     keys = spec["keys"]
     seq = keys + keys[-2::-1] if len(keys) > 1 else keys
-    frames, dur = [], []
+    poses = []
     for i in range(len(seq) - 1):
         a, b = seq[i], seq[i + 1]
         for s in range(steps):
             t = s / steps; t = t * t * (3 - 2 * t)
-            pose = {k: (a.get(k, 0) + (b.get(k, a.get(k, 0)) - a.get(k, 0)) * t) for k in set(a) | set(b)}
-            frames.append(draw_frame(pose, spec.get("props", [])))
+            poses.append({k: (a.get(k, 0) + (b.get(k, a.get(k, 0)) - a.get(k, 0)) * t) for k in set(a) | set(b)})
+    view = E.auto_view(draw_frame, poses, spec.get("props", [])) if zoom else None
+    frames, dur = [], []
+    for i in range(len(seq) - 1):
+        for s in range(steps):
+            frames.append(draw_frame(poses[i * steps + s], spec.get("props", []), view))
             dur.append(frame_ms)
         dur[-steps] = hold_ms
     return frames, dur
+
+
 save_gif = E.save_gif
