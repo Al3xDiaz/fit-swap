@@ -11,6 +11,10 @@ interface RestTimer {
     val remainingSeconds: StateFlow<Int?>
     fun start(totalSeconds: Int)
 
+    /** Igual que [start] pero para el descanso entre ejercicios: mismo servicio, otros textos de
+     * notificación. */
+    fun startBetweenExercises(totalSeconds: Int) = start(totalSeconds)
+
     /** Cancela el descanso en curso (botón "saltar descanso"); sin efecto si no hay uno. */
     fun cancel() {}
 }

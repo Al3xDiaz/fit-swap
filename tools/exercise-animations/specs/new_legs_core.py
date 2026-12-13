@@ -85,9 +85,13 @@ def cc(hipx, t, head):
 BAR = (120, 44)
 
 
-def hl(hip, t, thigh, shin, foot):
-    return dict(root=hip, torso=t, head=0, thigh=thigh, shin=shin, foot=foot, thigh_f=thigh - 3, shin_f=shin - 3,
-                foot_f=foot - 3, hd=BAR, hd_f=(BAR[0] + 2, BAR[1]), eb=-1, eb_f=-1)
+HL_HIP = (118, 130)
+
+
+def hl(thigh, shin, foot):
+    """Silla de capitán: espalda contra el respaldo vertical, antebrazos sobre almohadillas; cadera fija."""
+    return dict(root=HL_HIP, torso=0, head=0, thigh=thigh, shin=shin, foot=foot, thigh_f=thigh - 3, shin_f=shin - 3,
+                foot_f=foot - 3, hd=(147, 112), hd_f=(149, 112), eb=-1, eb_f=-1)
 
 
 # ---------------------------------------------------------------- DUMBBELL ROMANIAN DEADLIFT
@@ -211,7 +215,7 @@ SPECS = {
     },
     "cable-crunch": {
         "supported": "arrodillado sobre la colchoneta",
-        "keys": [cc(118, 4, 0), cc(108, 62, 16)],
+        "keys": [cc(114, 4, 0), cc(114, 62, 16)],
         "props": [
             {"t": "rect", "x": 62, "y": 211, "w": 62, "h": 3, "c": "bench"},                  # colchoneta
             {"t": "rect", "x": 200, "y": 66, "w": 12, "h": 148, "c": "bench"},                 # torre de la polea
@@ -222,16 +226,15 @@ SPECS = {
         ],
     },
     "hanging-leg-raise": {
-        "supported": "colgado de la barra con ambas manos",
-        "keys": [
-            hl((119, 136), 0, 3, -2, 90),
-            hl((116, 134), -5, 48, 44, 134),
-            hl((113, 132), -12, 84, 82, 172),
-        ],
+        "supported": "silla de capitán: espalda en el respaldo y antebrazos en las almohadillas, piernas sin apoyo",
+        "keys": [hl(3, 0, 90), hl(50, 28, 100), hl(92, 12, 100)],
         "props": [
-            {"t": "rect", "x": 152, "y": 30, "w": 10, "h": 184, "c": "bench"},
-            {"t": "rect", "x": 124, "y": 40, "w": 30, "h": 6, "c": "bench"},
-            {"t": "line", "a": (106, 44), "b": (136, 44), "w": 4, "c": "prop", "front": True},
+            {"t": "rect", "x": 94, "y": 60, "w": 8, "h": 154, "c": "bench"},                  # columna trasera
+            {"t": "rect", "x": 84, "y": 208, "w": 40, "h": 6, "c": "bench", "r": 2},          # base
+            {"t": "rect", "x": 102, "y": 78, "w": 8, "h": 62, "c": "bench", "r": 4},          # respaldo vertical
+            {"t": "rect", "x": 102, "y": 116, "w": 50, "h": 7, "c": "bench", "r": 3},         # almohadilla de antebrazo
+            {"t": "rect", "x": 146, "y": 120, "w": 6, "h": 94, "c": "bench"},                 # soporte delantero
+            {"t": "circle", "at": "hand", "r": 4, "c": "prop", "front": True},                # empuñadura
         ],
     },
     "dumbbell-romanian-deadlift": {

@@ -169,14 +169,14 @@ _Sf = shoulder_of(_hf, _tf)
 _lf = dict(root=_hf, torso=_tf, ft=(_hf[0] + 30, 212), ft_f=(_hf[0] + 36, 212), kb=1, kb_f=1)
 
 
-def _fly(dx, dy):
-    h = rel(_Sf, dx, dy)
-    return dict(_lf, hd=h, hd_f=(h[0] - 2, h[1] + 1), eb=-1, eb_f=-1)
+def _fly(u):
+    """Brazos casi rectos (codo ~165° constante): el arco se ve como el brazo subiendo/bajando."""
+    return dict(_lf, uarm=u, farm=u + 15, uarm_f=u + 5, farm_f=u + 20)
 
 
 FLY = {
     "supported": "recostado en banco inclinado",
-    "keys": [_fly(22, -10), _fly(26, -28), _fly(14, -47)],
+    "keys": [_fly(120), _fly(150), _fly(178)],
     "props": incline_bench(_hf, _tf) + [
         {"t": "dumbbell", "at": "hand_f"},
         {"t": "dumbbell", "at": "hand", "front": True},

@@ -701,4 +701,70 @@ class ActiveExerciseViewModelTest {
         assertTrue(gallery.observeGallery("no-existe").first().isEmpty())
         assertTrue(gallery.observeGallery("").first().isEmpty())
     }
+
+    @Test
+    fun `elegir progresion con ejercicio siguiente arranca descanso entre ejercicios sin avanzar solo`() = runTest {
+        val restTimer = FakeRestTimer()
+        val viewModel = viewModel(ELEVACIONES_ID, restTimer = restTimer)
+        viewModel.uiState.first { !it.isLoading }
+        repeat(5) { viewModel.registerSet() }
+
+        viewModel.chooseProgression(com.example.fitswap.domain.model.ProgressionDecision.SAME)
+
+        val state = viewModel.uiState.first()
+        assertTrue(state.betweenExercisesRestActive)
+        assertFalse(state.betweenExercisesRestFinished)
+        assertNull(state.autoAdvanceToExerciseId)
+        assertNull(state.completionCountdownSeconds)
+        assertTrue(restTimer.lastStartedBetweenExercises)
+        assertEquals(180, restTimer.lastStartedSeconds)
+        assertEquals(180, state.restRemainingSeconds)
+    }
+
+    @Test
+    fun `al llegar a cero el descanso entre ejercicios avisa pero no avanza`() = runTest {
+        val restTimer = FakeRestTimer()
+        val viewModel = viewModel(ELEVACIONES_ID, restTimer = restTimer)
+        viewModel.uiState.first { !it.isLoading }
+        repeat(5) { viewModel.registerSet() }
+        viewModel.chooseProgression(com.example.fitswap.domain.model.ProgressionDecision.UP)
+
+        restTimer.complete()
+
+        val state = viewModel.uiState.first()
+        assertTrue(state.betweenExercisesRestFinished)
+        assertNull(state.autoAdvanceToExerciseId)
+    }
+
+    @Test
+    fun `mas 30 s extiende el descanso entre ejercicios y siguiente ejercicio lo salta`() = runTest {
+        val restTimer = FakeRestTimer()
+        val viewModel = viewModel(ELEVACIONES_ID, restTimer = restTimer)
+        viewModel.uiState.first { !it.isLoading }
+        repeat(5) { viewModel.registerSet() }
+        viewModel.chooseProgression(com.example.fitswap.domain.model.ProgressionDecision.SAME)
+
+        viewModel.addRestSeconds(30)
+        assertEquals(210, viewModel.uiState.first().restRemainingSeconds)
+        assertTrue(restTimer.lastStartedBetweenExercises)
+
+        viewModel.goToNextExercise()
+
+        val state = viewModel.uiState.first()
+        assertEquals(PRESS_MILITAR_ID, state.autoAdvanceToExerciseId)
+        assertFalse(state.betweenExercisesRestActive)
+        assertNull(state.restRemainingSeconds)
+    }
+
+    @Test
+    fun `el descanso entre series sigue siendo el normal y no activa el de entre ejercicios`() = runTest {
+        val restTimer = FakeRestTimer()
+        val viewModel = viewModel(ELEVACIONES_ID, restTimer = restTimer)
+        viewModel.uiState.first { !it.isLoading }
+
+        viewModel.registerSet()
+
+        assertFalse(restTimer.lastStartedBetweenExercises)
+        assertFalse(viewModel.uiState.first().betweenExercisesRestActive)
+    }
 }

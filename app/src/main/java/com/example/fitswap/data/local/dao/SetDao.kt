@@ -26,4 +26,8 @@ interface SetDao {
      * sesión de hoy al terminar la rutina. */
     @Query("DELETE FROM logged_sets WHERE date = :date")
     suspend fun deleteAllLoggedSetsForDate(date: LocalDate)
+
+    /** Borra todas las series registradas (reset de datos de usuario, solo debug). */
+    @Query("DELETE FROM logged_sets")
+    suspend fun clearAll()
 }

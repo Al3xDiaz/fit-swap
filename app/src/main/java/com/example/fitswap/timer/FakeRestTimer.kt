@@ -10,8 +10,25 @@ class FakeRestTimer : RestTimer {
     private val _remainingSeconds = MutableStateFlow<Int?>(null)
     override val remainingSeconds: StateFlow<Int?> = _remainingSeconds.asStateFlow()
 
+    /** Solo para tests: último descanso arrancado y si fue entre ejercicios. */
+    var lastStartedSeconds: Int? = null
+        private set
+    var lastStartedBetweenExercises: Boolean = false
+        private set
+
     override fun start(totalSeconds: Int) {
+        lastStartedSeconds = totalSeconds
+        lastStartedBetweenExercises = false
         _remainingSeconds.value = totalSeconds
+    }
+
+    override fun startBetweenExercises(totalSeconds: Int) {
+        start(totalSeconds)
+        lastStartedBetweenExercises = true
+    }
+
+    override fun cancel() {
+        _remainingSeconds.value = null
     }
 
     /** Solo para tests: simula que el descanso terminó. */

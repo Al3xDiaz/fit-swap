@@ -20,4 +20,8 @@ interface BodyMeasurementDao {
 
     @Query("DELETE FROM body_measurements WHERE id = :id")
     suspend fun delete(id: String)
+
+    /** Borra todas las mediciones corporales. */
+    @Query("DELETE FROM body_measurements")
+    suspend fun clearAll()
 }

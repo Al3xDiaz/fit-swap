@@ -36,6 +36,7 @@ class RestTimerService : Service() {
 
     private val scope = CoroutineScope(SupervisorJob())
     private var tickJob: Job? = null
+    private var betweenExercises = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -45,6 +46,7 @@ class RestTimerService : Service() {
             return START_NOT_STICKY
         }
         val totalSeconds = intent?.getIntExtra(EXTRA_TOTAL_SECONDS, 0) ?: 0
+        betweenExercises = intent?.getBooleanExtra(EXTRA_BETWEEN_EXERCISES, false) ?: false
         startCountdown(totalSeconds)
         return START_NOT_STICKY
     }
@@ -84,7 +86,7 @@ class RestTimerService : Service() {
         val minutes = remainingSeconds / 60
         val seconds = remainingSeconds % 60
         return NotificationCompat.Builder(this, REST_TIMER_PROGRESS_CHANNEL_ID)
-            .setContentTitle("Descanso entre series")
+            .setContentTitle(if (betweenExercises) "Descanso entre ejercicios" else "Descanso entre series")
             .setContentText("%02d:%02d".format(minutes, seconds))
             .setSmallIcon(R.drawable.ic_notification_timer)
             .setOngoing(true)
@@ -96,7 +98,7 @@ class RestTimerService : Service() {
     private fun doneNotification(): Notification =
         NotificationCompat.Builder(this, REST_TIMER_DONE_CHANNEL_ID)
             .setContentTitle("¡Descanso terminado!")
-            .setContentText("Es hora de la siguiente serie")
+            .setContentText(if (betweenExercises) "Es hora del siguiente ejercicio" else "Es hora de la siguiente serie")
             .setSmallIcon(R.drawable.ic_notification_timer)
             .setAutoCancel(true)
             .build()

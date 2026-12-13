@@ -29,6 +29,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.imePadding
@@ -74,6 +75,7 @@ import com.example.fitswap.domain.model.Exercise
 import com.example.fitswap.domain.model.ExerciseType
 import com.example.fitswap.domain.model.GalleryItem
 import com.example.fitswap.domain.model.PlannedSet
+import com.example.fitswap.domain.logic.BetweenExercisesRest
 import com.example.fitswap.domain.model.ProgressionDecision
 import com.example.fitswap.domain.model.SetType
 import com.example.fitswap.timer.CardioTimerStatus
@@ -208,6 +210,8 @@ fun ActiveExerciseScreen(
                                 onCompleteExercise = viewModel::completeExercise,
                                 onChooseProgression = viewModel::chooseProgression,
                                 onSkipRest = viewModel::skipRest,
+                                onAddRest = { viewModel.addRestSeconds(BetweenExercisesRest.EXTEND_STEP_SECONDS) },
+                                onNextExercise = viewModel::goToNextExercise,
                                 onDiscardExerciseData = viewModel::discardExerciseData,
                             )
                         }
@@ -314,6 +318,8 @@ private fun TrainingTab(
     onCompleteExercise: () -> Unit,
     onChooseProgression: (ProgressionDecision) -> Unit,
     onSkipRest: () -> Unit,
+    onAddRest: () -> Unit,
+    onNextExercise: () -> Unit,
     onDiscardExerciseData: () -> Unit,
 ) {
     val exercise = uiState.exercise
@@ -393,13 +399,22 @@ private fun TrainingTab(
                     modifier = Modifier.testTag("completionCountdownLabel")
                 )
             }
-            Button(
-                onClick = onCompleteExercise,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("completeExerciseButton")
-            ) {
-                Text("Completar ejercicio")
+            if (uiState.betweenExercisesRestActive) {
+                BetweenExercisesRestCard(
+                    remainingSeconds = uiState.restRemainingSeconds,
+                    finished = uiState.betweenExercisesRestFinished,
+                    onAddRest = onAddRest,
+                    onNextExercise = onNextExercise,
+                )
+            } else {
+                Button(
+                    onClick = onCompleteExercise,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("completeExerciseButton")
+                ) {
+                    Text("Completar ejercicio")
+                }
             }
         } else {
             uiState.currentSet?.let { current ->
@@ -456,7 +471,7 @@ private fun TrainingTab(
             }
         }
 
-        uiState.restRemainingSeconds?.let { remaining ->
+        uiState.restRemainingSeconds?.takeIf { !uiState.betweenExercisesRestActive }?.let { remaining ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = "⏱ Descanso: ${formatSeconds(remaining)}",
@@ -820,6 +835,39 @@ private fun phaseLabel(phase: PhaseStatus): String {
         PhaseState.PENDING -> "○"
     }
     return "$name $marker"
+}
+
+/** Descanso entre ejercicios: cuenta regresiva, "+30 s" y "Siguiente ejercicio" (resaltado al
+ * llegar a 0; nunca avanza solo). */
+@Composable
+private fun BetweenExercisesRestCard(
+    remainingSeconds: Int?,
+    finished: Boolean,
+    onAddRest: () -> Unit,
+    onNextExercise: () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("betweenExercisesRest")) {
+        Text(
+            text = when {
+                remainingSeconds != null -> "⏱ Descanso entre ejercicios: ${formatSeconds(remainingSeconds)}"
+                finished -> "¡Descanso terminado! Cuando quieras, sigue con el próximo ejercicio."
+                else -> "Descanso entre ejercicios"
+            },
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.testTag("betweenExercisesRestLabel"),
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = onAddRest, modifier = Modifier.weight(1f).testTag("addRestButton")) {
+                Text("+30 s")
+            }
+            val nextModifier = Modifier.weight(2f).testTag("nextExerciseButton")
+            if (finished) {
+                Button(onClick = onNextExercise, modifier = nextModifier) { Text("Siguiente ejercicio") }
+            } else {
+                FilledTonalButton(onClick = onNextExercise, modifier = nextModifier) { Text("Siguiente ejercicio") }
+            }
+        }
+    }
 }
 
 /** "¿Qué hacemos con el peso la próxima vez?": subir abre el sheet de peso en la próxima sesión. */

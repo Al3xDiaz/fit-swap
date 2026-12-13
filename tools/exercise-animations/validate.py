@@ -15,6 +15,10 @@ Reglas (vista lateral):
   E7 sin pies atravesando el suelo (y>216) ni flotando >6 px sobre un apoyo declarado con "floor_y"
 Vista frontal: E1, E4, E5 y E6 (con "supported").
   E9 (frontal) hombros nunca por encima del centro de la cabeza
+Vista cenital ("view": "top", engine_top.py): E1 (lienzo), E4 (suavidad), E5 (recorrido de manos/codos),
+  E3 (codo: flexión 3D -6..165° y, con el antebrazo casi horizontal, solo hacia adelante/adentro),
+  E10 brazos unidos al cuerpo (hombros a ±17 px del centro, tronco/cabeza dentro del óvalo, huesos de longitud
+  constante), E11 manos/codos no atraviesan la cabeza, E8 (líneas). No exige apoyo en el suelo.
 Avisos: W1 un hueso cambia de longitud (nunca debería), W2 la cabeza queda por debajo del hombro (>6 px).
 """
 from __future__ import annotations
@@ -22,6 +26,7 @@ import importlib.util, math, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import engine as E
 import engine_front as F
+import engine_top as T
 
 FLOOR = 214
 
@@ -42,7 +47,9 @@ def pose_seq(spec, steps=10):
     for i in range(len(seq) - 1):
         for s in range(steps):
             t = s / steps; t = t * t * (3 - 2 * t)
-            if spec.get("view") == "front":
+            if spec.get("view") == "top":
+                poses.append(T.lerp_pose(seq[i], seq[i + 1], t))
+            elif spec.get("view") == "front":
                 a, b = seq[i], seq[i + 1]
                 poses.append({k: (a.get(k, 0) + (b.get(k, a.get(k, 0)) - a.get(k, 0)) * t) for k in set(a) | set(b)})
             else:
@@ -50,7 +57,79 @@ def pose_seq(spec, steps=10):
     return poses
 
 
+def _check_lines(spec, errs):
+    # E8 líneas (cables/palancas): un extremo fijo y el otro en la mano (cable a un asa), o ambos fijos
+    # (estructura). Una línea desde cadera/rodilla/hombro/pie a un punto fijo suele ser una "polea de más".
+    for pr in spec.get("props", []):
+        if pr.get("t") != "line" or pr.get("ok"):
+            continue
+        ends = [pr["a"], pr["b"]]
+        anch = [e if isinstance(e, str) else (e[0] if len(e) == 3 and isinstance(e[0], str) else None) for e in ends]
+        body = [a for a in anch if a is not None and not a.startswith("hand")]
+        if body:
+            errs.append(f"E8 línea anclada a {body[0]}: solo se permiten cables a la mano o estructuras fijas; "
+                        f"si es intencional añade \"ok\": \"motivo\" al prop")
+
+
+def check_top(slug, spec):
+    errs, warns = [], []
+    poses = pose_seq(spec)
+    Js = [T.joints(p) for p in poses]
+    pts = ("hand_l", "hand_r", "elbow_l", "elbow_r", "shoulder_l", "shoulder_r", "head")
+    for i, (p, J) in enumerate(zip(poses, Js)):
+        for n in pts:
+            x, y = J[n]
+            if not (6 <= x <= 250 and 6 <= y <= 250):
+                errs.append(f"E1 fuera del lienzo: {n}=({x:.0f},{y:.0f}) en fotograma {i}"); break
+        for n in ("l", "r"):
+            fl, turn, fe = T.arm_vectors(p, n)
+            if not (-6 <= fl <= 165):
+                errs.append(f"E3 codo_{n} flexión {fl:.0f}° (rango -6..165) en fotograma {i}"); break
+            if fe < 30 and turn < -6:
+                errs.append(f"E3 codo_{n} hiperextendido en el plano ({turn:.0f}°: el antebrazo gira hacia afuera) en fotograma {i}"); break
+        # E10 brazos unidos al cuerpo: hombros pegados al tronco, huesos de longitud constante, cabeza sobre el tronco
+        for n, sgn in (("l", -1), ("r", 1)):
+            sx, sy = J["shoulder_" + n]
+            if abs(sx - (J["shoulder"][0] + sgn * T.SHW)) > 0.5 or abs(sy - J["shoulder"][1]) > 0.5:
+                errs.append(f"E10 hombro_{n} separado del tronco en fotograma {i}"); break
+            ue = math.radians(p.get("ue_" + n, p.get("ue", 0))); fe_ = math.radians(p.get("fe_" + n, p.get("fe", 0)))
+            lu = math.dist(J["shoulder_" + n], J["elbow_" + n]) / max(math.cos(ue), 1e-3)
+            lf = math.dist(J["elbow_" + n], J["hand_" + n]) / max(math.cos(fe_), 1e-3)
+            if abs(lu - E.L["uarm"]) > 0.5 or abs(lf - E.L["farm"]) > 0.5:
+                warns.append(f"W1 hueso del brazo {n} cambia de longitud en fotograma {i}")
+        if math.dist(J["head"], (J["shoulder"][0], J["shoulder"][1])) > 22:
+            errs.append(f"E10 cabeza separada del tronco en fotograma {i}")
+        for n in ("hand_l", "hand_r", "elbow_l", "elbow_r"):
+            if math.dist(J[n], J["head"]) < T.HEAD_R - 2:
+                errs.append(f"E11 {n} atraviesa la cabeza en fotograma {i}"); break
+    worst = 0
+    for a, b in zip(Js, Js[1:] + Js[:1]):
+        for n in pts:
+            worst = max(worst, math.dist(a[n], b[n]))
+    if worst > 14:
+        errs.append(f"E4 salto de {worst:.0f}px entre fotogramas (máx 14): reduce el recorrido o añade una pose intermedia")
+    movers = ("hand_l", "hand_r", "elbow_l", "elbow_r")
+    rom = max(max(math.dist(Js[0][n], J[n]) for J in Js) for n in movers)
+    min_rom = 7 if spec.get("small_rom") else 22
+    if rom < min_rom:
+        errs.append(f"E5 recorrido insuficiente ({rom:.0f}px < {min_rom}): el movimiento no se ve")
+    _check_lines(spec, errs)
+    return _compact(errs), warns
+
+
+def _compact(errs):
+    seen, out = set(), []
+    for e in errs:
+        key = e.split(" ")[0] + e.split(" ")[1] if e.startswith("E") else e
+        if key in seen:
+            continue
+        seen.add(key); out.append(e)
+    return out
+
+
 def check(slug, spec):
+    if spec.get("view") == "top":
+        return check_top(slug, spec)
     errs, warns = [], []
     front = spec.get("view") == "front"
     mod = F if front else E
@@ -106,17 +185,7 @@ def check(slug, spec):
         for i, J in enumerate(Js):
             if max(J[n][1] for n in feet) < 207:
                 errs.append(f"E6 ningún pie toca el suelo en fotograma {i}: apoya los pies con ft=(x,{E.FOOT_Y}) o declara \"supported\": \"motivo\""); break
-    # E8 líneas (cables/palancas): un extremo fijo y el otro en la mano (cable a un asa), o ambos fijos
-    # (estructura). Una línea desde cadera/rodilla/hombro/pie a un punto fijo suele ser una "polea de más".
-    for pr in spec.get("props", []):
-        if pr.get("t") != "line" or pr.get("ok"):
-            continue
-        ends = [pr["a"], pr["b"]]
-        anch = [e if isinstance(e, str) else (e[0] if len(e) == 3 and isinstance(e[0], str) else None) for e in ends]
-        body = [a for a in anch if a is not None and not a.startswith("hand")]
-        if body:
-            errs.append(f"E8 línea anclada a {body[0]}: solo se permiten cables a la mano o estructuras fijas; "
-                        f"si es intencional añade \"ok\": \"motivo\" al prop")
+    _check_lines(spec, errs)
     # compactar mensajes repetidos por regla
     seen, out = set(), []
     for e in errs:
@@ -138,7 +207,7 @@ def load_specs(paths):
 if __name__ == "__main__":
     args = sys.argv[1:]
     here = pathlib.Path(__file__).parent / "specs"
-    order = ["chest_shoulders_triceps", "back_biceps", "legs_core", "new_chest_shoulders", "new_back_arms", "new_legs_core"]
+    order = ["chest_shoulders_triceps", "back_biceps", "legs_core", "new_chest_shoulders", "new_back_arms", "new_legs_core", "top_view"]
     if args and args[0].endswith(".py"):
         specs = load_specs([args[0]]); only = set(args[1:])
     else:

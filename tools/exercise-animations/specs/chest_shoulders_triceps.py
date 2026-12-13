@@ -101,13 +101,13 @@ _Sc = shoulder_of(_hc, _tc)
 _lc = dict(root=_hc, torso=_tc, ft=(134, 212), ft_f=(92, 212), kb=1, kb_f=1)
 
 
-def _cx(dx, dy, dx2=-6):
-    h = rel(_Sc, dx, dy)
-    return dict(_lc, hd=h, hd_f=(h[0] + dx2, h[1] + 3), eb=-1, eb_f=-1)
+def _cx(u, off_f=6):
+    """Brazos casi rectos (flexión de codo ~12° constante), arco sagital desde la cadera hasta delante de la barbilla."""
+    return dict(_lc, uarm=u, farm=u + 12, uarm_f=u + off_f, farm_f=u + off_f + 12)
 
 
 CROSSOVER = {
-    "keys": [_cx(-20, 44, 0), _cx(10, 45), _cx(32, 33), _cx(44, -8)],   # claves sobre el arco del hombro (radio ~46)
+    "keys": [_cx(8), _cx(40), _cx(72), _cx(100, 2)],   # arco del brazo casi recto: cadera -> pecho -> barbilla
     "props": [
         {"t": "rect", "x": 30, "y": 40, "w": 10, "h": 174, "c": "bench"},
         {"t": "circle", "at": (35, 192), "r": 6, "c": "plate", "fill": False},
@@ -212,43 +212,41 @@ PUSHDOWN = {
 
 # ---------- 9. Extensión de tríceps sobre la cabeza en polea (de espaldas a la polea) ----------
 _ho = (118, 152)
-_lo = dict(root=_ho, torso=14, ft=(138, 212), ft_f=(100, 212), kb=1, kb_f=1, uarm=172, uarm_f=174)
-OVERHEAD = {
+_lo = dict(root=_ho, torso=24, ft=(140, 212), ft_f=(98, 212), kb=1, kb_f=1, uarm=170, uarm_f=172)
+OVERHEAD = {   # polea baja detras, torso inclinado, codos arriba junto a la cabeza (Maeo 2022; ACE)
     "keys": [
-        dict(_lo, farm=-36, farm_f=-32),
+        dict(_lo, farm=-40, farm_f=-36),
         dict(_lo, farm=-105, farm_f=-100),
         dict(_lo, farm=-188, farm_f=-186),
     ],
     "props": [
-        {"t": "rect", "x": 30, "y": 24, "w": 10, "h": 190, "c": "bench"},
-        {"t": "circle", "at": (45, 38), "r": 6, "c": "plate", "fill": False},
-        {"t": "line", "a": (45, 44), "b": "hand_f", "w": 2, "c": "prop"},
-        {"t": "line", "a": (45, 44), "b": "hand", "w": 2, "c": "prop", "front": True},
+        {"t": "rect", "x": 30, "y": 110, "w": 10, "h": 104, "c": "bench"},
+        {"t": "circle", "at": (45, 196), "r": 6, "c": "plate", "fill": False},
+        {"t": "line", "a": (45, 196), "b": "hand_f", "w": 2, "c": "prop"},
+        {"t": "line", "a": (45, 196), "b": "hand", "w": 2, "c": "prop", "front": True},
         {"t": "circle", "at": "hand", "r": 3, "c": "prop", "front": True},
     ],
 }
 
-# ---------- 10. Fondos asistidos en máquina (manos fijas en las barras, rodillas en el cojín) ----------
-_H = (144, 124)           # manos en las barras (fijas)
-_hs = dict(farm=0)
+# ---------- 10. Fondos asistidos en maquina (misma estructura que assisted-pull-up-machine) ----------
+_H = (142, 130)           # manos fijas en las asas de fondos
 
 
-def _dip(sx, sy, torso):
-    S = (sx, sy)
+def _dip(dx, dy, torso):
+    S = (_H[0] + dx, _H[1] + dy)
     r = root_from_shoulder(S, torso)
     return dict(root=r, torso=torso, hd=_H, hd_f=(_H[0] - 2, _H[1]), eb=-1, eb_f=-1,
-                thigh=14, shin=-78, thigh_f=18, shin_f=-70, foot=-100, foot_f=-95)
+                thigh=6, shin=-80, foot=-90, thigh_f=10, shin_f=-76, foot_f=-90)
 
 
 DIP = {
-    "keys": [_dip(_H[0] - 3, _H[1] - 47, 12), _dip(_H[0] - 8, _H[1] - 30, 26), _dip(_H[0] - 14, _H[1] - 12, 38)],
-    "supported": "colgado de las barras, rodillas en el cojín de la máquina",
+    "keys": [_dip(-4, -48, 8), _dip(-9, -40, 15), _dip(-14, -31, 22)],
+    "supported": "sostenido de las asas con las rodillas sobre la plataforma asistida",
     "props": [
-        {"t": "rect", "x": 188, "y": 70, "w": 10, "h": 144, "c": "bench"},                  # torre
-        {"t": "rect", "x": _H[0], "y": _H[1] - 3, "w": 34, "h": 6, "c": "prop"},             # barra de apoyo (solo delante de la mano)
-        {"t": "rect", "x": 176, "y": _H[1] - 3, "w": 14, "h": 6, "c": "bench"},
-        {"t": "poly", "pts": [("knee", -12, 5), ("knee", 14, 5), ("knee", 14, 12), ("knee", -12, 12)], "c": "prop"},
-        {"t": "poly", "pts": [("knee", 6, 12), ("knee", 14, 12), (188, 208), (188, 196)], "c": "bench"},
+        {"t": "rect", "x": 166, "y": 100, "w": 10, "h": 114, "c": "bench"},            # columna
+        {"t": "rect", "x": _H[0] - 12, "y": _H[1] - 3, "w": 38, "h": 6, "c": "prop"},   # asas de fondos desde la columna
+        # plataforma de rodillas, unida a la columna, sube y baja con el cuerpo
+        {"t": "poly", "pts": [("knee", -12, 6), ("knee", 34, 6), ("knee", 34, 13), ("knee", -12, 13)], "c": "bench"},
     ],
 }
 

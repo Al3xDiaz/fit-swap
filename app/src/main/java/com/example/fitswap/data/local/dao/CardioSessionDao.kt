@@ -26,4 +26,8 @@ interface CardioSessionDao {
      * sesión de hoy al terminar la rutina. */
     @Query("DELETE FROM cardio_sessions WHERE date = :date")
     suspend fun deleteAllForDate(date: LocalDate)
+
+    /** Borra todas las sesiones de cardio. */
+    @Query("DELETE FROM cardio_sessions")
+    suspend fun clearAll()
 }

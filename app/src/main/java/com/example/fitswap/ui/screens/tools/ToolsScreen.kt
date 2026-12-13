@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -25,7 +27,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.fitswap.BuildConfig
 import com.example.fitswap.ui.common.AppTopBar
+import com.example.fitswap.ui.common.ConfirmDialog
 import com.example.fitswap.ui.common.MenuNavigationIcon
 import java.io.BufferedReader
 import java.io.InputStreamReader
@@ -111,6 +115,33 @@ fun ToolsScreen(
                     .fillMaxWidth()
                     .testTag("importButton")
             ) { Text("Importar") }
+
+            if (BuildConfig.DEBUG) {
+                HorizontalDivider()
+                Text(text = "Depuración", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = "Solo en builds debug. Borra historial, cardio, progresión, mediciones, notas y galería; " +
+                        "conserva el catálogo y la rutina PPL x2.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                OutlinedButton(
+                    onClick = viewModel::onClearDataRequested,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("clearDataButton")
+                ) { Text("Limpiar datos") }
+            }
         }
+    }
+
+    if (BuildConfig.DEBUG && uiState.showClearDataConfirm) {
+        ConfirmDialog(
+            title = "¿Limpiar datos?",
+            message = "Se borrará todo el historial y los datos de usuario (series, cardio, progresión, " +
+                "mediciones, notas y galería). El catálogo y la rutina PPL x2 se conservan. No se puede deshacer.",
+            onConfirm = viewModel::onClearDataConfirmed,
+            onCancel = viewModel::onClearDataDismissed,
+            confirmLabel = "Limpiar",
+        )
     }
 }

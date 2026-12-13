@@ -2,17 +2,17 @@
 Orden de specs (los últimos pisan a los primeros): chest_shoulders_triceps, back_biceps, legs_core, front_view."""
 import importlib.util, json, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-import engine, engine_front
+import engine, engine_front, engine_top
 
 here = pathlib.Path(__file__).parent
 out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
 specs = {}
-for name in ["chest_shoulders_triceps", "back_biceps", "legs_core", "new_chest_shoulders", "new_back_arms", "new_legs_core"]:
+for name in ["chest_shoulders_triceps", "back_biceps", "legs_core", "new_chest_shoulders", "new_back_arms", "new_legs_core", "top_view"]:
     spec = importlib.util.spec_from_file_location(name, here / "specs" / f"{name}.py")
     mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
     specs.update(mod.SPECS)
 for slug, s in specs.items():
-    eng = engine_front if s.get("view") == "front" else engine
+    eng = {"front": engine_front, "top": engine_top}.get(s.get("view"), engine)
     frames, dur = eng.render(s)
     eng.save_gif(frames, dur, out / f"{slug}.gif")
 print(len(specs), "animaciones,", sum(p.stat().st_size for p in out.glob("*.gif")) // 1024, "KB en total")

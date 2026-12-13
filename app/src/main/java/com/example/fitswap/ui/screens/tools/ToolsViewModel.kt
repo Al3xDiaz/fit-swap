@@ -1,10 +1,13 @@
 package com.example.fitswap.ui.screens.tools
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.fitswap.data.repository.HistoryRepository
 import com.example.fitswap.data.repository.NotesRepository
 import com.example.fitswap.data.repository.RoutineRepository
 import com.example.fitswap.data.repository.SettingsRepository
+import com.example.fitswap.data.repository.UserDataResetRepository
+import com.example.fitswap.data.repository.WorkoutSessionRepository
 import com.example.fitswap.domain.model.ExportedData
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -13,9 +16,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 
-data class ToolsUiState(val message: String? = null)
+data class ToolsUiState(val message: String? = null, val showClearDataConfirm: Boolean = false)
 
 private val exportImportJson = Json { prettyPrint = true }
 
@@ -29,6 +33,8 @@ class ToolsViewModel @Inject constructor(
     private val historyRepository: HistoryRepository,
     private val notesRepository: NotesRepository,
     private val settingsRepository: SettingsRepository,
+    private val userDataResetRepository: UserDataResetRepository,
+    private val workoutSessionRepository: WorkoutSessionRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ToolsUiState())
@@ -68,6 +74,31 @@ class ToolsViewModel @Inject constructor(
         notesRepository.replaceAllNotes(data.notes)
         settingsRepository.replaceSettings(data.settings)
         _uiState.update { it.copy(message = "Importación completa") }
+    }
+
+    // --- Depuración (la UI solo lo muestra en builds debug) ---
+
+    fun onClearDataRequested() {
+        _uiState.update { it.copy(showClearDataConfirm = true) }
+    }
+
+    fun onClearDataDismissed() {
+        _uiState.update { it.copy(showClearDataConfirm = false) }
+    }
+
+    /** Borra el historial y los datos de usuario conservando catálogo y rutinas (ver
+     * [UserDataResetRepository]); también limpia las sustituciones de la sesión en memoria. */
+    fun onClearDataConfirmed() {
+        _uiState.update { it.copy(showClearDataConfirm = false) }
+        viewModelScope.launch {
+            try {
+                userDataResetRepository.clearUserData()
+                workoutSessionRepository.clearAll()
+                _uiState.update { it.copy(message = "Datos de usuario borrados") }
+            } catch (e: Exception) {
+                _uiState.update { it.copy(message = "Error al limpiar datos: ${e.message ?: "desconocido"}") }
+            }
+        }
     }
 
     fun consumeMessage() {

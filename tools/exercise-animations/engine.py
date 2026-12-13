@@ -216,6 +216,32 @@ def _draw_prop(d, pr, J):
         x, y = _s(_pt(pr.get("at", "hand"), J))
         r = 7 * SS
         d.ellipse([x - r, y - r, x + r, y + r], fill=c)
+    elif t == "dbrot":
+        # Mancuerna/cuerda en agarre neutro que ROTA con el antebrazo: el mango queda perpendicular al antebrazo
+        # y dentro del plano sagital. "at" = ancla de la mano, "fore" = ancla del codo, "len" = largo del mango,
+        # "disc" = largo de cada disco (visto de canto), "style": "db" (discos) | "rope" (extremos de cuerda).
+        h = _pt(pr.get("at", "hand"), J)
+        e = _pt(pr.get("fore", "elbow"), J)
+        fx, fy = h[0] - e[0], h[1] - e[1]
+        n = math.hypot(fx, fy) or 1.0
+        fx, fy = fx / n, fy / n
+        px, py = fy, -fx                       # perpendicular al antebrazo (cos a, -sin a)
+        off = pr.get("off", 3)
+        cx, cy = h[0] + fx * off, h[1] + fy * off
+        hl = pr.get("len", 16) / 2
+        a = (cx - px * hl, cy - py * hl)
+        b = (cx + px * hl, cy + py * hl)
+        d.line([_s(a), _s(b)], fill=c, width=int(pr.get("w", 4) * SS))
+        if pr.get("style", "db") == "rope":
+            for q in (a, b):
+                x, y = _s(q)
+                r = 3.2 * SS
+                d.ellipse([x - r, y - r, x + r, y + r], fill=COLORS[pr.get("ce", "plate")])
+        else:
+            dl = pr.get("disc", 12) / 2
+            for q in (a, b):
+                d.line([_s((q[0] - fx * dl, q[1] - fy * dl)), _s((q[0] + fx * dl, q[1] + fy * dl))],
+                       fill=COLORS[pr.get("ce", "plate")], width=int(4.5 * SS))
     elif t == "poly":
         d.polygon([_s(_pt(p, J)) for p in pr["pts"]], fill=c)
 

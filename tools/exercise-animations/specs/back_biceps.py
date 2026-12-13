@@ -1,4 +1,4 @@
-# Espalda y bíceps. Vista lateral (mirando a la derecha) salvo reverse-pec-deck, face-pull y dumbbell-shrug (frontal).
+# Espalda y bíceps. Vista lateral (mirando a la derecha) salvo reverse-pec-deck y dumbbell-shrug (frontal).
 # Convenciones: pies/manos fijos con IK (ft/hd); en los curls la mano NO está fija a nada (el peso viaja con ella),
 # así que el brazo usa ángulos absolutos con el codo pegado al costado: el antebrazo describe un arco real.
 FLOOR = 214
@@ -27,35 +27,38 @@ SPECS = {
             {"t": "rect", "x": 196, "y": 57, "w": 10, "h": 157, "c": "bench"},       # torre (alta lo justo para quedar en cuadro)
             {"t": "rect", "x": 118, "y": 57, "w": 88, "h": 8, "c": "bench"},        # viga superior
             {"t": "circle", "at": (121, 70), "r": 5, "c": "plate", "fill": False},   # polea
-            {"t": "line", "a": (121, 75), "b": "hand", "w": 2, "c": "prop"},        # cable a la barra
+            {"t": "line", "a": (121, 75), "b": "hand", "w": 2, "c": "prop"},        # cable de la polea a la barra
             {"t": "rect", "x": 82, "y": 185, "w": 50, "h": 8, "c": "bench"},        # asiento
             {"t": "rect", "x": 104, "y": 193, "w": 6, "h": 21, "c": "bench"},
             {"t": "rect", "x": 124, "y": 163, "w": 24, "h": 7, "c": "bench", "r": 3},  # rodillera sobre muslos
             {"t": "line", "a": (146, 166), "b": (198, 142), "w": 5, "c": "bench"},     # brazo de la rodillera hasta la torre
-            _hbar(15, 4),
-            {"t": "line", "a": ("hand", -15, 0), "b": ("hand", -15, 5), "w": 3, "c": "prop", "front": True},
-            {"t": "line", "a": ("hand", 15, 0), "b": ("hand", 15, 5), "w": 3, "c": "prop", "front": True},
+            # barra vista de punta (lateral): disco macizo en la mano; el cable llega desde la polea
+            {"t": "circle", "at": "hand", "r": 5, "c": "prop", "front": True},
         ],
     },
 
-    # Remo en máquina con apoyo de pecho: pecho contra el cojín, manos en las asas al frente, codos atrás.
+    # Remo en máquina con apoyo de pecho: sentado, torso inclinado ~16 grados con el pecho contra el cojín
+    # inclinado, pies en la plataforma; las manos van de las asas (delante) hacia las costillas con los codos
+    # atrás (agarre neutro, codos algo abiertos), sin despegar el pecho del cojín.
     "chest-supported-machine-row": {
-        "supported": "sentado con el pecho apoyado en la máquina",
+        "supported": "sentado con el pecho apoyado en el cojín y los pies en la plataforma",
         "keys": [
-            dict(root=(96, 177), torso=14, ft=(132, 212), ft_f=(138, 212), kb=1, kb_f=1,
-                 uarm=65, farm=85, uarm_f=69, farm_f=88),
-            dict(root=(96, 177), torso=14, ft=(132, 212), ft_f=(138, 212), kb=1, kb_f=1,
-                 uarm=22, farm=84, uarm_f=26, farm_f=86),
-            dict(root=(96, 177), torso=14, ft=(132, 212), ft_f=(138, 212), kb=1, kb_f=1,
-                 uarm=-20, farm=80, uarm_f=-16, farm_f=82),
+            dict(root=(92, 177), torso=16, ft=(136, 206), ft_f=(142, 206), foot=80, kb=1, kb_f=1,
+                 hd=(146, 152), hd_f=(148, 152), eb=-1, eb_f=-1),
+            dict(root=(92, 177), torso=16, ft=(136, 206), ft_f=(142, 206), foot=80, kb=1, kb_f=1,
+                 hd=(126, 152), hd_f=(128, 152), eb=-1, eb_f=-1),
+            dict(root=(92, 177), torso=16, ft=(136, 206), ft_f=(142, 206), foot=80, kb=1, kb_f=1,
+                 hd=(108, 153), hd_f=(110, 153), eb=-1, eb_f=-1),
         ],
         "props": [
-            {"t": "rect", "x": 72, "y": 185, "w": 46, "h": 8, "c": "bench"},           # asiento
-            {"t": "rect", "x": 94, "y": 193, "w": 6, "h": 21, "c": "bench"},
-            {"t": "rect", "x": 118, "y": 100, "w": 10, "h": 48, "c": "bench", "r": 5}, # cojín de pecho (separado del torso)
-            {"t": "rect", "x": 134, "y": 140, "w": 8, "h": 74, "c": "bench"},          # columna
-            {"t": "rect", "x": 150, "y": 205, "w": 40, "h": 9, "c": "bench"},          # base
-            {"t": "line", "a": ("hand", 0, -9), "b": ("hand", 0, 9), "w": 4, "c": "prop", "front": True},  # asa vista de lado
+            {"t": "rect", "x": 70, "y": 185, "w": 44, "h": 8, "c": "bench"},           # asiento
+            {"t": "rect", "x": 90, "y": 193, "w": 6, "h": 21, "c": "bench"},
+            {"t": "poly", "pts": [(107, 116), (121, 119), (125, 170), (114, 172)], "c": "bench"},   # cojín de pecho inclinado
+            {"t": "poly", "pts": [(116, 166), (124, 166), (130, 214), (122, 214)], "c": "bench"},   # soporte del cojín
+            {"t": "rect", "x": 126, "y": 207, "w": 36, "h": 7, "c": "bench"},          # plataforma de pies
+            {"t": "line", "a": (162, 152), "b": "hand", "w": 4, "c": "bench"},         # brazo de la máquina a las asas
+            {"t": "rect", "x": 158, "y": 140, "w": 10, "h": 74, "c": "bench"},         # columna del pivote
+            {"t": "circle", "at": "hand", "r": 3.5, "c": "prop", "front": True},       # asa vista de punta
         ],
     },
 
@@ -120,18 +123,26 @@ SPECS = {
         ],
     },
 
-    # Face pull (frontal): polea a la altura de la cara; arranca con brazos al frente y tira la cuerda hacia la
-    # cara abriendo los codos altos (a la altura de los hombros) y dejando las manos junto a las orejas.
+    # Face pull (lateral): de pie frente a la polea alta a la altura de la cara, cuerda tensa de la polea a las
+    # manos; tira hacia la cara con los codos altos y abiertos (a la altura de los hombros), manos junto a las
+    # orejas (rotación externa al final: antebrazos hacia arriba).
     "face-pull": {
-        "view": "front",
         "keys": [
-            dict(hip_y=148, th=3, sn=3, ua=70, fa=80),
-            dict(hip_y=148, th=3, sn=3, ua=105, fa=245),
+            dict(root=(110, 148), torso=-3, ft=(118, 212), ft_f=(110, 212), kb=1, kb_f=1,
+                 hd=(156, 98), hd_f=(158, 98), eb=-1, eb_f=-1),
+            dict(root=(110, 148), torso=-4, ft=(118, 212), ft_f=(110, 212), kb=1, kb_f=1,
+                 hd=(134, 96), hd_f=(136, 96), eb=-1, eb_f=-1),
+            dict(root=(110, 148), torso=-5, ft=(118, 212), ft_f=(110, 212), kb=1, kb_f=1,
+                 hd=(114, 95), hd_f=(116, 95), eb=-1, eb_f=-1),
+            dict(root=(110, 148), torso=-6, ft=(118, 212), ft_f=(110, 212), kb=1, kb_f=1,
+                 hd=(101, 93), hd_f=(103, 93), eb=-1, eb_f=-1),
         ],
         "props": [
-            # extremos de la cuerda en las manos (la polea queda delante de la cámara: no se dibuja)
-            {"t": "circle", "at": "hand_r", "r": 4, "c": "prop", "front": True},
-            {"t": "circle", "at": "hand_l", "r": 4, "c": "prop", "front": True},
+            {"t": "rect", "x": 194, "y": 52, "w": 10, "h": 162, "c": "bench"},       # torre
+            {"t": "rect", "x": 184, "y": 84, "w": 20, "h": 8, "c": "bench"},         # carro de la polea
+            {"t": "circle", "at": (186, 91), "r": 5, "c": "plate", "fill": False},   # polea a la altura de la cara
+            {"t": "line", "a": (186, 91), "b": "hand", "w": 2, "c": "prop"},         # cuerda tensa polea -> manos
+            {"t": "circle", "at": "hand", "r": 3.2, "c": "prop", "front": True},     # extremo de la cuerda
         ],
     },
 
@@ -188,20 +199,18 @@ SPECS = {
         ],
     },
 
-    # Curl martillo (agarre neutro): se alterna brazo a brazo. La mancuerna se ve con el mango hacia
-    # adelante/atrás (palma hacia el cuerpo), con discos en los extremos.
+    # Curl martillo (agarre neutro): se alterna brazo a brazo. El mango va en el plano sagital, perpendicular al
+    # antebrazo, y la mancuerna ROTA con el antebrazo (horizontal abajo, vertical con el antebrazo horizontal).
     "hammer-curl": {
         "keys": [
             dict(root=(116, 148), torso=0, uarm=16, farm=152, uarm_f=4, farm_f=8, **STAND),
             dict(root=(116, 148), torso=0, uarm=4, farm=8, uarm_f=16, farm_f=152, **STAND),
         ],
         "props": [
-            {"t": "line", "a": ("hand", -9, 0), "b": ("hand", 9, 0), "w": 4, "c": "prop", "front": True},
-            {"t": "circle", "at": ("hand", -9, 0), "r": 5, "c": "plate", "front": True},
-            {"t": "circle", "at": ("hand", 9, 0), "r": 5, "c": "plate", "front": True},
-            {"t": "line", "a": ("hand_f", -9, 0), "b": ("hand_f", 9, 0), "w": 4, "c": "prop"},
-            {"t": "circle", "at": ("hand_f", -9, 0), "r": 5, "c": "plate"},
-            {"t": "circle", "at": ("hand_f", 9, 0), "r": 5, "c": "plate"},
+            # agarre neutro: el mango es perpendicular al antebrazo y rota con él (horizontal con el brazo
+            # colgando, vertical con el antebrazo horizontal); discos de canto en los extremos
+            {"t": "dbrot", "at": "hand_f", "fore": "elbow_f", "c": "prop"},
+            {"t": "dbrot", "at": "hand", "fore": "elbow", "c": "prop", "front": True},
         ],
     },
 

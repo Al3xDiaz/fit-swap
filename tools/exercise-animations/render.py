@@ -4,7 +4,7 @@ Genera DIR/<slug>.gif y una hoja de contacto DIR/_contact_<spec>.png (primer y Ã
 import importlib.util, sys, pathlib
 from PIL import Image
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-import engine, engine_front
+import engine, engine_front, engine_top
 
 args = [a for a in sys.argv[1:]]
 out = pathlib.Path("out")
@@ -18,7 +18,7 @@ sheet = []
 for slug, s in mod.SPECS.items():
     if only and slug not in only:
         continue
-    eng = engine_front if s.get("view") == "front" else engine
+    eng = {"front": engine_front, "top": engine_top}.get(s.get("view"), engine)
     frames, dur = eng.render(s)
     engine.save_gif(frames, dur, out / f"{slug}.gif")
     keys = s["keys"]

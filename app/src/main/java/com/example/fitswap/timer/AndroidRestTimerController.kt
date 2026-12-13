@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 const val EXTRA_TOTAL_SECONDS = "totalSeconds"
+const val EXTRA_BETWEEN_EXERCISES = "betweenExercises"
 
 /**
  * Implementación real de [RestTimer]: arrancar el descanso acá arranca [RestTimerService] (para
@@ -24,9 +25,14 @@ class AndroidRestTimerController @Inject constructor(
     private val _remainingSeconds = MutableStateFlow<Int?>(null)
     override val remainingSeconds: StateFlow<Int?> = _remainingSeconds.asStateFlow()
 
-    override fun start(totalSeconds: Int) {
+    override fun start(totalSeconds: Int) = launch(totalSeconds, betweenExercises = false)
+
+    override fun startBetweenExercises(totalSeconds: Int) = launch(totalSeconds, betweenExercises = true)
+
+    private fun launch(totalSeconds: Int, betweenExercises: Boolean) {
         val intent = Intent(context, RestTimerService::class.java)
             .putExtra(EXTRA_TOTAL_SECONDS, totalSeconds)
+            .putExtra(EXTRA_BETWEEN_EXERCISES, betweenExercises)
         ContextCompat.startForegroundService(context, intent)
     }
 

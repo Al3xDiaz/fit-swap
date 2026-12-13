@@ -12,4 +12,8 @@ interface ExerciseProgressionDao {
 
     @Upsert
     suspend fun put(entity: ExerciseProgressionEntity)
+
+    /** Borra las decisiones de progresión (subir/igual/bajar). */
+    @Query("DELETE FROM exercise_progression")
+    suspend fun clearAll()
 }

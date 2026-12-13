@@ -27,9 +27,10 @@ def on_torso(hip, t, along, out):
 # juntas por el respaldo; los pies quedan fijos en la plataforma y las rodillas se doblan solas.
 HK_T = -40
 HK_U = (math.sin(math.radians(HK_T)), -math.cos(math.radians(HK_T)))      # sube por el respaldo (izq-arriba)
-HK_ANK = (152, 200)
-HK_TOP = (110, 152)
-HK_BOT = (HK_TOP[0] - 23 * HK_U[0], HK_TOP[1] - 23 * HK_U[1])
+# Pies un poco adelante y ALTOS en la plataforma (más glúteo/isquios, sentadilla más profunda), a ancho de hombros.
+HK_ANK = (162, 192)
+HK_TOP = (112, 150)
+HK_BOT = (HK_TOP[0] - 30 * HK_U[0], HK_TOP[1] - 30 * HK_U[1])   # rodilla ~115° de flexión (>90°), talón apoyado
 
 
 def hk_pose(hip):
@@ -50,7 +51,7 @@ def hk_props():
     d = (math.cos(math.radians(40)), -math.sin(math.radians(40)))
     nrm = (-math.sin(math.radians(40)), -math.cos(math.radians(40)))
     s0 = (HK_ANK[0] - 6 * nrm[0], HK_ANK[1] - 6 * nrm[1])
-    pl = [(s0[0] - 22 * d[0], s0[1] - 22 * d[1]), (s0[0] + 34 * d[0], s0[1] + 34 * d[1])]
+    pl = [(s0[0] - 28 * d[0], s0[1] - 28 * d[1]), (s0[0] + 26 * d[0], s0[1] + 26 * d[1])]
     plate = [pl[0], pl[1], (pl[1][0] - 8 * nrm[0], pl[1][1] - 8 * nrm[1]), (pl[0][0] - 8 * nrm[0], pl[0][1] - 8 * nrm[1])]
     leg_a = (pl[0][0] - 4 * nrm[0], pl[0][1] - 4 * nrm[1])
     return [
@@ -279,14 +280,16 @@ SPECS = {
         "supported": "sentado en la máquina",
         "keys": [cr(-4, 0), cr(23, 7), cr(50, 14)],
         "props": [
-            {"t": "rect", "x": 66, "y": 178, "w": 70, "h": 9, "c": "bench", "r": 3},
+            {"t": "rect", "x": 66, "y": 178, "w": 70, "h": 9, "c": "bench", "r": 3},          # asiento fijo (pivote en la cadera)
             {"t": "rect", "x": 94, "y": 187, "w": 8, "h": 27, "c": "bench"},
-            {"t": "rect", "x": 66, "y": 116, "w": 10, "h": 64, "c": "bench", "r": 4},
-            {"t": "rect", "x": 150, "y": 118, "w": 9, "h": 82, "c": "bench", "r": 3},            # columna del eje
             {"t": "rect", "x": 138, "y": 200, "w": 30, "h": 14, "c": "bench"},                  # base / apoyapiés
-            {"t": "line", "a": "hand", "b": (154, 122), "w": 5, "c": "bench",
-             "ok": "palanca rígida del asa hasta el eje fijo de la máquina"},
-            {"t": "circle", "at": (154, 122), "r": 6, "c": "bench"},
+            # conjunto respaldo + soporte de agarre: rota SOLIDARIO con el torso alrededor de la cadera
+            {"t": "poly", "pts": [("hip", -10, -6), ("shoulder", -10, -6), ("shoulder", -16, -10), ("hip", -16, -10)], "c": "bench"},
+            {"t": "line", "a": ("shoulder", -13, -8), "b": "hand", "w": 5, "c": "bench",
+             "ok": "soporte de agarre rígido unido al respaldo que gira con el torso"},
+            {"t": "line", "a": ("hip", -13, -8), "b": ("hip", 0, 8), "w": 5, "c": "bench",
+             "ok": "brazo del pivote del respaldo, fijo en la cadera/asiento"},
+            {"t": "circle", "at": ("hip", 0, 8), "r": 5, "c": "bench"},                          # pivote fijo en el asiento
             {"t": "circle", "at": "hand", "r": 4.5, "c": "prop", "front": True},             # asa agarrada
         ],
     },

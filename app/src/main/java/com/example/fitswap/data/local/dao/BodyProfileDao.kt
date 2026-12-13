@@ -15,4 +15,8 @@ interface BodyProfileDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(profile: BodyProfileEntity)
+
+    /** Borra el perfil corporal (sexo/altura). */
+    @Query("DELETE FROM body_profile")
+    suspend fun clearAll()
 }

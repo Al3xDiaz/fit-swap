@@ -20,4 +20,8 @@ interface GalleryDao {
 
     @Query("DELETE FROM gallery_items WHERE exerciseId = :exerciseId")
     suspend fun deleteAllForExercise(exerciseId: String)
+
+    /** Borra toda la galería propia del usuario (fotos/videos). */
+    @Query("DELETE FROM gallery_items")
+    suspend fun clearAll()
 }

@@ -49,19 +49,19 @@ SPECS = {
         ],
     },
 
-    # Remo con barra: bisagra de cadera ~45 grados, espalda recta, pies fijos; la barra va de las rodillas
-    # hacia el abdomen con los codos hacia atrás.
+    # Remo con barra: bisagra de cadera ~50 grados, rodillas apenas flexionadas, espalda recta, pies fijos; la barra
+    # parte colgando casi a la altura de las espinillas y sube hasta el abdomen con los codos hacia atrás.
     "barbell-row": {
         "keys": [
-            dict(root=(92, 150), torso=45, head=-22, ft=(114, 212), ft_f=(120, 212), kb=1, kb_f=1,
-                 hd=(124, 164), hd_f=(126, 164), eb=-1, eb_f=-1),
-            dict(root=(92, 150), torso=45, head=-22, ft=(114, 212), ft_f=(120, 212), kb=1, kb_f=1,
-                 hd=(118, 154), hd_f=(120, 154), eb=-1, eb_f=-1),
-            dict(root=(92, 150), torso=45, head=-22, ft=(114, 212), ft_f=(120, 212), kb=1, kb_f=1,
-                 hd=(112, 145), hd_f=(114, 145), eb=-1, eb_f=-1),
+            dict(root=(84, 152), torso=50, head=-22, ft=(110, 212), ft_f=(116, 212), kb=1, kb_f=1,
+                 hd=(118, 172), hd_f=(120, 172), eb=-1, eb_f=-1),
+            dict(root=(84, 152), torso=50, head=-22, ft=(110, 212), ft_f=(116, 212), kb=1, kb_f=1,
+                 hd=(111, 156), hd_f=(113, 156), eb=-1, eb_f=-1),
+            dict(root=(84, 152), torso=50, head=-22, ft=(110, 212), ft_f=(116, 212), kb=1, kb_f=1,
+                 hd=(103, 140), hd_f=(105, 140), eb=-1, eb_f=-1),
         ],
         "props": [
-            {"t": "circle", "at": ("hand", 0, 0), "r": 13, "c": "plate"},
+            {"t": "circle", "at": ("hand", 0, 0), "r": 16, "c": "plate"},
             {"t": "circle", "at": ("hand", 0, 0), "r": 4, "c": "bench"},
             {"t": "line", "a": ("hand", -2, 0), "b": ("hand", 2, 0), "w": 5, "c": "prop", "front": True},
         ],
@@ -78,8 +78,8 @@ SPECS = {
             {"t": "rect", "x": 186, "y": 190, "w": 10, "h": 24, "c": "bench"},
             {"t": "circle", "at": (191, 200), "r": 6, "c": "plate", "fill": False},
             {"t": "line", "a": (191, 200), "b": ("hand", 0, 0), "w": 2, "c": "prop"},
-            {"t": "line", "a": ("hand", 0, -7), "b": ("hand", 0, 6), "w": 4, "c": "prop", "front": True},   # cuerda, extremo vertical
-            {"t": "circle", "at": ("hand", 0, 7), "r": 3, "c": "plate", "front": True},
+            # cuerda en agarre neutro: tramo perpendicular al antebrazo, rota con él, extremos (nudos) a ambos lados de la mano
+            {"t": "dbrot", "at": "hand", "fore": "elbow", "style": "rope", "len": 16, "w": 3.5, "c": "prop", "front": True},
         ],
     },
 
@@ -117,26 +117,28 @@ SPECS = {
         ],
     },
 
-    # Curl de bíceps en máquina (predicador): sentado, brazos sobre el cojín inclinado, codos fijos;
-    # sólo los antebrazos suben hacia los hombros.
+    # Curl de bíceps en máquina (posición neutra): sentado con la espalda en el respaldo, el brazo cuelga VERTICAL
+    # junto al torso (codo pegado al costado, sin inclinación) y sólo el antebrazo sube en arco, con la mano en el
+    # asa de la palanca que pivota a la altura del codo.
     "machine-bicep-curl": {
-        "supported": "sentado en la máquina con los brazos sobre el cojín",
+        "supported": "sentado en la máquina con la espalda en el respaldo",
         "keys": [
             dict(root=(100, 177), torso=0, ft=(140, 212), ft_f=(146, 212), kb=1, kb_f=1,
-                 uarm=50, farm=62, uarm_f=52, farm_f=64),
+                 uarm=0, farm=72, uarm_f=0, farm_f=76),
             dict(root=(100, 177), torso=0, ft=(140, 212), ft_f=(146, 212), kb=1, kb_f=1,
-                 uarm=50, farm=112, uarm_f=52, farm_f=114),
+                 uarm=0, farm=112, uarm_f=0, farm_f=116),
             dict(root=(100, 177), torso=0, ft=(140, 212), ft_f=(146, 212), kb=1, kb_f=1,
-                 uarm=50, farm=166, uarm_f=52, farm_f=168),
+                 uarm=0, farm=152, uarm_f=0, farm_f=156),
         ],
         "props": [
             {"t": "rect", "x": 80, "y": 185, "w": 50, "h": 8, "c": "bench"},        # asiento
             {"t": "rect", "x": 100, "y": 193, "w": 6, "h": 21, "c": "bench"},
-            {"t": "rect", "x": 90, "y": 104, "w": 6, "h": 82, "c": "bench", "r": 3},  # respaldo
-            {"t": "poly", "pts": [(107, 136), (110, 133), (136, 156), (131, 163)], "c": "bench"},   # cojín predicador
-            {"t": "rect", "x": 130, "y": 160, "w": 6, "h": 54, "c": "bench"},       # columna
+            {"t": "rect", "x": 88, "y": 104, "w": 6, "h": 82, "c": "bench", "r": 3},  # respaldo vertical
+            {"t": "rect", "x": 136, "y": 150, "w": 8, "h": 64, "c": "bench"},       # columna con el pivote a la altura del codo
+            {"t": "circle", "at": (100, 159), "r": 5, "c": "bench", "fill": False},  # eje de la palanca (junto al codo)
+            {"t": "line", "a": (100, 159), "b": "hand", "w": 3, "c": "bench"},      # palanca que gira con el antebrazo
             {"t": "rect", "x": 120, "y": 208, "w": 40, "h": 6, "c": "bench"},       # base
-            {"t": "line", "a": ("hand", 0, -8), "b": ("hand", 0, 8), "w": 4, "c": "prop", "front": True},  # asa
+            {"t": "circle", "at": "hand", "r": 3.5, "c": "prop", "front": True},    # asa vista de punta
         ],
     },
 }
