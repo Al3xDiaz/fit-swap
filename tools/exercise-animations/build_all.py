@@ -1,0 +1,23 @@
+"""Genera todos los GIF de la app: python3 -I build_all.py <carpeta de salida> [--routine routine-ppl-x2.json exercises.json]
+Orden de specs (los últimos pisan a los primeros): chest_shoulders_triceps, back_biceps, legs_core, front_view."""
+import importlib.util, json, pathlib, sys
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import engine, engine_front
+
+here = pathlib.Path(__file__).parent
+out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
+specs = {}
+for name in ["chest_shoulders_triceps", "back_biceps", "legs_core", "front_view", "fixes"]:
+    spec = importlib.util.spec_from_file_location(name, here / "specs" / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+    specs.update(mod.SPECS)
+for slug, s in specs.items():
+    eng = engine_front if s.get("view") == "front" else engine
+    frames, dur = eng.render(s)
+    eng.save_gif(frames, dur, out / f"{slug}.gif")
+print(len(specs), "animaciones,", sum(p.stat().st_size for p in out.glob("*.gif")) // 1024, "KB en total")
+if "--routine" in sys.argv:
+    i = sys.argv.index("--routine"); r = json.load(open(sys.argv[i + 1], encoding="utf-8")); ex = json.load(open(sys.argv[i + 2], encoding="utf-8"))
+    slug = {e["id"]: e["slug"] for e in ex}
+    used = {slug[b["exerciseId"]] for d in r["days"] for b in d["blocks"] if b["type"] == "exercise"}
+    print("faltan para la rutina:", sorted(used - set(specs)) or "ninguno", "| sobran:", sorted(set(specs) - used) or "ninguno")

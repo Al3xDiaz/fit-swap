@@ -42,8 +42,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import coil.compose.SubcomposeAsyncImage
-import androidx.compose.material3.CircularProgressIndicator
 import com.example.fitswap.domain.model.Exercise
 
 /** Una acción rápida: botón circular con ícono y una etiqueta corta debajo. */
@@ -113,7 +111,7 @@ fun ExerciseQuickActions(
 }
 
 /** Abre solo enlaces https (los enlaces vienen de un asset, pero no se confía en el esquema). */
-private fun openHttps(uriHandler: androidx.compose.ui.platform.UriHandler, url: String) {
+internal fun openHttps(uriHandler: androidx.compose.ui.platform.UriHandler, url: String) {
     if (!url.startsWith("https://")) return
     // Sin navegador instalado openUri lanza ActivityNotFoundException.
     runCatching { uriHandler.openUri(url) }
@@ -137,72 +135,7 @@ fun TechniqueDialog(exercise: Exercise, onDismiss: () -> Unit) {
             ) {
                 exercise.notes?.let { Text("Indicaciones: $it", style = MaterialTheme.typography.bodyMedium) }
 
-                val media = exercise.media
-                if (media != null && media.images.isNotEmpty()) {
-                    if (media.isApproximate) {
-                        Text(
-                            "Imagen de una variante cercana (otro equipo o posición), no del ejercicio exacto.",
-                            style = MaterialTheme.typography.labelMedium,
-                        )
-                    }
-                    media.images.forEach { image ->
-                        Surface(
-                            color = MaterialTheme.colorScheme.surfaceVariant,
-                            shape = MaterialTheme.shapes.medium,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                        ) {
-                            Column {
-                                Box(Modifier.fillMaxWidth().heightIn(min = 160.dp, max = 260.dp)) {
-                                    SubcomposeAsyncImage(
-                                        model = image.url,
-                                        contentDescription = "Demostración de ${exercise.name}",
-                                        contentScale = ContentScale.Fit,
-                                        modifier = Modifier.fillMaxWidth().heightIn(min = 160.dp, max = 260.dp),
-                                        loading = { Box(Modifier.fillMaxWidth().heightIn(min = 160.dp), Alignment.Center) { CircularProgressIndicator() } },
-                                        error = {
-                                            Box(Modifier.fillMaxWidth().heightIn(min = 160.dp), Alignment.Center) {
-                                                Text(
-                                                    "No se pudo cargar la imagen (¿sin conexión?)",
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    textAlign = TextAlign.Center,
-                                                    modifier = Modifier.padding(16.dp),
-                                                )
-                                            }
-                                        },
-                                    )
-                                }
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                ) {
-                                    Text(
-                                        text = "Imagen: ${image.author} (wger.de)",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier
-                                            .clickable(role = Role.Button) { openHttps(uriHandler, image.sourceUrl) }
-                                            .heightIn(min = 48.dp)
-                                            .padding(vertical = 8.dp),
-                                    )
-                                    Text(
-                                        text = image.license,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier
-                                            .clickable(role = Role.Button) { openHttps(uriHandler, image.licenseUrl) }
-                                            .heightIn(min = 48.dp)
-                                            .padding(vertical = 8.dp),
-                                    )
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    Text(
-                        "Este ejercicio todavía no tiene imagen con licencia abierta.",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
+                ExerciseDemo(exercise)
             }
         },
         confirmButton = {

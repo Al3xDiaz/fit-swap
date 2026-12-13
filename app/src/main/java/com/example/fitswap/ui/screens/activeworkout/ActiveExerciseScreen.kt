@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.LazyColumn
@@ -68,6 +69,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.example.fitswap.domain.logic.HistorySession
 import com.example.fitswap.domain.model.CardioSession
+import com.example.fitswap.domain.model.Exercise
 import com.example.fitswap.domain.model.ExerciseType
 import com.example.fitswap.domain.model.GalleryItem
 import com.example.fitswap.domain.model.PlannedSet
@@ -211,7 +213,7 @@ fun ActiveExerciseScreen(
                             )
                         }
 
-                        1 -> GalleryTab(galleryItems = uiState.galleryItems)
+                        1 -> GalleryTab(exercise = uiState.exercise, galleryItems = uiState.galleryItems)
 
                         else -> if (uiState.exerciseType == ExerciseType.CARDIO) {
                             CardioHistoryTab(sessions = uiState.cardioSessions)
@@ -605,28 +607,29 @@ private fun CardioTab(
 /** Solo lectura: el alta/baja de fotos y videos se hace desde la pantalla de editar ejercicio
  * (`ExerciseFormScreen`) — acá solo se ven y se aplican al entrenamiento en curso. */
 @Composable
-private fun GalleryTab(galleryItems: List<GalleryItem>) {
-    if (galleryItems.isEmpty()) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(24.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text("Sin fotos ni videos todavía", style = MaterialTheme.typography.bodyLarge)
+private fun GalleryTab(exercise: Exercise?, galleryItems: List<GalleryItem>) {
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(96.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+            .testTag("galleryGrid"),
+    ) {
+        // Demostración del ejercicio (animación propia o imágenes abiertas) siempre arriba.
+        if (exercise != null) {
+            item(span = { GridItemSpan(maxLineSpan) }) { ExerciseDemo(exercise) }
         }
-    } else {
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(96.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp)
-                .testTag("galleryGrid"),
-        ) {
-            items(galleryItems, key = { it.id }) { item -> GalleryTile(item) }
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Text(
+                if (galleryItems.isEmpty()) "Tus fotos y videos: sin fotos ni videos todavía"
+                else "Tus fotos y videos",
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.padding(top = 8.dp),
+            )
         }
+        items(galleryItems, key = { it.id }) { item -> GalleryTile(item) }
     }
 }
 

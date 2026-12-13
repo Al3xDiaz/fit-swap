@@ -128,6 +128,18 @@ class CatalogContractTest {
     }
 
     @Test
+    fun `every strength exercise of the routine has its own animation`() {
+        val animations = File("src/main/assets/exercises")
+        val missing = data.routine.days.flatMap { it.exercises }
+            .map { it.exercise }
+            .filter { it.type == ExerciseType.STRENGTH }
+            .filter { !File(animations, "${it.slug}.gif").isFile }
+            .map { it.id }
+            .distinct()
+        assertTrue(missing.isEmpty(), "faltan animaciones para: $missing")
+    }
+
+    @Test
     fun `rest label formatting`() {
         assertEquals("45 s", CatalogParser.restLabel(45))
         assertEquals("2 min", CatalogParser.restLabel(120))
