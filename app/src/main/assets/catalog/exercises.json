@@ -2705,5 +2705,117 @@
   "scoresSource": "author-heuristic",
   "repUnit": "reps",
   "media": null
+ },
+ {
+  "id": 65,
+  "slug": "hip-circle-standing",
+  "name": "Círculo de cadera de pie",
+  "type": "mobility",
+  "equipment": [
+   "bodyweight"
+  ],
+  "accessories": [],
+  "primaryMuscles": [],
+  "secondaryMuscles": [],
+  "repRange": [],
+  "alternatives": [],
+  "notes": "De pie sobre una pierna, con la mano en una pared si hace falta. Sube la rodilla al frente, ábrela hacia el lado como \"abrir una puerta\" y baja el pie despacio, sin mover el tronco. Error común: inclinar el torso o girar la pelvis para compensar.",
+  "repUnit": "reps"
+ },
+ {
+  "id": 66,
+  "slug": "leg-swing-side",
+  "name": "Balanceo lateral de pierna",
+  "type": "mobility",
+  "equipment": [
+   "bodyweight"
+  ],
+  "accessories": [],
+  "primaryMuscles": [],
+  "secondaryMuscles": [],
+  "repRange": [],
+  "alternatives": [],
+  "notes": "De pie, con una mano en la pared y la pierna de apoyo firme. Balancea la otra pierna casi recta de lado a lado, cruzando por delante del cuerpo y abriendo hacia afuera, con control; repite con la otra pierna. Error común: inclinar el tronco o balancear tan fuerte que se pierde el control.",
+  "repUnit": "reps"
+ },
+ {
+  "id": 67,
+  "slug": "half-kneeling-hip-rock",
+  "name": "Balanceo de cadera en media rodilla",
+  "type": "mobility",
+  "equipment": [
+   "bodyweight"
+  ],
+  "accessories": [],
+  "primaryMuscles": [],
+  "secondaryMuscles": [],
+  "repRange": [],
+  "alternatives": [],
+  "notes": "Una rodilla en el suelo sobre una esterilla y el otro pie apoyado delante, con las manos sobre el muslo. Lleva la cadera adelante inclinando el torso y vuelve atrás, sintiendo el estiramiento en el flexor de la cadera trasera. Error común: arquear la zona lumbar en lugar de adelantar la cadera.",
+  "repUnit": "reps"
+ },
+ {
+  "id": 68,
+  "slug": "bodyweight-squat",
+  "name": "Sentadilla sin peso (movilidad)",
+  "type": "mobility",
+  "equipment": [
+   "bodyweight"
+  ],
+  "accessories": [],
+  "primaryMuscles": [],
+  "secondaryMuscles": [],
+  "repRange": [],
+  "alternatives": [],
+  "notes": "De pie, pies al ancho de los hombros y manos al frente como contrapeso. Baja con la espalda recta hasta que los muslos queden paralelos o más abajo, con los talones apoyados, y sube empujando el suelo. Error común: levantar los talones o redondear la espalda.",
+  "repUnit": "reps"
+ },
+ {
+  "id": 69,
+  "slug": "arm-circles",
+  "name": "Círculos de brazos",
+  "type": "mobility",
+  "equipment": [
+   "bodyweight"
+  ],
+  "accessories": [],
+  "primaryMuscles": [],
+  "secondaryMuscles": [],
+  "repRange": [],
+  "alternatives": [],
+  "notes": "De pie, con los brazos extendidos a los lados a la altura de los hombros. Traza círculos pequeños que crecen poco a poco y luego repite en sentido contrario. Error común: encoger los hombros o doblar los codos.",
+  "repUnit": "reps"
+ },
+ {
+  "id": 70,
+  "slug": "thoracic-rotation",
+  "name": "Rotación torácica",
+  "type": "mobility",
+  "equipment": [
+   "bodyweight"
+  ],
+  "accessories": [],
+  "primaryMuscles": [],
+  "secondaryMuscles": [],
+  "repRange": [],
+  "alternatives": [],
+  "notes": "De pie, con los brazos cruzados sobre el pecho y la pelvis y los pies quietos. Gira el pecho y los hombros hacia un lado y luego hacia el otro, mirando hacia donde giras. Error común: girar desde la cadera o las rodillas en vez del torso.",
+  "repUnit": "reps"
+ },
+ {
+  "id": 71,
+  "slug": "scapular-retraction",
+  "name": "Retracción escapular",
+  "type": "mobility",
+  "equipment": [
+   "bodyweight"
+  ],
+  "accessories": [],
+  "primaryMuscles": [],
+  "secondaryMuscles": [],
+  "repRange": [],
+  "alternatives": [],
+  "notes": "De pie, con los brazos estirados al frente. Lleva los codos atrás juntando los omóplatos, aguanta 2 s y vuelve despacio. Error común: encoger los hombros hacia las orejas o arquear la espalda.",
+  "repUnit": "reps"
  }
 ]

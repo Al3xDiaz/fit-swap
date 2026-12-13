@@ -11,6 +11,7 @@ import com.example.fitswap.data.local.entity.LoggedSetEntity
 import com.example.fitswap.data.local.entity.toEntities
 import com.example.fitswap.data.local.entity.toEntity
 import com.example.fitswap.domain.model.Exercise
+import com.example.fitswap.domain.model.ExerciseType
 import com.example.fitswap.domain.model.HistoryPoint
 import com.example.fitswap.domain.model.Routine
 import com.example.fitswap.domain.model.RoutineDay
@@ -112,5 +113,39 @@ class RoomRoutineResetRepositoryTest {
         assertEquals(2, database.routineDao().getExercisesForDay("ppl-sat").size)
         assertNotNull(database.exerciseDao().getExercise("bulgara"))
         assertNull(database.routineDao().getRoutine("otra"))
+    }
+
+    @Test
+    fun reaplicarAgregaElBloqueDeMovilidadConSuDosisSinBorrarNada() = runBlocking {
+        val mov1 = Exercise("hip", "Círculo de cadera", "Movilidad", "Peso corporal", type = ExerciseType.MOBILITY, slug = "hip")
+        val mov2 = Exercise("squat", "Sentadilla sin peso", "Movilidad", "Peso corporal", type = ExerciseType.MOBILITY, slug = "squat")
+        // Instalación v4: sin movilidad.
+        install(routine(cardio, press), listOf(cardio, press))
+        database.setDao().insert(LoggedSetEntity("s-press", "ppl-sat-press", SetType.EFFECTIVE, 8, 50.0, date))
+
+        val withMobility = Routine(
+            id = "ppl", name = "PPL", isDefault = true,
+            days = listOf(
+                RoutineDay(
+                    "ppl-sat", "Sábado",
+                    listOf(
+                        slot("ppl-sat", cardio),
+                        slot("ppl-sat", mov1).copy(effectiveSets = 1, effectiveRepsLabel = "6-8 por pierna", restLabel = "—"),
+                        slot("ppl-sat", mov2).copy(effectiveSets = 1, effectiveRepsLabel = "8-10", restLabel = "—"),
+                        slot("ppl-sat", press),
+                    ),
+                    DayOfWeek.SATURDAY,
+                ),
+            ),
+        )
+        val result = RoomRoutineResetRepository(database, Source(CatalogData(5, listOf(cardio, press, mov1, mov2), emptyList(), withMobility)))
+            .resetCatalogRoutine()
+
+        assertEquals(0, result.removedSlots)
+        val slots = database.routineDao().getExercisesForDay("ppl-sat")
+        assertEquals(listOf("ppl-sat-treadmill-warmup", "ppl-sat-hip", "ppl-sat-squat", "ppl-sat-press"), slots.map { it.id })
+        assertEquals("6-8 por pierna", slots[1].effectiveRepsLabel)
+        assertEquals(ExerciseType.MOBILITY, database.exerciseDao().getExercise("hip")!!.type)
+        assertEquals(1, database.setDao().observeLoggedSets("ppl-sat-press", date).first().size)
     }
 }

@@ -71,6 +71,14 @@ fun AboutScreen(onMenuClick: () -> Unit) {
             )
             LinkText("wger.de", WGER_URL, "aboutLinkWger") { openHttps(uriHandler, it) }
             LinkText("Licencia CC BY-SA 3.0", CC_BY_SA_URL, "aboutLinkLicense") { openHttps(uriHandler, it) }
+
+            Text("Sonidos", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Los sonidos de aviso son obra original de FitSwap, generados por la propia app " +
+                    "(sin material de terceros).",
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.testTag("aboutSounds"),
+            )
         }
     }
 }

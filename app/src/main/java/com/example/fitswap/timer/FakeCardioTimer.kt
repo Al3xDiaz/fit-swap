@@ -1,5 +1,6 @@
 package com.example.fitswap.timer
 
+import com.example.fitswap.domain.model.CardioPhase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -11,7 +12,12 @@ class FakeCardioTimer : CardioTimer {
     private val _state = MutableStateFlow(CardioTimerState(CardioTimerStatus.STOPPED, 0))
     override val state: StateFlow<CardioTimerState> = _state.asStateFlow()
 
-    override fun start() {
+    /** Fases con las que se arrancó el último [start] (para verificar en tests). */
+    var startedWithPhases: List<CardioPhase>? = null
+        private set
+
+    override fun start(phases: List<CardioPhase>) {
+        startedWithPhases = phases
         _state.value = CardioTimerState(CardioTimerStatus.RUNNING, 0)
     }
 

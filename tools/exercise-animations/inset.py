@@ -193,6 +193,49 @@ def apply_inset(frames, grip, base=256, margin=3):
     return frames, {"corner": None, "size": 0, "moved": True}
 
 
+def _pip_box(pf, size, label):
+    """Miniatura (size x size): imagen del fotograma del spec auxiliar (recortada al figura, sin la franja del suelo) y
+    debajo una franja con el rotulo."""
+    k = 3
+    strip = max(12, round(size * .17))
+    ih = size - strip
+    W = pf.width
+    cw = .87 * W; ch = cw * ih / size
+    x0 = (W - cw) / 2; y0 = .10 * W
+    im = pf.crop((int(x0), int(y0), int(x0 + cw), int(y0 + ch))).resize((size * k, ih * k), Image.LANCZOS)
+    box = Image.new("RGB", (size * k, size * k), BOX)
+    box.paste(im, (0, 0))
+    d = ImageDraw.Draw(box)
+    fs = strip - 3
+    f = _font(fs * k)
+    tw = d.textlength(label, font=f)
+    while tw > (size - 6) * k and fs > 6:
+        fs -= 1; f = _font(fs * k); tw = d.textlength(label, font=f)
+    d.text(((size * k - tw) / 2, (ih + (strip - fs) / 2 - 1) * k), label, font=f, fill=TXT)
+    d.line([(0, ih * k), (size * k, ih * k)], fill=BORDER, width=k)
+    out = box.resize((size, size), Image.LANCZOS)
+    ImageDraw.Draw(out).rectangle([0, 0, size - 1, size - 1], outline=BORDER)
+    return out
+
+
+def apply_pip(frames, pip_frames, label, base=256, margin=3, sizes=(84, 78, 72)):
+    """Picture-in-picture: pega en una esquina la miniatura del spec auxiliar `pip_frames` sincronizada fotograma a
+    fotograma (mismo indice relativo del ciclo). Prueba esquinas sup. der., sup. izq. y tamanos 84/78/72."""
+    W = frames[0].width
+    k = W / base
+    n, m_ = len(frames), len(pip_frames)
+    for corner in ("tr", "tl"):
+        for sz in sizes:
+            s = round(sz * k); m = round(margin * k)
+            x0 = W - s - m if corner == "tr" else m
+            if _free(frames, (x0 - 2, m - 2, x0 + s + 2, m + s + 2)):
+                out = []
+                for i, f in enumerate(frames):
+                    g = f.copy(); g.paste(_pip_box(pip_frames[min(m_ - 1, round(i * m_ / n))], s, label), (x0, m)); out.append(g)
+                return out, {"corner": corner, "size": sz, "moved": (corner, sz) != ("tr", sizes[0])}
+    return frames, {"corner": None, "size": 0, "moved": True}
+
+
 def save_gif(frames, durations, path):
     """Igual que engine.save_gif pero con 32 colores y una muestra de los colores del recuadro, para que no se laven."""
     sw = Image.new("RGB", (frames[0].width, 48), BOX)

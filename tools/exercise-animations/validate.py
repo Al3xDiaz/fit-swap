@@ -41,19 +41,16 @@ def _ang(v):  # dirección de miembros: 0 = abajo, + = adelante
 
 
 def pose_seq(spec, steps=10):
-    keys = spec["keys"]
-    seq = keys + keys[-2::-1] if len(keys) > 1 else keys
+    steps = spec.get("steps", steps)
+    seq = E.key_seq(spec)
+    lerp = {"top": T.lerp_pose, "front": F.lerp_pose}.get(spec.get("view"), E.lerp_pose)
     poses = []
     for i in range(len(seq) - 1):
         for s in range(steps):
-            t = s / steps; t = t * t * (3 - 2 * t)
-            if spec.get("view") == "top":
-                poses.append(T.lerp_pose(seq[i], seq[i + 1], t))
-            elif spec.get("view") == "front":
-                a, b = seq[i], seq[i + 1]
-                poses.append({k: (a.get(k, 0) + (b.get(k, a.get(k, 0)) - a.get(k, 0)) * t) for k in set(a) | set(b)})
-            else:
-                poses.append(E.lerp_pose(seq[i], seq[i + 1], t))
+            t = s / steps
+            if not spec.get("loop"):
+                t = t * t * (3 - 2 * t)
+            poses.append(lerp(seq[i], seq[i + 1], t))
     return poses
 
 
@@ -90,7 +87,10 @@ def check_top(slug, spec):
         # E10 brazos unidos al cuerpo: hombros pegados al tronco, huesos de longitud constante, cabeza sobre el tronco
         for n, sgn in (("l", -1), ("r", 1)):
             sx, sy = J["shoulder_" + n]
-            if abs(sx - (J["shoulder"][0] + sgn * T.SHW)) > 0.5 or abs(sy - J["shoulder"][1]) > 0.5:
+            q_ = {**T.DEFAULTS, **p}; rr = math.radians(q_["rot"]); pv = (q_["cx"], q_["cy"] + 6)
+            ex, ey = sgn * q_["shw"], q_["cy"] + q_["shy"] - pv[1]
+            exp = (pv[0] + ex * math.cos(rr) - ey * math.sin(rr), pv[1] + ex * math.sin(rr) + ey * math.cos(rr))
+            if abs(sx - exp[0]) > 0.5 or abs(sy - exp[1]) > 0.5:
                 errs.append(f"E10 hombro_{n} separado del tronco en fotograma {i}"); break
             ue = math.radians(p.get("ue_" + n, p.get("ue", 0))); fe_ = math.radians(p.get("fe_" + n, p.get("fe", 0)))
             lu = math.dist(J["shoulder_" + n], J["elbow_" + n]) / max(math.cos(ue), 1e-3)
@@ -207,7 +207,7 @@ def load_specs(paths):
 if __name__ == "__main__":
     args = sys.argv[1:]
     here = pathlib.Path(__file__).parent / "specs"
-    order = ["chest_shoulders_triceps", "back_biceps", "legs_core", "new_chest_shoulders", "new_back_arms", "new_legs_core", "top_view"]
+    order = ["chest_shoulders_triceps", "back_biceps", "legs_core", "new_chest_shoulders", "new_back_arms", "new_legs_core", "top_view", "mobility"]
     if args and args[0].endswith(".py"):
         specs = load_specs([args[0]]); only = set(args[1:])
     else:

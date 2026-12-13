@@ -49,7 +49,7 @@ SS = 3                      # supersampling
 BG = (20, 33, 61)           # #14213D
 COLORS = {
     "body": (255, 255, 255), "body_f": (150, 165, 195),
-    "prop": (61, 220, 132), "plate": (61, 220, 132), "bench": (88, 104, 140), "floor": (52, 68, 104),
+    "rope": (150, 240, 192), "prop": (61, 220, 132), "plate": (61, 220, 132), "bench": (88, 104, 140), "floor": (52, 68, 104),
 }
 L = dict(torso=44, neck=6, head_r=10, uarm=26, farm=24, thigh=34, shin=32, foot=9)
 LW = 8                      # grosor de miembros (px mundo)
@@ -242,6 +242,29 @@ def _draw_prop(d, pr, J):
             for q in (a, b):
                 d.line([_s((q[0] - fx * dl, q[1] - fy * dl)), _s((q[0] + fx * dl, q[1] + fy * dl))],
                        fill=COLORS[pr.get("ce", "plate")], width=int(4.5 * SS))
+    elif t == "cablerope":
+        # Cable + cuerda COLINEALES: cable fino de "src" (polea) a un anillo situado "ring" px antes de la mano; de ahi dos
+        # cabos de cuerda (mas gruesos, claros) siguen la MISMA recta, pasan por el punido y acaban "tail" px mas alla en un tope.
+        src = _pt(pr["src"], J); h = _pt(pr.get("at", "hand"), J)
+        vx, vy = src[0] - h[0], src[1] - h[1]
+        n = math.hypot(vx, vy) or 1.0
+        ux, uy = vx / n, vy / n
+        ring = pr.get("ring", 14); tail = pr.get("tail", 10)
+        a = (h[0] + ux * ring, h[1] + uy * ring)
+        b = (h[0] - ux * tail, h[1] - uy * tail)
+        d.line([_s(src), _s(a)], fill=COLORS["prop"], width=int(2 * SS))
+        px, py = -uy, ux
+        spl = pr.get("splay", 2.0)
+        for sg in (-1, 1):
+            e = (b[0] + px * spl * sg, b[1] + py * spl * sg)
+            d.line([_s(a), _s(e)], fill=BG, width=int(6 * SS))
+        for sg in (-1, 1):
+            e = (b[0] + px * spl * sg, b[1] + py * spl * sg)
+            d.line([_s(a), _s(e)], fill=COLORS["rope"], width=int(4 * SS))
+            x, y = _s(e); r = 3.6 * SS
+            d.ellipse([x - r, y - r, x + r, y + r], fill=COLORS["prop"], outline=BG, width=int(1 * SS))
+        x, y = _s(a); r = 3.4 * SS
+        d.ellipse([x - r, y - r, x + r, y + r], fill=BG, outline=COLORS["plate"], width=int(1.6 * SS))
     elif t == "poly":
         d.polygon([_s(_pt(p, J)) for p in pr["pts"]], fill=c)
 
@@ -271,16 +294,26 @@ def auto_view(draw, poses, props, margin=44, min_size=150):
     return (vx, vy, size)
 
 
-def render(spec, steps=10, frame_ms=55, hold_ms=250, zoom=True):
-    """spec: {"keys":[pose,...], "props":[...]}. Devuelve (frames, durations). Vaivén: k0->k1->...->k0."""
+def key_seq(spec):
+    """Secuencia de poses clave: vaivén k0..kn..k0, o ciclo cerrado k0..kn,k0 si el spec trae "loop": True."""
     keys = spec["keys"]
-    seq = keys + keys[-2::-1] if len(keys) > 1 else keys
+    if spec.get("loop"):
+        return keys + keys[:1]
+    return keys + keys[-2::-1] if len(keys) > 1 else keys
+
+
+def render(spec, steps=10, frame_ms=55, hold_ms=250, zoom=True):
+    """spec: {"keys":[pose,...], "props":[...]}. Devuelve (frames, durations). Vaivén: k0->k1->...->k0.
+    Opcionales en el spec: "loop" (ciclo cerrado, interpolación lineal), "steps", "hold_ms", "frame_ms"."""
+    steps, frame_ms, hold_ms = spec.get("steps", steps), spec.get("frame_ms", frame_ms), spec.get("hold_ms", hold_ms)
+    seq = key_seq(spec)
     frames, dur = [], []
     poses = []
     for i in range(len(seq) - 1):
         for s in range(steps):
             t = s / steps
-            t = t * t * (3 - 2 * t)  # suavizado
+            if not spec.get("loop"):
+                t = t * t * (3 - 2 * t)  # suavizado
             poses.append(lerp_pose(seq[i], seq[i + 1], t))
     view = auto_view(draw_frame, poses, spec.get("props", [])) if zoom else None
     for i in range(len(seq) - 1):

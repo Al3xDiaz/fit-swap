@@ -13,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -121,6 +122,26 @@ fun SettingsScreen(
                         selected = settings.restTimerSeconds == seconds,
                         onClick = { viewModel.onRestTimerSecondsSelected(seconds) },
                         testTag = "restTimerOption_$seconds"
+                    )
+                }
+            }
+            SettingsSection(title = "Avisos") {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Sonido y vibración de avisos", style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            "Fin de descanso y cambios de fase del cardio. Respeta el modo silencio.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(
+                        checked = settings.alertsEnabled,
+                        onCheckedChange = viewModel::onAlertsEnabledChanged,
+                        modifier = Modifier.testTag("alertsSwitch"),
                     )
                 }
             }

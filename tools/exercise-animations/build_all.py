@@ -7,16 +7,28 @@ import engine, engine_front, engine_top, inset
 here = pathlib.Path(__file__).parent
 out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
 specs = {}
-for name in ["chest_shoulders_triceps", "back_biceps", "legs_core", "new_chest_shoulders", "new_back_arms", "new_legs_core", "top_view"]:
+mods = {}
+for name in ["chest_shoulders_triceps", "back_biceps", "legs_core", "new_chest_shoulders", "new_back_arms", "new_legs_core", "top_view", "mobility"]:
     spec = importlib.util.spec_from_file_location(name, here / "specs" / f"{name}.py")
     mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
-    specs.update(mod.SPECS)
+    specs.update(mod.SPECS); mods[name] = mod
 _g = importlib.util.spec_from_file_location("grips", here / "specs" / "grips.py")
 _gm = importlib.util.module_from_spec(_g); _g.loader.exec_module(_gm)
 GRIPS = _gm.GRIPS
+import os
+_only = set(filter(None, os.environ.get("ONLY", "").split(",")))
 for slug, s in specs.items():
+    if _only and slug not in _only:
+        continue
     eng = {"front": engine_front, "top": engine_top}.get(s.get("view"), engine)
     frames, dur = eng.render(s)
+    if slug in GRIPS and GRIPS[slug]["tool"] == "pip":   # picture-in-picture: otro spec (vista frontal) en miniatura
+        ref = GRIPS[slug]["spec"]; ps = getattr(mods[ref[0]], ref[1])
+        pf, _ = {"front": engine_front, "top": engine_top}.get(ps.get("view"), engine).render(ps)
+        frames, info = inset.apply_pip(frames, pf, GRIPS[slug]["label"])
+        if info["moved"]:
+            print("pip movido/reducido:", slug, info)
+        inset.save_gif(frames, dur, out / f"{slug}.gif"); continue
     if slug in GRIPS:
         frames, info = inset.apply_inset(frames, GRIPS[slug])
         if info["moved"]:

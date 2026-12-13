@@ -59,4 +59,14 @@ class DataStoreSettingsRepositoryTest {
         assertEquals(AppTheme.LIGHT, settings.theme)
         assertEquals(60, settings.restTimerSeconds)
     }
+
+    @Test
+    fun `alertsEnabled persiste y replaceSettings lo respeta`() = runTest {
+        val repository = newRepository()
+        repository.updateAlertsEnabled(false)
+        assertEquals(false, repository.observeSettings().first().alertsEnabled)
+
+        repository.replaceSettings(AppSettings(alertsEnabled = true))
+        assertEquals(true, repository.observeSettings().first().alertsEnabled)
+    }
 }

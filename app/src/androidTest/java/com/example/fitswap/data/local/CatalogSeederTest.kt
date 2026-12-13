@@ -5,9 +5,12 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.fitswap.data.catalog.CatalogData
 import com.example.fitswap.data.catalog.CatalogSource
+import com.example.fitswap.data.catalog.AssetCatalogSource
 import com.example.fitswap.domain.model.Exercise
+import com.example.fitswap.domain.model.ExerciseMechanics
 import com.example.fitswap.domain.model.Routine
 import com.example.fitswap.domain.model.ExerciseType
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -76,5 +79,45 @@ class CatalogSeederTest {
         assertEquals("Mi A", database.exerciseDao().getExercise("a")!!.name)
         assertEquals("B v2", database.exerciseDao().getExercise("b")!!.name)
         assertTrue(database.exerciseDao().getExercise("a")!!.type == ExerciseType.STRENGTH)
+    }
+
+    @Test
+    fun versionNuevaRellenaMechanicsEnUnaInstalacionExistenteSinPisarLosEditados() = runBlocking {
+        val source = FakeSource(1, catalog(1, mapOf("a" to "A", "b" to "B")))
+        CatalogSeeder(database, source).seedIfNeeded()
+        assertEquals(null, database.exerciseDao().getExercise("a")!!.mechanics)
+        database.exerciseDao().update(database.exerciseDao().getExercise("b")!!.copy(userEdited = true))
+
+        source.version = 2
+        source.data = CatalogData(
+            version = 2,
+            exercises = listOf(
+                ex("a", "A").copy(mechanics = ExerciseMechanics.COMPOUND),
+                ex("b", "B").copy(mechanics = ExerciseMechanics.ISOLATION),
+            ),
+            alternatives = emptyList(),
+            routine = Routine(id = "r", name = "R", days = emptyList(), isDefault = true),
+        )
+        CatalogSeeder(database, source).seedIfNeeded()
+
+        assertEquals("compound", database.exerciseDao().getExercise("a")!!.mechanics)
+        assertEquals(null, database.exerciseDao().getExercise("b")!!.mechanics) // userEdited: no se pisa
+    }
+
+    @Test
+    fun elCatalogoRealSiembraMovilidadMechanicsYLaRutinaConElBloqueDeMovilidad() = runBlocking {
+        val assets = InstrumentationRegistry.getInstrumentation().targetContext.assets
+        CatalogSeeder(database, AssetCatalogSource(assets)).seedIfNeeded()
+
+        val exercises = database.exerciseDao().observeExercises().first()
+        assertEquals(72, exercises.size)
+        assertEquals(7, exercises.count { it.type == ExerciseType.MOBILITY })
+        assertTrue(exercises.filter { it.type == ExerciseType.STRENGTH }.all { it.mechanics != null })
+        val monday = database.routineDao().getExercisesForDay("ppl-x2-monday")
+        assertEquals(
+            listOf("ppl-x2-monday-cardio-start", "ppl-x2-monday-arm-circles", "ppl-x2-monday-thoracic-rotation", "ppl-x2-monday-scapular-retraction"),
+            monday.take(4).map { it.id },
+        )
+        assertEquals("10-15 por sentido (o 30 s)", monday[1].effectiveRepsLabel)
     }
 }

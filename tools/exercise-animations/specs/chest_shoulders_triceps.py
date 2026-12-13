@@ -223,8 +223,7 @@ OVERHEAD = {   # polea baja detras, torso inclinado, codos arriba junto a la cab
         {"t": "rect", "x": 30, "y": 110, "w": 10, "h": 104, "c": "bench"},
         {"t": "circle", "at": (45, 196), "r": 6, "c": "plate", "fill": False},
         {"t": "line", "a": (45, 196), "b": "hand_f", "w": 2, "c": "prop"},
-        {"t": "line", "a": (45, 196), "b": "hand", "w": 2, "c": "prop", "front": True},
-        {"t": "circle", "at": "hand", "r": 3, "c": "prop", "front": True},
+        {"t": "cablerope", "src": (45, 196), "at": "hand", "ring": 14, "tail": 10, "front": True},   # cable + cuerda colineales
     ],
 }
 

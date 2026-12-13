@@ -44,6 +44,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Card
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
@@ -69,6 +70,7 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.example.fitswap.domain.logic.CardioPhasePlanner
 import com.example.fitswap.domain.logic.HistorySession
 import com.example.fitswap.domain.model.CardioSession
 import com.example.fitswap.domain.model.Exercise
@@ -142,7 +144,7 @@ fun ActiveExerciseScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            if (!uiState.isLoading) {
+            if (!uiState.isLoading && uiState.exerciseType != ExerciseType.MOBILITY) {
                 ExerciseQuickActions(
                     restRunning = uiState.restRemainingSeconds != null,
                     weightEnabled = uiState.exerciseType == ExerciseType.STRENGTH,
@@ -181,7 +183,13 @@ fun ActiveExerciseScreen(
             } else {
                 HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
                     when (page) {
-                        0 -> if (uiState.exerciseType == ExerciseType.CARDIO) {
+                        0 -> if (uiState.exerciseType == ExerciseType.MOBILITY) {
+                            MobilityTab(
+                                uiState = uiState,
+                                onDone = viewModel::completeMobility,
+                                onSkipBlock = viewModel::skipMobility,
+                            )
+                        } else if (uiState.exerciseType == ExerciseType.CARDIO) {
                             CardioTab(
                                 uiState = uiState,
                                 onOpenNotes = onOpenNotes,
@@ -222,7 +230,11 @@ fun ActiveExerciseScreen(
                             onAddMedia = viewModel::addGalleryMedia,
                         )
 
-                        else -> if (uiState.exerciseType == ExerciseType.CARDIO) {
+                        else -> if (uiState.exerciseType == ExerciseType.MOBILITY) {
+                            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                Text("La movilidad no registra historial", style = MaterialTheme.typography.bodyLarge)
+                            }
+                        } else if (uiState.exerciseType == ExerciseType.CARDIO) {
                             CardioHistoryTab(sessions = uiState.cardioSessions)
                         } else {
                             HistoryTab(summaries = uiState.historySummaries)
@@ -555,6 +567,32 @@ private fun CardioTab(
             modifier = Modifier.testTag("cardioElapsedLabel")
         )
 
+        val phaseStatus = cardio.phaseStatus
+        if (phaseStatus != null && cardio.timerState != CardioTimerStatus.STOPPED) {
+            Card(modifier = Modifier.fillMaxWidth().testTag("cardioCurrentPhase")) {
+                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        "Fase actual: ${phaseStatus.current.name} (${CardioPhasePlanner.durationLabel(phaseStatus.current.durationSeconds)})",
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(phaseStatus.current.hint, style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        "Quedan ${formatSeconds(phaseStatus.remainingSeconds)}",
+                        style = MaterialTheme.typography.headlineSmall,
+                        modifier = Modifier.testTag("cardioPhaseRemaining"),
+                    )
+                    Text(
+                        phaseStatus.next?.let { "Siguiente: ${it.name} (${CardioPhasePlanner.durationLabel(it.durationSeconds)})" }
+                            ?: "Última fase del bloque",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.testTag("cardioNextPhase"),
+                    )
+                }
+            }
+        } else if (cardio.blockFinished) {
+            Text("Bloque completado. Detén el timer y registra la sesión.", modifier = Modifier.testTag("cardioBlockFinished"))
+        }
+
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             when (cardio.timerState) {
                 CardioTimerStatus.STOPPED -> Button(onClick = onStart, modifier = Modifier.testTag("cardioStartButton")) {
@@ -810,7 +848,7 @@ private fun ProgressionChooser(
 private fun cardioPhaseLabel(phase: String): String = when (phase) {
     "warmup" -> "Calentamiento"
     "easy" -> "Suave"
-    "high" -> "Fuerte"
+    "high" -> "Exigente"
     "recovery" -> "Recuperación"
     else -> phase
 }

@@ -43,4 +43,17 @@ class SettingsViewModelTest {
 
         assertEquals(ColorPalette.NEON, viewModel.settings.first { it.colorPalette == ColorPalette.NEON }.colorPalette)
     }
+
+    @Test
+    fun `el interruptor de avisos esta activado por defecto y se puede apagar y encender`() = runTest {
+        val settingsRepository = FakeSettingsRepository()
+        val viewModel = viewModel(settingsRepository = settingsRepository)
+        assertEquals(true, settingsRepository.observeSettings().first().alertsEnabled)
+
+        viewModel.onAlertsEnabledChanged(false)
+        assertEquals(false, settingsRepository.observeSettings().first().alertsEnabled)
+
+        viewModel.onAlertsEnabledChanged(true)
+        assertEquals(true, settingsRepository.observeSettings().first().alertsEnabled)
+    }
 }

@@ -1,5 +1,6 @@
 package com.example.fitswap.data.catalog
 
+import com.example.fitswap.domain.model.ExerciseMechanics
 import com.example.fitswap.domain.model.ExerciseType
 import java.io.File
 import org.junit.Test
@@ -25,24 +26,99 @@ class CatalogContractTest {
     }
 
     @Test
-    fun `catalog has 63 strength exercises with unique ids plus 2 cardio`() {
+    fun `catalog has 63 strength plus 7 mobility exercises with unique ids plus 2 cardio`() {
         val strength = data.exercises.filter { it.type == ExerciseType.STRENGTH }
         assertEquals(63, strength.size)
+        assertEquals(7, data.exercises.count { it.type == ExerciseType.MOBILITY })
         assertEquals(data.exercises.size, data.exercises.map { it.id }.toSet().size)
-        assertEquals(2, data.exercises.count { it.type == ExerciseType.CARDIO })
+        assertEquals(3, data.exercises.count { it.type == ExerciseType.CARDIO })
+        assertEquals(73, data.exercises.size)
     }
+
+    @Test
+    fun `every strength exercise has mechanics and mobility and cardio have none`() {
+        val strength = data.exercises.filter { it.type == ExerciseType.STRENGTH }
+        assertTrue(strength.all { it.mechanics != null }, "faltan mechanics en: " + strength.filter { it.mechanics == null }.map { it.id })
+        assertEquals(setOf(ExerciseMechanics.COMPOUND, ExerciseMechanics.ISOLATION), strength.mapNotNull { it.mechanics }.toSet())
+        assertTrue(data.exercises.filter { it.type != ExerciseType.STRENGTH }.all { it.mechanics == null })
+        // Una muestra conocida: el press inclinado es compuesto.
+        assertEquals(ExerciseMechanics.COMPOUND, data.exercises.first { it.id == "incline-dumbbell-press" }.mechanics)
+    }
+
+    @Test
+    fun `mobility block is optional warmup between the rowing cardio and the first strength exercise`() {
+        val legsDays = setOf(java.time.DayOfWeek.WEDNESDAY, java.time.DayOfWeek.SATURDAY)
+        val legs = listOf("hip-circle-standing", "leg-swing-side", "half-kneeling-hip-rock", "bodyweight-squat")
+        val upper = listOf("arm-circles", "thoracic-rotation", "scapular-retraction")
+        data.routine.days.forEach { day ->
+            val types = day.exercises.map { it.exercise.type }
+            val firstStrength = types.indexOf(ExerciseType.STRENGTH)
+            val mobilityIdx = types.indices.filter { types[it] == ExerciseType.MOBILITY }
+            // Contiguo, justo tras el calentamiento (índice 0) y antes de la primera de fuerza.
+            assertEquals((1..mobilityIdx.size).toList(), mobilityIdx, day.id)
+            assertEquals(mobilityIdx.size + 1, firstStrength, day.id)
+            val expected = if (day.dayOfWeek in legsDays) legs else upper
+            assertEquals(expected, day.exercises.filter { it.exercise.type == ExerciseType.MOBILITY }.map { it.exercise.slug }, day.id)
+        }
+    }
+
+    @Test
+    fun `mobility slots carry the dose as text and no sets weights or rest`() {
+        val slots = data.routine.days.flatMap { it.exercises }.filter { it.exercise.type == ExerciseType.MOBILITY }
+        assertEquals(2 * 4 + 4 * 3, slots.size)
+        slots.forEach { re ->
+            assertTrue(re.effectiveRepsLabel.isNotBlank(), re.id)
+            assertEquals(0, re.approachSets, re.id)
+            assertEquals("—", re.restLabel, re.id)
+            assertTrue(!re.hasStructuredScheme && re.restSeconds == null && re.warmupStages.isEmpty() && re.cardioPhases.isEmpty(), re.id)
+        }
+        val dose = slots.first { it.exercise.slug == "hip-circle-standing" }.effectiveRepsLabel
+        assertEquals("6-8 por pierna", dose)
+        assertTrue(data.exercises.filter { it.type == ExerciseType.MOBILITY }.all { it.muscleGroup == "Movilidad" })
+    }
+
+    @Test
+    fun `parser rejects inconsistent mobility blocks`() {
+        fun routine(block: String) = """{"slug":"r","name":"R","days":[
+            {"weekDay":"Lunes","slug":"monday","focus":"f","description":"d","blocks":[$block]}]}"""
+        fun parse(block: String) = CatalogParser.parse(5, read("muscles.json"), read("exercises.json"), routine(block))
+        val ids = rawIds()
+        val mobilityId = ids.getValue("arm-circles")
+        val strengthId = ids.getValue("incline-dumbbell-press")
+        parse("""{"type":"mobility","order":1,"exerciseId":$mobilityId,"dose":"10"}""")
+        // sin dosis
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) { parse("""{"type":"mobility","order":1,"exerciseId":$mobilityId}""") }
+        // bloque de movilidad que apunta a un ejercicio de fuerza
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) { parse("""{"type":"mobility","order":1,"exerciseId":$strengthId,"dose":"10"}""") }
+        // bloque de fuerza que apunta a un ejercicio de movilidad
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+            parse("""{"type":"exercise","order":1,"exerciseId":$mobilityId,"sets":3,"reps":[8,10]}""")
+        }
+    }
+
+    private fun rawIds(): Map<String, Int> =
+        (kotlinx.serialization.json.Json.parseToJsonElement(read("exercises.json")) as kotlinx.serialization.json.JsonArray).associate { e ->
+            val o = e as kotlinx.serialization.json.JsonObject
+            (o.getValue("slug") as kotlinx.serialization.json.JsonPrimitive).content to
+                (o.getValue("id") as kotlinx.serialization.json.JsonPrimitive).content.toInt()
+        }
 
     @Test
     fun `warmup cardio is on the rowing machine and intervals stay on the treadmill`() {
         val byId = data.exercises.filter { it.type == ExerciseType.CARDIO }.associateBy { it.id }
         // Los ids internos son estables (cardio_sessions y respaldos los referencian).
-        assertEquals(setOf("treadmill-warmup", "treadmill-intervals"), byId.keys)
+        assertEquals(setOf("treadmill-warmup", "treadmill-intervals", "treadmill-walk"), byId.keys)
         val warmup = byId.getValue(CARDIO_WARMUP_ID)
         assertEquals("Calentamiento en remo", warmup.name)
         assertEquals("Máquina de remo", warmup.equipment)
         val intervals = byId.getValue(CARDIO_INTERVALS_ID)
-        assertEquals("Intervalos en cinta", intervals.name)
+        assertEquals("Intervalos en cinta (tipo 4x4)", intervals.name)
         assertEquals("Cinta", intervals.equipment)
+        val walk = byId.getValue(CARDIO_WALK_ID)
+        assertEquals("Caminata en cinta", walk.name)
+        assertEquals("Cinta", walk.equipment)
+        // La caminata es alternativa de catálogo: ningún slot de la rutina la usa.
+        assertTrue(data.routine.days.flatMap { it.exercises }.none { it.exercise.id == CARDIO_WALK_ID })
         // Cada slot de cardio apunta al ejercicio que corresponde a su posición.
         data.routine.days.forEach { day ->
             assertEquals(CARDIO_WARMUP_ID, day.exercises.first().exercise.id, day.id)
@@ -51,8 +127,8 @@ class CatalogContractTest {
     }
 
     @Test
-    fun `catalog version is 4`() {
-        assertEquals(4, data.version)
+    fun `catalog version is 6`() {
+        assertEquals(6, data.version)
     }
 
     @Test
@@ -87,6 +163,8 @@ class CatalogContractTest {
                 assertTrue(re.repsMin!! <= re.repsMax!!, re.id)
                 assertEquals(re.warmupStages.size, re.approachSets, re.id)
                 assertTrue(re.effectiveSets in 1..8, re.id)
+            } else if (re.exercise.type == ExerciseType.MOBILITY) {
+                assertTrue(re.effectiveRepsLabel.isNotBlank(), re.id)
             } else {
                 assertTrue(re.cardioPhases.isNotEmpty(), re.id)
             }
@@ -151,11 +229,11 @@ class CatalogContractTest {
     }
 
     @Test
-    fun `every strength exercise of the routine has its own animation`() {
+    fun `every strength and mobility exercise of the routine has its own animation`() {
         val animations = File("src/main/assets/exercises")
         val missing = data.routine.days.flatMap { it.exercises }
             .map { it.exercise }
-            .filter { it.type == ExerciseType.STRENGTH }
+            .filter { it.type != ExerciseType.CARDIO }
             .filter { !File(animations, "${it.slug}.gif").isFile }
             .map { it.id }
             .distinct()
@@ -176,7 +254,7 @@ class CatalogContractTest {
         val animations = File("src/main/assets/exercises")
         val catalogSlugs = data.exercises.mapNotNull { it.slug }.toSet()
         val routineSlugs = data.routine.days.flatMap { it.exercises }
-            .map { it.exercise }.filter { it.type == ExerciseType.STRENGTH }.mapNotNull { it.slug }.distinct()
+            .map { it.exercise }.filter { it.type != ExerciseType.CARDIO }.mapNotNull { it.slug }.distinct()
         assertTrue(routineSlugs.isNotEmpty())
         val missing = routineSlugs.filter { !File(animations, "$it.gif").isFile }
         assertTrue(missing.isEmpty(), "slugs de la rutina sin GIF: $missing")

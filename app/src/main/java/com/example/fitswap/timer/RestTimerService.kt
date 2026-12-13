@@ -18,9 +18,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 const val REST_TIMER_PROGRESS_CHANNEL_ID = "rest_timer_progress"
-const val REST_TIMER_DONE_CHANNEL_ID = "rest_timer_done"
 private const val PROGRESS_NOTIFICATION_ID = 1001
 private const val DONE_NOTIFICATION_ID = 1002
+private const val ALERT_TAIL_MILLIS = 1_600L
 internal const val ACTION_CANCEL = "com.example.fitswap.timer.ACTION_CANCEL"
 
 /**
@@ -33,6 +33,7 @@ internal const val ACTION_CANCEL = "com.example.fitswap.timer.ACTION_CANCEL"
 class RestTimerService : Service() {
 
     @Inject lateinit var restTimerController: AndroidRestTimerController
+    @Inject lateinit var audioAlertPlayer: AudioAlertPlayer
 
     private val scope = CoroutineScope(SupervisorJob())
     private var tickJob: Job? = null
@@ -74,6 +75,9 @@ class RestTimerService : Service() {
             }
             restTimerController.updateRemaining(null)
             notificationManager.notify(DONE_NOTIFICATION_ID, doneNotification())
+            audioAlertPlayer.play(AlertKind.REST_DONE)
+            // Mantiene el proceso en primer plano mientras suena el chime (~1,5 s).
+            delay(ALERT_TAIL_MILLIS)
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
         }
@@ -96,11 +100,13 @@ class RestTimerService : Service() {
     }
 
     private fun doneNotification(): Notification =
-        NotificationCompat.Builder(this, REST_TIMER_DONE_CHANNEL_ID)
+        NotificationCompat.Builder(this, ALERT_CHANNEL_ID)
             .setContentTitle("¡Descanso terminado!")
             .setContentText(if (betweenExercises) "Es hora del siguiente ejercicio" else "Es hora de la siguiente serie")
             .setSmallIcon(R.drawable.ic_notification_timer)
             .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setSilent(true) // el sonido/vibración los pone AudioAlertPlayer (foco de audio + ajustes)
             .build()
 
     /** Notificaciones sin `setContentIntent`: tocarlas no hace nada — solo se pueden accionar

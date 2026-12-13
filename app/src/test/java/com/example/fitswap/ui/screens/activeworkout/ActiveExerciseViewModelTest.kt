@@ -604,6 +604,20 @@ class ActiveExerciseViewModelTest {
     }
 
     @Test
+    fun `iniciar el timer de cardio le pasa al controller las fases del ejercicio planificado`() = runTest {
+        val routineRepository = FakeRoutineRepository()
+        val id = cardioExerciseId(routineRepository, SUNDAY_DAY_ID)
+        val cardioTimer = FakeCardioTimer()
+        val viewModel = viewModel(id, dayId = SUNDAY_DAY_ID, routineRepository = routineRepository, cardioTimer = cardioTimer)
+        val planned = viewModel.uiState.first { !it.isLoading }.plannedExercise!!.cardioPhases
+
+        viewModel.startCardioTimer()
+
+        assertEquals(planned, cardioTimer.startedWithPhases)
+        assertNull(viewModel.uiState.first().cardioUiState?.phaseStatus)
+    }
+
+    @Test
     fun `completeCardioSession no hace nada si el timer sigue corriendo`() = runTest {
         val routineRepository = FakeRoutineRepository()
         val id = cardioExerciseId(routineRepository, SUNDAY_DAY_ID)

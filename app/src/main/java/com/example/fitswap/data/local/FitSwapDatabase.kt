@@ -67,7 +67,9 @@ import com.example.fitswap.data.local.entity.SubstituteLinkEntity
     // (versionado en git) para poder escribir migraciones y probarlas con MigrationTestHelper.
     // v7: tabla exercise_progression (decisión de progresión de carga); migración 6→7 explícita
     // y aditiva (ver Migrations.kt).
-    version = 7,
+    // v8: exercises.mechanics (compound/isolation, nullable); migración 7→8 explícita (ver Migrations.kt).
+    // Añadir ExerciseType.MOBILITY no cambia el esquema (el tipo se guarda como texto).
+    version = 8,
     exportSchema = true,
 )
 @TypeConverters(

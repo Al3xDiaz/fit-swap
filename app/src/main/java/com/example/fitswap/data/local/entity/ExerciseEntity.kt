@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverter
 import com.example.fitswap.domain.model.Exercise
+import com.example.fitswap.domain.model.ExerciseMechanics
 import com.example.fitswap.domain.model.ExerciseMedia
 import com.example.fitswap.domain.model.ExerciseType
 import kotlinx.serialization.builtins.ListSerializer
@@ -31,6 +32,9 @@ data class ExerciseEntity(
     val source: String = SOURCE_USER,
     /** El usuario editó un ejercicio de catálogo: las actualizaciones del catálogo no lo pisan. */
     val userEdited: Boolean = false,
+    /** `compound`/`isolation` del catálogo (ver [ExerciseMechanics.code]), o nulo si se desconoce.
+     * Columna nueva de la v8 (migración 7→8). */
+    val mechanics: String? = null,
 )
 
 const val SOURCE_CATALOG = "CATALOG"
@@ -49,6 +53,7 @@ fun ExerciseEntity.toDomain(): Exercise = Exercise(
     notes = notes,
     primaryMuscles = primaryMuscles,
     media = mediaJson?.let { runCatching { mediaJsonCodec.decodeFromString<ExerciseMedia>(it) }.getOrNull() },
+    mechanics = ExerciseMechanics.fromCode(mechanics),
 )
 
 fun Exercise.toEntity(source: String = SOURCE_USER, userEdited: Boolean = false): ExerciseEntity = ExerciseEntity(
@@ -64,6 +69,7 @@ fun Exercise.toEntity(source: String = SOURCE_USER, userEdited: Boolean = false)
     mediaJson = media?.let { mediaJsonCodec.encodeToString(it) },
     source = source,
     userEdited = userEdited,
+    mechanics = mechanics?.code,
 )
 
 /**

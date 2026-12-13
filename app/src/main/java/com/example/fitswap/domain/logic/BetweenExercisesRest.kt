@@ -1,7 +1,6 @@
 package com.example.fitswap.domain.logic
 
-/** Mecánica de un ejercicio según el catálogo (`mechanics` en `exercises.json`). */
-enum class ExerciseMechanics { COMPOUND, ISOLATION }
+import com.example.fitswap.domain.model.ExerciseMechanics
 
 /**
  * Descanso propuesto entre EJERCICIOS (distinto del descanso entre series, que viene del plan).
@@ -16,7 +15,7 @@ object BetweenExercisesRest {
     /** Paso del botón "+30 s". */
     const val EXTEND_STEP_SECONDS = 30
 
-    /** Sin mecánica conocida (hoy `Exercise` aún no la expone) se usa [DEFAULT_SECONDS]. */
+    /** Sin mecánica conocida (ejercicio del usuario o sin dato en el catálogo) se usa [DEFAULT_SECONDS]. */
     fun secondsFor(mechanics: ExerciseMechanics?): Int = when (mechanics) {
         ExerciseMechanics.ISOLATION -> ISOLATION_SECONDS
         ExerciseMechanics.COMPOUND, null -> COMPOUND_SECONDS

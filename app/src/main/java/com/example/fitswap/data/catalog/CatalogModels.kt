@@ -28,6 +28,10 @@ data class CatalogExerciseDto(
     val alternatives: List<Int> = emptyList(),
     val notes: String? = null,
     val media: ExerciseMedia? = null,
+    /** `compound` o `isolation`; ausente en los ejercicios de movilidad. */
+    val mechanics: String? = null,
+    /** `strength` (por defecto) o `mobility` (bloque de movilidad dinámica, sin series ni pesos). */
+    val type: String = "strength",
 )
 
 @Serializable
@@ -57,6 +61,8 @@ data class CatalogBlockDto(
     val restSec: Int? = null,
     val warmupSets: List<CatalogWarmupDto> = emptyList(),
     val lastSetRir: Int? = null,
+    /** Solo bloques `mobility`: dosis sugerida como texto libre (p. ej. "6-8 por pierna"). */
+    val dose: String? = null,
 )
 
 @Serializable

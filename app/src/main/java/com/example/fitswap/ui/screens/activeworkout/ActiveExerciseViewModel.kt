@@ -17,6 +17,9 @@ import com.example.fitswap.data.repository.WorkoutSessionRepository
 import com.example.fitswap.data.session.RoutineSessionFinisher
 import com.example.fitswap.data.time.CurrentDateProvider
 import com.example.fitswap.domain.logic.BetweenExercisesRest
+import com.example.fitswap.domain.logic.CardioPhasePlanner
+import com.example.fitswap.domain.logic.CardioPhaseStatus
+import com.example.fitswap.domain.model.CardioPhase
 import com.example.fitswap.domain.logic.ExerciseHistoryAnalytics
 import com.example.fitswap.domain.logic.HistorySession
 import com.example.fitswap.domain.logic.SetPlanner
@@ -63,6 +66,10 @@ data class CardioUiState(
     val distanceKmInput: String = "",
     val avgHeartRateInput: String = "",
     val caloriesInput: String = "",
+    /** Fase actual, lo que queda de ella y la siguiente; nulo sin fases o con el bloque ya terminado. */
+    val phaseStatus: CardioPhaseStatus? = null,
+    /** El ejercicio tiene fases y ya transcurrieron todas. */
+    val blockFinished: Boolean = false,
 ) {
     /** Se puede registrar la sesión una vez que el timer no está corriendo y ya transcurrió algo
      * de tiempo — mientras está pausado también se puede, sin necesidad de detenerlo antes. */
@@ -133,6 +140,9 @@ data class ActiveExerciseUiState(
     val betweenExercisesRestActive: Boolean = false,
     /** El descanso entre ejercicios llegó a 0: se resalta "Siguiente ejercicio". */
     val betweenExercisesRestFinished: Boolean = false,
+    /** Solo para [ExerciseType.MOBILITY]: id del primer ejercicio del día que no es de movilidad
+     * (destino de "Saltar movilidad"), o nulo si el bloque llega hasta el final del día. */
+    val mobilitySkipTargetId: String? = null,
 )
 
 /** Series efectivas de la última sesión previa a hoy de un ejercicio. */
@@ -237,6 +247,8 @@ class ActiveExerciseViewModel @Inject constructor(
                         cardioUiState = (it.cardioUiState ?: CardioUiState()).copy(
                             timerState = timerState.status,
                             elapsedSeconds = timerState.elapsedSeconds,
+                            phaseStatus = CardioPhasePlanner.statusAt(cardioSchedule(), timerState.elapsedSeconds),
+                            blockFinished = CardioPhasePlanner.isFinished(cardioSchedule(), timerState.elapsedSeconds),
                         )
                     )
                 }
@@ -252,6 +264,30 @@ class ActiveExerciseViewModel @Inject constructor(
             val exerciseIndex = day.exercises.indexOf(exercise)
             nextRoutineExerciseId = day.exercises.getOrNull(exerciseIndex + 1)?.id
             previousRoutineExerciseId = day.exercises.getOrNull(exerciseIndex - 1)?.id
+
+            // Movilidad: solo se muestra (GIF, notas, dosis) y se marca "Hecho"/"Saltar". No hay
+            // plan de series, peso, historial, progresión, sustitución ni descanso.
+            if (exercise.exercise.type == ExerciseType.MOBILITY) {
+                val skipTarget = day.exercises.drop(exerciseIndex + 1)
+                    .firstOrNull { it.exercise.type != ExerciseType.MOBILITY }?.id
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        exercise = exercise.exercise,
+                        exerciseType = ExerciseType.MOBILITY,
+                        plannedExercise = exercise,
+                        previousExerciseId = previousRoutineExerciseId,
+                        nextExerciseId = nextRoutineExerciseId,
+                        mobilitySkipTargetId = skipTarget,
+                    )
+                }
+                galleryJob = viewModelScope.launch {
+                    galleryRepository.observeGallery(exercise.exercise.id).collect { items ->
+                        _uiState.update { it.copy(galleryItems = items) }
+                    }
+                }
+                return@launch
+            }
 
             // El plan de series (warmup/approach/effective) solo aplica a peso — un ejercicio de
             // cardio se resuelve enteramente dentro del `collect` de abajo, sin `SetPlanner`.
@@ -274,6 +310,8 @@ class ActiveExerciseViewModel @Inject constructor(
                         it.copy(
                             isLoading = false,
                             exercise = activeExercise,
+                            // Sin esto la lista "Fases del bloque" del cardio nunca se mostraba.
+                            plannedExercise = exercise,
                             previousExerciseId = previousRoutineExerciseId,
                             nextExerciseId = nextRoutineExerciseId,
                             cardioUiState = it.cardioUiState ?: CardioUiState(),
@@ -436,7 +474,14 @@ class ActiveExerciseViewModel @Inject constructor(
         }
     }
 
-    fun startCardioTimer() = cardioTimerController.start()
+    /** Fases del bloque de cardio del ejercicio planificado (vacío si se sustituyó por otro
+     * ejercicio — las fases son del original — o si es cardio libre). */
+    private fun cardioPhases(): List<CardioPhase> =
+        if (substitutedExercise != null) emptyList() else routineExercise?.cardioPhases.orEmpty()
+
+    private fun cardioSchedule() = CardioPhasePlanner.buildSchedule(cardioPhases())
+
+    fun startCardioTimer() = cardioTimerController.start(cardioPhases())
     fun pauseCardioTimer() = cardioTimerController.pause()
     fun resumeCardioTimer() = cardioTimerController.resume()
     fun stopCardioTimer() = cardioTimerController.stop()
@@ -481,6 +526,21 @@ class ActiveExerciseViewModel @Inject constructor(
             )
             _uiState.update { it.copy(cardioUiState = CardioUiState(), autoAdvanceToExerciseId = nextRoutineExerciseId) }
         }
+    }
+
+    /** "Hecho" en un ejercicio de movilidad: avanza al siguiente del día. No registra nada ni
+     * dispara descanso (el descanso entre ejercicios solo sale de [completeExercise]). */
+    fun completeMobility() {
+        if (_uiState.value.exerciseType != ExerciseType.MOBILITY) return
+        val target = nextRoutineExerciseId ?: return
+        _uiState.update { it.copy(autoAdvanceToExerciseId = target) }
+    }
+
+    /** "Saltar movilidad": salta todo el bloque hasta el primer ejercicio que no es de movilidad. */
+    fun skipMobility() {
+        if (_uiState.value.exerciseType != ExerciseType.MOBILITY) return
+        val target = _uiState.value.mobilitySkipTargetId ?: nextRoutineExerciseId ?: return
+        _uiState.update { it.copy(autoAdvanceToExerciseId = target) }
     }
 
     /** Edición del campo de peso efectivo: el texto se refleja tal cual (permite quedar
@@ -689,7 +749,8 @@ class ActiveExerciseViewModel @Inject constructor(
         if (_uiState.value.exerciseType == ExerciseType.STRENGTH && nextRoutineExerciseId != null) {
             // Hay otro ejercicio: se propone el descanso entre ejercicios en vez de avanzar solo.
             _uiState.update { it.copy(completionCountdownSeconds = null) }
-            startBetweenExercisesRest(BetweenExercisesRest.secondsFor(mechanics = null))
+            val finished = substitutedExercise ?: routineExercise?.exercise
+            startBetweenExercisesRest(BetweenExercisesRest.secondsFor(finished?.mechanics))
         } else {
             _uiState.update {
                 it.copy(completionCountdownSeconds = null, autoAdvanceToExerciseId = nextRoutineExerciseId)

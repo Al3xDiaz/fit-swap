@@ -50,18 +50,19 @@ SPECS = {
     },
 
     # Remo con barra: bisagra de cadera ~50 grados, rodillas apenas flexionadas, espalda recta, pies fijos; la barra
-    # parte colgando casi a la altura de las espinillas y sube hasta el abdomen con los codos hacia atrás.
+    # parte colgando a brazos casi estirados por DEBAJO de la rodilla (el disco cuelga hasta la mitad de la espinilla) y
+    # sube ~37 px hasta el abdomen con los codos hacia atras.
     "barbell-row": {
         "keys": [
-            dict(root=(84, 152), torso=50, head=-22, ft=(110, 212), ft_f=(116, 212), kb=1, kb_f=1,
-                 hd=(118, 172), hd_f=(120, 172), eb=-1, eb_f=-1),
-            dict(root=(84, 152), torso=50, head=-22, ft=(110, 212), ft_f=(116, 212), kb=1, kb_f=1,
-                 hd=(111, 156), hd_f=(113, 156), eb=-1, eb_f=-1),
-            dict(root=(84, 152), torso=50, head=-22, ft=(110, 212), ft_f=(116, 212), kb=1, kb_f=1,
-                 hd=(103, 140), hd_f=(105, 140), eb=-1, eb_f=-1),
+            dict(root=(85, 158), torso=54, head=-24, ft=(109, 212), ft_f=(115, 212), kb=1, kb_f=1,
+                 hd=(121, 181), hd_f=(123, 181), eb=-1, eb_f=-1),
+            dict(root=(85, 158), torso=54, head=-24, ft=(109, 212), ft_f=(115, 212), kb=1, kb_f=1,
+                 hd=(116, 164), hd_f=(118, 164), eb=-1, eb_f=-1),
+            dict(root=(85, 158), torso=54, head=-24, ft=(109, 212), ft_f=(115, 212), kb=1, kb_f=1,
+                 hd=(109, 145), hd_f=(111, 145), eb=-1, eb_f=-1),
         ],
         "props": [
-            {"t": "circle", "at": ("hand", 0, 0), "r": 16, "c": "plate"},
+            {"t": "circle", "at": ("hand", 0, 0), "r": 15, "c": "plate"},
             {"t": "circle", "at": ("hand", 0, 0), "r": 4, "c": "bench"},
             {"t": "line", "a": ("hand", -2, 0), "b": ("hand", 2, 0), "w": 5, "c": "prop", "front": True},
         ],
@@ -77,9 +78,8 @@ SPECS = {
         "props": [
             {"t": "rect", "x": 186, "y": 190, "w": 10, "h": 24, "c": "bench"},
             {"t": "circle", "at": (191, 200), "r": 6, "c": "plate", "fill": False},
-            {"t": "line", "a": (191, 200), "b": ("hand", 0, 0), "w": 2, "c": "prop"},
-            # cuerda en agarre neutro: tramo perpendicular al antebrazo, rota con él, extremos (nudos) a ambos lados de la mano
-            {"t": "dbrot", "at": "hand", "fore": "elbow", "style": "rope", "len": 16, "w": 3, "ce": "prop", "c": "prop", "front": True},
+            # cable de la polea baja + cuerda COLINEAL (anillo, dos cabos que pasan por el puno y topes), sin nada perpendicular
+            {"t": "cablerope", "src": (191, 200), "at": "hand", "ring": 14, "tail": 10, "front": True},
         ],
     },
 
@@ -93,8 +93,8 @@ SPECS = {
             dict(hip_y=148, th=3, sn=3, ua=12, fa=12, shr=12),
         ],
         "props": [
-            {"t": "rect", "x": 62, "y": 40, "w": 8, "h": 174, "c": "bench"},        # rieles del Smith
-            {"t": "rect", "x": 186, "y": 40, "w": 8, "h": 174, "c": "bench"},
+            {"t": "rect", "x": 62, "y": 120, "w": 8, "h": 94, "c": "bench"},        # rieles del Smith
+            {"t": "rect", "x": 186, "y": 120, "w": 8, "h": 94, "c": "bench"},
             {"t": "line", "a": ("hand_l", -28, 4), "b": ("hand_r", 28, 4), "w": 4, "c": "prop", "front": True, "ok": _OKR},
             {"t": "circle", "at": ("hand_l", -27, 4), "r": 7, "c": "plate", "front": True},
             {"t": "circle", "at": ("hand_r", 27, 4), "r": 7, "c": "plate", "front": True},
@@ -112,8 +112,9 @@ SPECS = {
             {"t": "rect", "x": 186, "y": 190, "w": 10, "h": 24, "c": "bench"},
             {"t": "circle", "at": (191, 200), "r": 6, "c": "plate", "fill": False},
             {"t": "line", "a": (191, 200), "b": ("hand", 0, -6), "w": 2, "c": "prop"},
-            {"t": "line", "a": ("hand", -13, -6), "b": ("hand", 13, -6), "w": 4, "c": "prop", "front": True},
-            {"t": "circle", "at": ("hand", 0, -1), "r": 5, "c": "body", "front": True},
+            # barra recta vista de punta (aro sobre el dorso de la mano), el cable engancha en su centro
+            {"t": "circle", "at": ("hand", 0, -6), "r": 6, "c": "plate", "fill": False, "front": True},
+            {"t": "circle", "at": ("hand", 0, -6), "r": 2, "c": "prop", "front": True},
         ],
     },
 

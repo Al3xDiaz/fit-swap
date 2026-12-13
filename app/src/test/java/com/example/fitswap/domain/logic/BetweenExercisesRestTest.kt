@@ -1,5 +1,6 @@
 package com.example.fitswap.domain.logic
 
+import com.example.fitswap.domain.model.ExerciseMechanics
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

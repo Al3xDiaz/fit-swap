@@ -39,4 +39,7 @@ data class Exercise(
     val primaryMuscles: List<String> = emptyList(),
     /** Imágenes con licencia abierta, o nulo si el ejercicio no tiene. */
     val media: ExerciseMedia? = null,
+    /** Compuesto/aislamiento según el catálogo; nulo si se desconoce (ejercicios del usuario, cardio,
+     * movilidad). Decide el descanso entre ejercicios (ver `BetweenExercisesRest`). */
+    val mechanics: ExerciseMechanics? = null,
 )

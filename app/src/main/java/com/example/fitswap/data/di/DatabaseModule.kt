@@ -5,6 +5,7 @@ import androidx.room.Room
 import com.example.fitswap.data.catalog.AssetCatalogSource
 import com.example.fitswap.data.local.CatalogSeeder
 import com.example.fitswap.data.local.MIGRATION_6_7
+import com.example.fitswap.data.local.MIGRATION_7_8
 import com.example.fitswap.data.local.FitSwapDatabase
 import dagger.Module
 import dagger.Provides
@@ -33,7 +34,7 @@ object DatabaseModule {
             // podía empezar de cero. Solo aplica desde la v5; cualquier cambio de esquema futuro
             // necesita una Migration explícita (el esquema de cada versión está en app/schemas/).
             .fallbackToDestructiveMigrationFrom(true, 5)
-            .addMigrations(MIGRATION_6_7)
+            .addMigrations(MIGRATION_6_7, MIGRATION_7_8)
             .build()
         // Siembra del catálogo: en arranques con el catálogo ya instalado solo lee un archivo de
         // 18 bytes y una fila (ver CatalogSeeder); el trabajo pesado ocurre una vez por versión.

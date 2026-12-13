@@ -14,3 +14,13 @@ val MIGRATION_6_7 = object : Migration(6, 7) {
         )
     }
 }
+
+/** v7 → v8: columna `exercises.mechanics` (compound/isolation, nullable). Aditiva: las filas
+ * existentes quedan en NULL (= descanso por defecto) hasta que `CatalogSeeder` (catálogo v5) las
+ * rellene con un upsert. Añadir `ExerciseType.MOBILITY` no requiere cambio de esquema porque
+ * `exercises.type` es TEXT. */
+val MIGRATION_7_8 = object : Migration(7, 8) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `exercises` ADD COLUMN `mechanics` TEXT")
+    }
+}

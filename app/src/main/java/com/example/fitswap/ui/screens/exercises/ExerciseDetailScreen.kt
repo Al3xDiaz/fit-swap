@@ -1,5 +1,6 @@
 package com.example.fitswap.ui.screens.exercises
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -7,10 +8,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.BottomAppBarDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -77,7 +80,15 @@ fun ExerciseDetailScreen(
             )
         },
         bottomBar = {
-            Column {
+            // Scaffold NO aplica los insets del sistema a un `bottomBar` propio (solo lo hacen
+            // BottomAppBar/NavigationBar internamente): hay que consumir los de la barra de
+            // navegación aquí. El fondo va antes del padding para que cubra también la zona de
+            // la barra del sistema.
+            Column(
+                modifier = Modifier
+                    .background(MaterialTheme.colorScheme.surface)
+                    .windowInsetsPadding(BottomAppBarDefaults.windowInsets)
+            ) {
                 HorizontalDivider()
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(12.dp),

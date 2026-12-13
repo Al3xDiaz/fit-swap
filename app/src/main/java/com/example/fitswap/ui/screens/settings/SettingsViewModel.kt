@@ -51,6 +51,10 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { settingsRepository.updateColorPalette(colorPalette) }
     }
 
+    fun onAlertsEnabledChanged(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.updateAlertsEnabled(enabled) }
+    }
+
     fun onSexSelected(sex: BiologicalSex) {
         viewModelScope.launch {
             val current = bodyProfileRepository.observeProfile().first()

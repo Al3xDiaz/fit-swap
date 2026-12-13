@@ -15,6 +15,10 @@ POSE (grados, plano frontal; la figura está centrada en x=128; "izq/der" son de
   tsc      = (opcional, modo recostado/inclinado visto desde los pies) escala del largo visible del torso y
              del cuello+cabeza por el escorzo (1 = erguido; ~0.6 = recostado 40-50 deg); hsc = escala de cuello+cabeza (por defecto = tsc); tw = grosor del
              torso dibujado (por defecto 14; ~20 para ver el pecho de frente al recostarse).
+  kp_l/kp_r, fp_l/fp_r = (opcional, ADITIVO) rodilla / tobillo en puntos ABSOLUTOS del lienzo: sirven para escorzos
+             (rodilla levantada hacia la cámara, círculo de cadera); no conservan la longitud del hueso (proyección 3D).
+  ls_l/ls_r = escala de longitud de una sola pierna (pierna que se balancea ligeramente flexionada/elevada).
+  ep_l/ep_r, hp_l/hp_r = idem para codo / muñeca (círculos de brazos vistos de frente).
   lean     = inclinación lateral del torso (grados, +derecha), por defecto 0.
 Anclas para props: hand_l, hand_r, elbow_l, elbow_r, shoulder_l, shoulder_r, hip_l, hip_r, knee_l,
   knee_r, foot_l, foot_r, head. ("hand" = hand_r, "hand_f" = hand_l, para reutilizar helpers).
@@ -55,8 +59,13 @@ def joints(p):
         ha = E._add(el, _d(fa, side), E.L["farm"])
         hp = (hipc[0] + side * HIPW, hipc[1])
         th = p.get("th_" + name, p.get("th", 0)); sn = p.get("sn_" + name, p.get("sn", th))
-        kn = E._add(hp, _d(th, side), E.L["thigh"] * sc)
-        ft = E._add(kn, _d(sn, side), E.L["shin"] * sc)
+        sc_ = p.get("ls_" + name, sc)          # ls_l / ls_r (opcional, ADITIVO): escala de la longitud de esa pierna
+        kn = E._add(hp, _d(th, side), E.L["thigh"] * sc_)
+        ft = E._add(kn, _d(sn, side), E.L["shin"] * sc_)
+        if "kp_" + name in p: kn = p["kp_" + name]
+        if "fp_" + name in p: ft = p["fp_" + name]
+        if "ep_" + name in p: el = p["ep_" + name]
+        if "hp_" + name in p: ha = p["hp_" + name]
         J.update({"shoulder_" + name: sh, "elbow_" + name: el, "hand_" + name: ha,
                   "hip_" + name: hp, "knee_" + name: kn, "foot_" + name: ft})
     J["hand"], J["hand_f"] = J["hand_r"], J["hand_l"]
@@ -88,15 +97,28 @@ def draw_frame(pose, props, view=None):
     return E._finish(img, view)
 
 
+def lerp_pose(a, b, t):
+    out = {}
+    for k in set(a) | set(b):
+        va, vb = a.get(k, b.get(k, 0)), b.get(k, a.get(k, 0))
+        if isinstance(va, tuple):
+            out[k] = (va[0] + (vb[0] - va[0]) * t, va[1] + (vb[1] - va[1]) * t)
+        else:
+            out[k] = va + (vb - va) * t
+    return out
+
+
 def render(spec, steps=10, frame_ms=55, hold_ms=250, zoom=True):
-    keys = spec["keys"]
-    seq = keys + keys[-2::-1] if len(keys) > 1 else keys
+    steps, frame_ms, hold_ms = spec.get("steps", steps), spec.get("frame_ms", frame_ms), spec.get("hold_ms", hold_ms)
+    seq = E.key_seq(spec)
     poses = []
     for i in range(len(seq) - 1):
         a, b = seq[i], seq[i + 1]
         for s in range(steps):
-            t = s / steps; t = t * t * (3 - 2 * t)
-            poses.append({k: (a.get(k, 0) + (b.get(k, a.get(k, 0)) - a.get(k, 0)) * t) for k in set(a) | set(b)})
+            t = s / steps
+            if not spec.get("loop"):
+                t = t * t * (3 - 2 * t)
+            poses.append(lerp_pose(a, b, t))
     view = E.auto_view(draw_frame, poses, spec.get("props", [])) if zoom else None
     frames, dur = [], []
     for i in range(len(seq) - 1):

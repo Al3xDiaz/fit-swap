@@ -90,6 +90,24 @@
      "order": 1
     },
     {
+     "type": "mobility",
+     "exerciseId": 69,
+     "dose": "10-15 por sentido (o 30 s)",
+     "order": 2
+    },
+    {
+     "type": "mobility",
+     "exerciseId": 70,
+     "dose": "8-10 por lado",
+     "order": 3
+    },
+    {
+     "type": "mobility",
+     "exerciseId": 71,
+     "dose": "2x10 con pausa de 2 s",
+     "order": 4
+    },
+    {
      "type": "exercise",
      "exerciseId": 1,
      "sets": 4,
@@ -112,7 +130,7 @@
        "pctWorking": 75
       }
      ],
-     "order": 2
+     "order": 5
     },
     {
      "type": "exercise",
@@ -128,7 +146,7 @@
      ],
      "restSec": 90,
      "lastSetRir": 0,
-     "order": 3
+     "order": 6
     },
     {
      "type": "exercise",
@@ -144,7 +162,7 @@
      ],
      "restSec": 90,
      "lastSetRir": 0,
-     "order": 4
+     "order": 7
     },
     {
      "type": "exercise",
@@ -160,949 +178,11 @@
      ],
      "restSec": 90,
      "lastSetRir": 0,
-     "order": 5
+     "order": 8
     },
     {
      "type": "exercise",
      "exerciseId": 11,
-     "sets": 3,
-     "reps": [
-      10,
-      15
-     ],
-     "rir": [
-      1,
-      1
-     ],
-     "restSec": 90,
-     "lastSetRir": 0,
-     "order": 6
-    },
-    {
-     "type": "cardio",
-     "position": "end",
-     "protocol": {
-      "type": "intervals",
-      "machine": "treadmill",
-      "totalMin": 19,
-      "phases": [
-       {
-        "phase": "easy",
-        "min": 5,
-        "rpe": 3
-       },
-       {
-        "phase": "high",
-        "min": 4,
-        "rpe": 8
-       },
-       {
-        "phase": "recovery",
-        "min": 3,
-        "rpe": 4
-       },
-       {
-        "phase": "high",
-        "min": 4,
-        "rpe": 8
-       },
-       {
-        "phase": "recovery",
-        "min": 3,
-        "rpe": 4
-       }
-      ]
-     },
-     "order": 7
-    }
-   ]
-  },
-  {
-   "weekDay": "Martes",
-   "slug": "tuesday",
-   "focus": "pull",
-   "description": "Pull A: dorsal, espalda alta, bíceps",
-   "totalSets": 24,
-   "estimatedMin": 95,
-   "blocks": [
-    {
-     "type": "cardio",
-     "position": "start",
-     "protocol": {
-      "type": "warmup",
-      "machine": "rowing-machine",
-      "totalMin": 5,
-      "phases": [
-       {
-        "phase": "warmup",
-        "min": 5,
-        "rpe": 3
-       }
-      ]
-     },
-     "order": 1
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 15,
-     "sets": 4,
-     "reps": [
-      8,
-      12
-     ],
-     "rir": [
-      1,
-      2
-     ],
-     "restSec": 150,
-     "warmupSets": [
-      {
-       "reps": 8,
-       "pctWorking": 50
-      },
-      {
-       "reps": 4,
-       "pctWorking": 75
-      }
-     ],
-     "order": 2
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 19,
-     "sets": 4,
-     "reps": [
-      8,
-      12
-     ],
-     "rir": [
-      1,
-      2
-     ],
-     "restSec": 150,
-     "order": 3
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 22,
-     "sets": 3,
-     "reps": [
-      10,
-      15
-     ],
-     "rir": [
-      1,
-      1
-     ],
-     "restSec": 90,
-     "lastSetRir": 0,
-     "order": 4
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 24,
-     "sets": 5,
-     "reps": [
-      12,
-      20
-     ],
-     "rir": [
-      1,
-      1
-     ],
-     "restSec": 90,
-     "lastSetRir": 0,
-     "order": 5
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 26,
-     "sets": 3,
-     "reps": [
-      8,
-      12
-     ],
-     "rir": [
-      1,
-      1
-     ],
-     "restSec": 90,
-     "lastSetRir": 0,
-     "order": 6
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 27,
-     "sets": 2,
-     "reps": [
-      8,
-      12
-     ],
-     "rir": [
-      1,
-      1
-     ],
-     "restSec": 90,
-     "lastSetRir": 0,
-     "order": 7
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 43,
-     "sets": 3,
-     "reps": [
-      10,
-      15
-     ],
-     "rir": [
-      1,
-      1
-     ],
-     "restSec": 90,
-     "lastSetRir": 0,
-     "order": 8
-    },
-    {
-     "type": "cardio",
-     "position": "end",
-     "protocol": {
-      "type": "intervals",
-      "machine": "treadmill",
-      "totalMin": 19,
-      "phases": [
-       {
-        "phase": "easy",
-        "min": 5,
-        "rpe": 3
-       },
-       {
-        "phase": "high",
-        "min": 4,
-        "rpe": 8
-       },
-       {
-        "phase": "recovery",
-        "min": 3,
-        "rpe": 4
-       },
-       {
-        "phase": "high",
-        "min": 4,
-        "rpe": 8
-       },
-       {
-        "phase": "recovery",
-        "min": 3,
-        "rpe": 4
-       }
-      ]
-     },
-     "order": 9
-    }
-   ]
-  },
-  {
-   "weekDay": "Miércoles",
-   "slug": "wednesday",
-   "focus": "legs",
-   "description": "Legs A: énfasis cuádriceps",
-   "totalSets": 27,
-   "estimatedMin": 100,
-   "blocks": [
-    {
-     "type": "cardio",
-     "position": "start",
-     "protocol": {
-      "type": "warmup",
-      "machine": "rowing-machine",
-      "totalMin": 5,
-      "phases": [
-       {
-        "phase": "warmup",
-        "min": 5,
-        "rpe": 3
-       }
-      ]
-     },
-     "order": 1
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 30,
-     "sets": 5,
-     "reps": [
-      6,
-      10
-     ],
-     "rir": [
-      1,
-      2
-     ],
-     "restSec": 150,
-     "warmupSets": [
-      {
-       "reps": 8,
-       "pctWorking": 50
-      },
-      {
-       "reps": 4,
-       "pctWorking": 75
-      },
-      {
-       "reps": 2,
-       "pctWorking": 85
-      }
-     ],
-     "order": 2
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 32,
-     "sets": 4,
-     "reps": [
-      10,
-      15
-     ],
-     "rir": [
-      1,
-      1
-     ],
-     "restSec": 90,
-     "lastSetRir": 0,
-     "order": 3
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 35,
-     "sets": 3,
-     "reps": [
-      10,
-      15
-     ],
-     "rir": [
-      1,
-      1
-     ],
-     "restSec": 90,
-     "lastSetRir": 0,
-     "order": 4
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 61,
-     "sets": 3,
-     "reps": [
-      10,
-      15
-     ],
-     "rir": [
-      1,
-      1
-     ],
-     "restSec": 90,
-     "lastSetRir": 0,
-     "order": 5
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 8,
-     "sets": 3,
-     "reps": [
-      12,
-      20
-     ],
-     "rir": [
-      1,
-      1
-     ],
-     "restSec": 90,
-     "lastSetRir": 0,
-     "order": 6
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 38,
-     "sets": 6,
-     "reps": [
-      8,
-      15
-     ],
-     "rir": [
-      1,
-      1
-     ],
-     "restSec": 90,
-     "lastSetRir": 0,
-     "order": 7
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 57,
-     "sets": 3,
-     "reps": [
-      10,
-      15
-     ],
-     "rir": [
-      1,
-      1
-     ],
-     "restSec": 90,
-     "lastSetRir": 0,
-     "order": 8
-    },
-    {
-     "type": "cardio",
-     "position": "end",
-     "protocol": {
-      "type": "intervals",
-      "machine": "treadmill",
-      "totalMin": 19,
-      "phases": [
-       {
-        "phase": "easy",
-        "min": 5,
-        "rpe": 3
-       },
-       {
-        "phase": "high",
-        "min": 4,
-        "rpe": 8
-       },
-       {
-        "phase": "recovery",
-        "min": 3,
-        "rpe": 4
-       },
-       {
-        "phase": "high",
-        "min": 4,
-        "rpe": 8
-       },
-       {
-        "phase": "recovery",
-        "min": 3,
-        "rpe": 4
-       }
-      ]
-     },
-     "order": 9
-    }
-   ]
-  },
-  {
-   "weekDay": "Jueves",
-   "slug": "thursday",
-   "focus": "push",
-   "description": "Push B: pecho (énfasis medio), hombro y tríceps",
-   "totalSets": 20,
-   "estimatedMin": 90,
-   "blocks": [
-    {
-     "type": "cardio",
-     "position": "start",
-     "protocol": {
-      "type": "warmup",
-      "machine": "rowing-machine",
-      "totalMin": 5,
-      "phases": [
-       {
-        "phase": "warmup",
-        "min": 5,
-        "rpe": 3
-       }
-      ]
-     },
-     "order": 1
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 2,
-     "sets": 4,
-     "reps": [
-      5,
-      8
-     ],
-     "rir": [
-      1,
-      2
-     ],
-     "restSec": 150,
-     "warmupSets": [
-      {
-       "reps": 8,
-       "pctWorking": 50
-      },
-      {
-       "reps": 4,
-       "pctWorking": 75
-      },
-      {
-       "reps": 2,
-       "pctWorking": 85
-      }
-     ],
-     "order": 2
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 59,
-     "sets": 3,
-     "reps": [
-      8,
-      12
-     ],
-     "rir": [
-      1,
-      2
-     ],
-     "restSec": 150,
-     "order": 3
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 9,
-     "sets": 3,
-     "reps": [
-      8,
-      12
-     ],
-     "rir": [
-      1,
-      2
-     ],
-     "restSec": 150,
-     "order": 4
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 7,
-     "sets": 4,
-     "reps": [
-      12,
-      20
-     ],
-     "rir": [
-      1,
-      1
-     ],
-     "restSec": 90,
-     "lastSetRir": 0,
-     "order": 5
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 12,
-     "sets": 3,
-     "reps": [
-      10,
-      15
-     ],
-     "rir": [
-      1,
-      1
-     ],
-     "restSec": 90,
-     "lastSetRir": 0,
-     "order": 6
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 6,
-     "sets": 3,
-     "reps": [
-      10,
-      15
-     ],
-     "rir": [
-      1,
-      1
-     ],
-     "restSec": 90,
-     "lastSetRir": 0,
-     "order": 7
-    },
-    {
-     "type": "cardio",
-     "position": "end",
-     "protocol": {
-      "type": "intervals",
-      "machine": "treadmill",
-      "totalMin": 19,
-      "phases": [
-       {
-        "phase": "easy",
-        "min": 5,
-        "rpe": 3
-       },
-       {
-        "phase": "high",
-        "min": 4,
-        "rpe": 8
-       },
-       {
-        "phase": "recovery",
-        "min": 3,
-        "rpe": 4
-       },
-       {
-        "phase": "high",
-        "min": 4,
-        "rpe": 8
-       },
-       {
-        "phase": "recovery",
-        "min": 3,
-        "rpe": 4
-       }
-      ]
-     },
-     "order": 8
-    }
-   ]
-  },
-  {
-   "weekDay": "Viernes",
-   "slug": "friday",
-   "focus": "pull",
-   "description": "Pull B: espalda gruesa, deltoides posterior, trapecio, bíceps y antebrazo",
-   "totalSets": 23,
-   "estimatedMin": 95,
-   "blocks": [
-    {
-     "type": "cardio",
-     "position": "start",
-     "protocol": {
-      "type": "warmup",
-      "machine": "rowing-machine",
-      "totalMin": 5,
-      "phases": [
-       {
-        "phase": "warmup",
-        "min": 5,
-        "rpe": 3
-       }
-      ]
-     },
-     "order": 1
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 18,
-     "sets": 4,
-     "reps": [
-      8,
-      12
-     ],
-     "rir": [
-      1,
-      2
-     ],
-     "restSec": 150,
-     "warmupSets": [
-      {
-       "reps": 8,
-       "pctWorking": 50
-      },
-      {
-       "reps": 4,
-       "pctWorking": 75
-      }
-     ],
-     "order": 2
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 58,
-     "sets": 3,
-     "reps": [
-      8,
-      12
-     ],
-     "rir": [
-      1,
-      2
-     ],
-     "restSec": 150,
-     "order": 3
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 20,
-     "sets": 3,
-     "reps": [
-      8,
-      12
-     ],
-     "rir": [
-      1,
-      2
-     ],
-     "restSec": 150,
-     "order": 4
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 29,
-     "sets": 3,
-     "reps": [
-      10,
-      15
-     ],
-     "rir": [
-      1,
-      1
-     ],
-     "restSec": 90,
-     "lastSetRir": 0,
-     "order": 5
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 23,
-     "sets": 4,
-     "reps": [
-      12,
-      20
-     ],
-     "rir": [
-      1,
-      1
-     ],
-     "restSec": 90,
-     "lastSetRir": 0,
-     "order": 6
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 28,
-     "sets": 3,
-     "reps": [
-      10,
-      15
-     ],
-     "rir": [
-      1,
-      1
-     ],
-     "restSec": 90,
-     "lastSetRir": 0,
-     "order": 7
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 25,
-     "sets": 3,
-     "reps": [
-      8,
-      12
-     ],
-     "rir": [
-      1,
-      1
-     ],
-     "restSec": 90,
-     "lastSetRir": 0,
-     "order": 8
-    },
-    {
-     "type": "cardio",
-     "position": "end",
-     "protocol": {
-      "type": "intervals",
-      "machine": "treadmill",
-      "totalMin": 19,
-      "phases": [
-       {
-        "phase": "easy",
-        "min": 5,
-        "rpe": 3
-       },
-       {
-        "phase": "high",
-        "min": 4,
-        "rpe": 8
-       },
-       {
-        "phase": "recovery",
-        "min": 3,
-        "rpe": 4
-       },
-       {
-        "phase": "high",
-        "min": 4,
-        "rpe": 8
-       },
-       {
-        "phase": "recovery",
-        "min": 3,
-        "rpe": 4
-       }
-      ]
-     },
-     "order": 9
-    }
-   ]
-  },
-  {
-   "weekDay": "Sábado",
-   "slug": "saturday",
-   "focus": "legs",
-   "description": "Legs B: énfasis posterior (isquios y glúteo)",
-   "totalSets": 29,
-   "estimatedMin": 115,
-   "blocks": [
-    {
-     "type": "cardio",
-     "position": "start",
-     "protocol": {
-      "type": "warmup",
-      "machine": "rowing-machine",
-      "totalMin": 5,
-      "phases": [
-       {
-        "phase": "warmup",
-        "min": 5,
-        "rpe": 3
-       }
-      ]
-     },
-     "order": 1
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 33,
-     "sets": 4,
-     "reps": [
-      6,
-      10
-     ],
-     "rir": [
-      1,
-      2
-     ],
-     "restSec": 150,
-     "warmupSets": [
-      {
-       "reps": 8,
-       "pctWorking": 50
-      },
-      {
-       "reps": 4,
-       "pctWorking": 75
-      }
-     ],
-     "order": 2
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 64,
-     "sets": 3,
-     "reps": [
-      8,
-      12
-     ],
-     "rir": [
-      1,
-      2
-     ],
-     "restSec": 150,
-     "warmupSets": [
-      {
-       "reps": 8,
-       "pctWorking": 50
-      }
-     ],
-     "order": 3
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 55,
-     "sets": 3,
-     "reps": [
-      8,
-      12
-     ],
-     "rir": [
-      1,
-      2
-     ],
-     "restSec": 150,
-     "warmupSets": [
-      {
-       "reps": 8,
-       "pctWorking": 50
-      }
-     ],
-     "order": 4
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 60,
-     "sets": 3,
-     "reps": [
-      12,
-      20
-     ],
-     "rir": [
-      1,
-      1
-     ],
-     "restSec": 90,
-     "lastSetRir": 0,
-     "order": 5
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 35,
-     "sets": 4,
-     "reps": [
-      10,
-      15
-     ],
-     "rir": [
-      1,
-      1
-     ],
-     "restSec": 90,
-     "lastSetRir": 0,
-     "order": 6
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 32,
-     "sets": 3,
-     "reps": [
-      10,
-      15
-     ],
-     "rir": [
-      1,
-      1
-     ],
-     "restSec": 90,
-     "lastSetRir": 0,
-     "order": 7
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 39,
-     "sets": 6,
-     "reps": [
-      12,
-      20
-     ],
-     "rir": [
-      1,
-      1
-     ],
-     "restSec": 90,
-     "lastSetRir": 0,
-     "order": 8
-    },
-    {
-     "type": "exercise",
-     "exerciseId": 57,
      "sets": 3,
      "reps": [
       10,
@@ -1152,6 +232,1046 @@
       ]
      },
      "order": 10
+    }
+   ]
+  },
+  {
+   "weekDay": "Martes",
+   "slug": "tuesday",
+   "focus": "pull",
+   "description": "Pull A: dorsal, espalda alta, bíceps",
+   "totalSets": 24,
+   "estimatedMin": 95,
+   "blocks": [
+    {
+     "type": "cardio",
+     "position": "start",
+     "protocol": {
+      "type": "warmup",
+      "machine": "rowing-machine",
+      "totalMin": 5,
+      "phases": [
+       {
+        "phase": "warmup",
+        "min": 5,
+        "rpe": 3
+       }
+      ]
+     },
+     "order": 1
+    },
+    {
+     "type": "mobility",
+     "exerciseId": 69,
+     "dose": "10-15 por sentido (o 30 s)",
+     "order": 2
+    },
+    {
+     "type": "mobility",
+     "exerciseId": 70,
+     "dose": "8-10 por lado",
+     "order": 3
+    },
+    {
+     "type": "mobility",
+     "exerciseId": 71,
+     "dose": "2x10 con pausa de 2 s",
+     "order": 4
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 15,
+     "sets": 4,
+     "reps": [
+      8,
+      12
+     ],
+     "rir": [
+      1,
+      2
+     ],
+     "restSec": 150,
+     "warmupSets": [
+      {
+       "reps": 8,
+       "pctWorking": 50
+      },
+      {
+       "reps": 4,
+       "pctWorking": 75
+      }
+     ],
+     "order": 5
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 19,
+     "sets": 4,
+     "reps": [
+      8,
+      12
+     ],
+     "rir": [
+      1,
+      2
+     ],
+     "restSec": 150,
+     "order": 6
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 22,
+     "sets": 3,
+     "reps": [
+      10,
+      15
+     ],
+     "rir": [
+      1,
+      1
+     ],
+     "restSec": 90,
+     "lastSetRir": 0,
+     "order": 7
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 24,
+     "sets": 5,
+     "reps": [
+      12,
+      20
+     ],
+     "rir": [
+      1,
+      1
+     ],
+     "restSec": 90,
+     "lastSetRir": 0,
+     "order": 8
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 26,
+     "sets": 3,
+     "reps": [
+      8,
+      12
+     ],
+     "rir": [
+      1,
+      1
+     ],
+     "restSec": 90,
+     "lastSetRir": 0,
+     "order": 9
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 27,
+     "sets": 2,
+     "reps": [
+      8,
+      12
+     ],
+     "rir": [
+      1,
+      1
+     ],
+     "restSec": 90,
+     "lastSetRir": 0,
+     "order": 10
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 43,
+     "sets": 3,
+     "reps": [
+      10,
+      15
+     ],
+     "rir": [
+      1,
+      1
+     ],
+     "restSec": 90,
+     "lastSetRir": 0,
+     "order": 11
+    },
+    {
+     "type": "cardio",
+     "position": "end",
+     "protocol": {
+      "type": "intervals",
+      "machine": "treadmill",
+      "totalMin": 19,
+      "phases": [
+       {
+        "phase": "easy",
+        "min": 5,
+        "rpe": 3
+       },
+       {
+        "phase": "high",
+        "min": 4,
+        "rpe": 8
+       },
+       {
+        "phase": "recovery",
+        "min": 3,
+        "rpe": 4
+       },
+       {
+        "phase": "high",
+        "min": 4,
+        "rpe": 8
+       },
+       {
+        "phase": "recovery",
+        "min": 3,
+        "rpe": 4
+       }
+      ]
+     },
+     "order": 12
+    }
+   ]
+  },
+  {
+   "weekDay": "Miércoles",
+   "slug": "wednesday",
+   "focus": "legs",
+   "description": "Legs A: énfasis cuádriceps",
+   "totalSets": 27,
+   "estimatedMin": 100,
+   "blocks": [
+    {
+     "type": "cardio",
+     "position": "start",
+     "protocol": {
+      "type": "warmup",
+      "machine": "rowing-machine",
+      "totalMin": 5,
+      "phases": [
+       {
+        "phase": "warmup",
+        "min": 5,
+        "rpe": 3
+       }
+      ]
+     },
+     "order": 1
+    },
+    {
+     "type": "mobility",
+     "exerciseId": 65,
+     "dose": "6-8 por pierna",
+     "order": 2
+    },
+    {
+     "type": "mobility",
+     "exerciseId": 66,
+     "dose": "10 por pierna",
+     "order": 3
+    },
+    {
+     "type": "mobility",
+     "exerciseId": 67,
+     "dose": "8-10 por lado (~30 s)",
+     "order": 4
+    },
+    {
+     "type": "mobility",
+     "exerciseId": 68,
+     "dose": "8-10",
+     "order": 5
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 30,
+     "sets": 5,
+     "reps": [
+      6,
+      10
+     ],
+     "rir": [
+      1,
+      2
+     ],
+     "restSec": 150,
+     "warmupSets": [
+      {
+       "reps": 8,
+       "pctWorking": 50
+      },
+      {
+       "reps": 4,
+       "pctWorking": 75
+      },
+      {
+       "reps": 2,
+       "pctWorking": 85
+      }
+     ],
+     "order": 6
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 32,
+     "sets": 4,
+     "reps": [
+      10,
+      15
+     ],
+     "rir": [
+      1,
+      1
+     ],
+     "restSec": 90,
+     "lastSetRir": 0,
+     "order": 7
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 35,
+     "sets": 3,
+     "reps": [
+      10,
+      15
+     ],
+     "rir": [
+      1,
+      1
+     ],
+     "restSec": 90,
+     "lastSetRir": 0,
+     "order": 8
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 61,
+     "sets": 3,
+     "reps": [
+      10,
+      15
+     ],
+     "rir": [
+      1,
+      1
+     ],
+     "restSec": 90,
+     "lastSetRir": 0,
+     "order": 9
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 8,
+     "sets": 3,
+     "reps": [
+      12,
+      20
+     ],
+     "rir": [
+      1,
+      1
+     ],
+     "restSec": 90,
+     "lastSetRir": 0,
+     "order": 10
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 38,
+     "sets": 6,
+     "reps": [
+      8,
+      15
+     ],
+     "rir": [
+      1,
+      1
+     ],
+     "restSec": 90,
+     "lastSetRir": 0,
+     "order": 11
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 57,
+     "sets": 3,
+     "reps": [
+      10,
+      15
+     ],
+     "rir": [
+      1,
+      1
+     ],
+     "restSec": 90,
+     "lastSetRir": 0,
+     "order": 12
+    },
+    {
+     "type": "cardio",
+     "position": "end",
+     "protocol": {
+      "type": "intervals",
+      "machine": "treadmill",
+      "totalMin": 19,
+      "phases": [
+       {
+        "phase": "easy",
+        "min": 5,
+        "rpe": 3
+       },
+       {
+        "phase": "high",
+        "min": 4,
+        "rpe": 8
+       },
+       {
+        "phase": "recovery",
+        "min": 3,
+        "rpe": 4
+       },
+       {
+        "phase": "high",
+        "min": 4,
+        "rpe": 8
+       },
+       {
+        "phase": "recovery",
+        "min": 3,
+        "rpe": 4
+       }
+      ]
+     },
+     "order": 13
+    }
+   ]
+  },
+  {
+   "weekDay": "Jueves",
+   "slug": "thursday",
+   "focus": "push",
+   "description": "Push B: pecho (énfasis medio), hombro y tríceps",
+   "totalSets": 20,
+   "estimatedMin": 90,
+   "blocks": [
+    {
+     "type": "cardio",
+     "position": "start",
+     "protocol": {
+      "type": "warmup",
+      "machine": "rowing-machine",
+      "totalMin": 5,
+      "phases": [
+       {
+        "phase": "warmup",
+        "min": 5,
+        "rpe": 3
+       }
+      ]
+     },
+     "order": 1
+    },
+    {
+     "type": "mobility",
+     "exerciseId": 69,
+     "dose": "10-15 por sentido (o 30 s)",
+     "order": 2
+    },
+    {
+     "type": "mobility",
+     "exerciseId": 70,
+     "dose": "8-10 por lado",
+     "order": 3
+    },
+    {
+     "type": "mobility",
+     "exerciseId": 71,
+     "dose": "2x10 con pausa de 2 s",
+     "order": 4
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 2,
+     "sets": 4,
+     "reps": [
+      5,
+      8
+     ],
+     "rir": [
+      1,
+      2
+     ],
+     "restSec": 150,
+     "warmupSets": [
+      {
+       "reps": 8,
+       "pctWorking": 50
+      },
+      {
+       "reps": 4,
+       "pctWorking": 75
+      },
+      {
+       "reps": 2,
+       "pctWorking": 85
+      }
+     ],
+     "order": 5
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 59,
+     "sets": 3,
+     "reps": [
+      8,
+      12
+     ],
+     "rir": [
+      1,
+      2
+     ],
+     "restSec": 150,
+     "order": 6
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 9,
+     "sets": 3,
+     "reps": [
+      8,
+      12
+     ],
+     "rir": [
+      1,
+      2
+     ],
+     "restSec": 150,
+     "order": 7
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 7,
+     "sets": 4,
+     "reps": [
+      12,
+      20
+     ],
+     "rir": [
+      1,
+      1
+     ],
+     "restSec": 90,
+     "lastSetRir": 0,
+     "order": 8
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 12,
+     "sets": 3,
+     "reps": [
+      10,
+      15
+     ],
+     "rir": [
+      1,
+      1
+     ],
+     "restSec": 90,
+     "lastSetRir": 0,
+     "order": 9
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 6,
+     "sets": 3,
+     "reps": [
+      10,
+      15
+     ],
+     "rir": [
+      1,
+      1
+     ],
+     "restSec": 90,
+     "lastSetRir": 0,
+     "order": 10
+    },
+    {
+     "type": "cardio",
+     "position": "end",
+     "protocol": {
+      "type": "intervals",
+      "machine": "treadmill",
+      "totalMin": 19,
+      "phases": [
+       {
+        "phase": "easy",
+        "min": 5,
+        "rpe": 3
+       },
+       {
+        "phase": "high",
+        "min": 4,
+        "rpe": 8
+       },
+       {
+        "phase": "recovery",
+        "min": 3,
+        "rpe": 4
+       },
+       {
+        "phase": "high",
+        "min": 4,
+        "rpe": 8
+       },
+       {
+        "phase": "recovery",
+        "min": 3,
+        "rpe": 4
+       }
+      ]
+     },
+     "order": 11
+    }
+   ]
+  },
+  {
+   "weekDay": "Viernes",
+   "slug": "friday",
+   "focus": "pull",
+   "description": "Pull B: espalda gruesa, deltoides posterior, trapecio, bíceps y antebrazo",
+   "totalSets": 23,
+   "estimatedMin": 95,
+   "blocks": [
+    {
+     "type": "cardio",
+     "position": "start",
+     "protocol": {
+      "type": "warmup",
+      "machine": "rowing-machine",
+      "totalMin": 5,
+      "phases": [
+       {
+        "phase": "warmup",
+        "min": 5,
+        "rpe": 3
+       }
+      ]
+     },
+     "order": 1
+    },
+    {
+     "type": "mobility",
+     "exerciseId": 69,
+     "dose": "10-15 por sentido (o 30 s)",
+     "order": 2
+    },
+    {
+     "type": "mobility",
+     "exerciseId": 70,
+     "dose": "8-10 por lado",
+     "order": 3
+    },
+    {
+     "type": "mobility",
+     "exerciseId": 71,
+     "dose": "2x10 con pausa de 2 s",
+     "order": 4
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 18,
+     "sets": 4,
+     "reps": [
+      8,
+      12
+     ],
+     "rir": [
+      1,
+      2
+     ],
+     "restSec": 150,
+     "warmupSets": [
+      {
+       "reps": 8,
+       "pctWorking": 50
+      },
+      {
+       "reps": 4,
+       "pctWorking": 75
+      }
+     ],
+     "order": 5
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 58,
+     "sets": 3,
+     "reps": [
+      8,
+      12
+     ],
+     "rir": [
+      1,
+      2
+     ],
+     "restSec": 150,
+     "order": 6
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 20,
+     "sets": 3,
+     "reps": [
+      8,
+      12
+     ],
+     "rir": [
+      1,
+      2
+     ],
+     "restSec": 150,
+     "order": 7
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 29,
+     "sets": 3,
+     "reps": [
+      10,
+      15
+     ],
+     "rir": [
+      1,
+      1
+     ],
+     "restSec": 90,
+     "lastSetRir": 0,
+     "order": 8
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 23,
+     "sets": 4,
+     "reps": [
+      12,
+      20
+     ],
+     "rir": [
+      1,
+      1
+     ],
+     "restSec": 90,
+     "lastSetRir": 0,
+     "order": 9
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 28,
+     "sets": 3,
+     "reps": [
+      10,
+      15
+     ],
+     "rir": [
+      1,
+      1
+     ],
+     "restSec": 90,
+     "lastSetRir": 0,
+     "order": 10
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 25,
+     "sets": 3,
+     "reps": [
+      8,
+      12
+     ],
+     "rir": [
+      1,
+      1
+     ],
+     "restSec": 90,
+     "lastSetRir": 0,
+     "order": 11
+    },
+    {
+     "type": "cardio",
+     "position": "end",
+     "protocol": {
+      "type": "intervals",
+      "machine": "treadmill",
+      "totalMin": 19,
+      "phases": [
+       {
+        "phase": "easy",
+        "min": 5,
+        "rpe": 3
+       },
+       {
+        "phase": "high",
+        "min": 4,
+        "rpe": 8
+       },
+       {
+        "phase": "recovery",
+        "min": 3,
+        "rpe": 4
+       },
+       {
+        "phase": "high",
+        "min": 4,
+        "rpe": 8
+       },
+       {
+        "phase": "recovery",
+        "min": 3,
+        "rpe": 4
+       }
+      ]
+     },
+     "order": 12
+    }
+   ]
+  },
+  {
+   "weekDay": "Sábado",
+   "slug": "saturday",
+   "focus": "legs",
+   "description": "Legs B: énfasis posterior (isquios y glúteo)",
+   "totalSets": 29,
+   "estimatedMin": 115,
+   "blocks": [
+    {
+     "type": "cardio",
+     "position": "start",
+     "protocol": {
+      "type": "warmup",
+      "machine": "rowing-machine",
+      "totalMin": 5,
+      "phases": [
+       {
+        "phase": "warmup",
+        "min": 5,
+        "rpe": 3
+       }
+      ]
+     },
+     "order": 1
+    },
+    {
+     "type": "mobility",
+     "exerciseId": 65,
+     "dose": "6-8 por pierna",
+     "order": 2
+    },
+    {
+     "type": "mobility",
+     "exerciseId": 66,
+     "dose": "10 por pierna",
+     "order": 3
+    },
+    {
+     "type": "mobility",
+     "exerciseId": 67,
+     "dose": "8-10 por lado (~30 s)",
+     "order": 4
+    },
+    {
+     "type": "mobility",
+     "exerciseId": 68,
+     "dose": "8-10",
+     "order": 5
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 33,
+     "sets": 4,
+     "reps": [
+      6,
+      10
+     ],
+     "rir": [
+      1,
+      2
+     ],
+     "restSec": 150,
+     "warmupSets": [
+      {
+       "reps": 8,
+       "pctWorking": 50
+      },
+      {
+       "reps": 4,
+       "pctWorking": 75
+      }
+     ],
+     "order": 6
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 64,
+     "sets": 3,
+     "reps": [
+      8,
+      12
+     ],
+     "rir": [
+      1,
+      2
+     ],
+     "restSec": 150,
+     "warmupSets": [
+      {
+       "reps": 8,
+       "pctWorking": 50
+      }
+     ],
+     "order": 7
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 55,
+     "sets": 3,
+     "reps": [
+      8,
+      12
+     ],
+     "rir": [
+      1,
+      2
+     ],
+     "restSec": 150,
+     "warmupSets": [
+      {
+       "reps": 8,
+       "pctWorking": 50
+      }
+     ],
+     "order": 8
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 60,
+     "sets": 3,
+     "reps": [
+      12,
+      20
+     ],
+     "rir": [
+      1,
+      1
+     ],
+     "restSec": 90,
+     "lastSetRir": 0,
+     "order": 9
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 35,
+     "sets": 4,
+     "reps": [
+      10,
+      15
+     ],
+     "rir": [
+      1,
+      1
+     ],
+     "restSec": 90,
+     "lastSetRir": 0,
+     "order": 10
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 32,
+     "sets": 3,
+     "reps": [
+      10,
+      15
+     ],
+     "rir": [
+      1,
+      1
+     ],
+     "restSec": 90,
+     "lastSetRir": 0,
+     "order": 11
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 39,
+     "sets": 6,
+     "reps": [
+      12,
+      20
+     ],
+     "rir": [
+      1,
+      1
+     ],
+     "restSec": 90,
+     "lastSetRir": 0,
+     "order": 12
+    },
+    {
+     "type": "exercise",
+     "exerciseId": 57,
+     "sets": 3,
+     "reps": [
+      10,
+      15
+     ],
+     "rir": [
+      1,
+      1
+     ],
+     "restSec": 90,
+     "lastSetRir": 0,
+     "order": 13
+    },
+    {
+     "type": "cardio",
+     "position": "end",
+     "protocol": {
+      "type": "intervals",
+      "machine": "treadmill",
+      "totalMin": 19,
+      "phases": [
+       {
+        "phase": "easy",
+        "min": 5,
+        "rpe": 3
+       },
+       {
+        "phase": "high",
+        "min": 4,
+        "rpe": 8
+       },
+       {
+        "phase": "recovery",
+        "min": 3,
+        "rpe": 4
+       },
+       {
+        "phase": "high",
+        "min": 4,
+        "rpe": 8
+       },
+       {
+        "phase": "recovery",
+        "min": 3,
+        "rpe": 4
+       }
+      ]
+     },
+     "order": 14
     }
    ]
   }

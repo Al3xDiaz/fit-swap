@@ -140,41 +140,80 @@ SKULL = {
     ],
 }
 
-# ---------- 5. Fondos en paralelas (manos fijas, cuerpo suspendido, rodillas flexionadas atrás) ----------
-_H = (150, 122)
+# ---------- 5. Fondos en paralelas (manos fijas en las asas, cuerpo suspendido, rodillas flexionadas atras) ----------
+# Manos fijas en las barras (altura del pecho-cintura), pies SIN tocar el suelo (rodillas flexionadas hacia atras),
+# torso ligeramente inclinado y CONSTANTE; el cuerpo baja y sube casi en vertical mientras los codos se doblan hacia atras.
+_H = (150, 126)
 
 
 def _dip(dx, dy, torso):
     S = (_H[0] + dx, _H[1] + dy)
     r = root_from_shoulder(S, torso)
     return dict(root=r, torso=torso, hd=_H, hd_f=(_H[0], _H[1]), eb=-1, eb_f=-1,
-                thigh=-8, shin=-85, thigh_f=-3, shin_f=-80, foot=-100, foot_f=-95)
+                thigh=-4, shin=-52, foot=-30, thigh_f=0, shin_f=-46, foot_f=-26)
+
+
+def _dipbars():
+    out = []
+    # barra lejana (detras, algo desplazada): se ve como segunda barra paralela
+    out += [{"t": "rect", "x": _H[0] - 28 + 9, "y": _H[1] - 3 - 6, "w": 60, "h": 5, "c": "bench", "r": 2},
+            {"t": "rect", "x": _H[0] - 28 + 9, "y": _H[1] - 1 - 6, "w": 5, "h": 214 - _H[1] - 1 + 6, "c": "bench"},
+            {"t": "rect", "x": _H[0] + 32 + 9 - 5, "y": _H[1] - 1 - 6, "w": 5, "h": 214 - _H[1] - 1 + 6, "c": "bench"}]
+    # barra cercana + dos postes + base (zapatas en el suelo)
+    out += [{"t": "rect", "x": _H[0] - 28, "y": _H[1] + 1, "w": 7, "h": 214 - _H[1] - 1, "c": "bench"},
+            {"t": "rect", "x": _H[0] + 28, "y": _H[1] + 1, "w": 7, "h": 214 - _H[1] - 1, "c": "bench"},
+            {"t": "rect", "x": _H[0] - 36, "y": 208, "w": 24, "h": 6, "c": "bench", "r": 2},
+            {"t": "rect", "x": _H[0] + 20, "y": 208, "w": 24, "h": 6, "c": "bench", "r": 2},
+            {"t": "rect", "x": _H[0] - 31, "y": _H[1] - 3, "w": 69, "h": 6, "c": "prop", "r": 3}]
+    return out
 
 
 DIPS = {
     "supported": "suspendido de las paralelas sin apoyo de pies",
-    "keys": [_dip(-4, -47, 14), _dip(0, -36, 22), _dip(5, -25, 30)],
-    "props": [
-        {"t": "rect", "x": _H[0] - 22, "y": _H[1] - 3, "w": 56, "h": 6, "c": "prop", "r": 3},   # barra
-        {"t": "rect", "x": _H[0] + 26, "y": _H[1] + 3, "w": 7, "h": 214 - _H[1] - 3, "c": "bench"},   # poste
-        {"t": "rect", "x": _H[0] - 18, "y": _H[1] + 3, "w": 7, "h": 214 - _H[1] - 3, "c": "bench"},   # poste
-        {"t": "rect", "x": _H[0] - 30, "y": 208, "w": 72, "h": 6, "c": "bench", "r": 2},      # base
+    "keys": [_dip(3, -47, 26), _dip(5, -35, 29), _dip(7, -23, 32)],
+    "props": _dipbars() + [{"t": "circle", "at": "hand", "r": 3.4, "c": "prop", "front": True}],   # puno cerrado sobre la barra
+}
+
+# ---------- 6. Aperturas inclinadas con mancuernas ----------
+# VISTA LATERAL: persona recostada en banco inclinado (~30 deg sobre la horizontal), pies en el suelo. La mancuerna es un
+# punto verde que recorre un ARCO por encima del cuerpo con el brazo casi recto (codo ~165 deg constante, nunca como
+# un press): abajo a la altura del hombro/pecho (brazo casi horizontal hacia los pies) y arriba sobre el pecho (brazo
+# vertical). El recuadro picture-in-picture "De frente" (FLY_FRONT, ver grips.py) muestra la apertura vista desde los pies.
+_hf = (118, 176)
+_tf = -60
+_Sf = shoulder_of(_hf, _tf)
+_lf = dict(root=_hf, torso=_tf, ft=(_hf[0] + 28, 212), ft_f=(_hf[0] + 34, 212), kb=1, kb_f=1)
+_RF = 49.0   # alcance del brazo casi recto (codo ~165 deg)
+
+
+def _fl(a):
+    h = (_Sf[0] + _RF * math.sin(math.radians(a)), _Sf[1] + _RF * math.cos(math.radians(a)))
+    return dict(_lf, hd=h, hd_f=h, eb=-1, eb_f=-1)
+
+
+_FLY_ARC = [(_Sf[0] + _RF * math.sin(math.radians(a)), _Sf[1] + _RF * math.cos(math.radians(a))) for a in range(95, 181, 8)]
+
+FLY = {
+    "supported": "recostado en banco inclinado",
+    "keys": [_fl(a) for a in (95, 116, 137, 158, 178)],
+    "props": incline_bench(_hf, _tf) + [
+        # estela del arco (puntitos tenues) y mancuerna = punto verde bien visible
+    ] + [{"t": "circle", "at": q, "r": 1.4, "c": "floor", "front": False} for q in _FLY_ARC] + [
+        {"t": "circle", "at": "hand", "r": 8.5, "c": "prop", "front": True},
+        {"t": "circle", "at": "hand", "r": 3.5, "c": "plate", "front": True},
     ],
 }
 
-# ---------- 6. Aperturas inclinadas con mancuernas (VISTA FRONTAL, desde los pies; brazos rectos barriendo el plano frontal) ----------
-# Persona recostada en banco inclinado vista desde los pies: torso con escorzo (tsc), cabeza sobre el respaldo,
-# brazos casi rectos (codo ~170 deg constante: fa = ua + 10) de horizontales a los lados (ua~80, algo por debajo
-# del hombro) a casi verticales sobre el pecho (ua~184, mancuernas casi juntas). Mancuernas en agarre neutro:
-# el mango apunta hacia la camara, asi que se ven como discos (circulos pares).
+# Spec frontal (desde los pies) usado SOLO como picture-in-picture de incline-dumbbell-fly (no es un ejercicio propio):
+# brazos casi rectos (fa = ua + 10) de horizontales a los lados (ua~80) a casi verticales sobre el pecho (ua~184).
 def _fly(u):
     return dict(hip_y=168, tsc=0.6, hsc=0.95, tw=20, legs=0.7, th_l=-27, th_r=27, sn_l=-12, sn_r=12, ua=u, fa=u + 10)
 
 
-FLY = {
+FLY_FRONT = {
     "view": "front",
     "supported": "recostado en banco inclinado",
-    "keys": [_fly(80), _fly(132), _fly(184)],
+    "keys": [_fly(u) for u in (80, 106, 132, 158, 184)],
     "props": [
         {"t": "rect", "x": 113, "y": 108, "w": 30, "h": 66, "c": "bench", "r": 6},      # respaldo inclinado (cabeza y espalda)
         {"t": "rect", "x": 112, "y": 170, "w": 32, "h": 9, "c": "bench", "r": 3},       # asiento

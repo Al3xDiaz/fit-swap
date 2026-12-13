@@ -21,6 +21,8 @@ import kotlinx.coroutines.flow.first
  *
  * Todo en una transacción: un fallo a mitad no deja el catálogo a medias. A diferencia del seed de
  * demostración ([DatabaseSeeder], que ahora solo usan los tests), no siembra historial ni medidas.
+ * En una instalación existente solo se reescriben los ejercicios (con `@Upsert`, que también rellena
+ * `mechanics` y trae los de movilidad); las rutinas llegan únicamente con "Restablecer rutina PPL×2".
  */
 class CatalogSeeder(private val database: FitSwapDatabase, private val source: CatalogSource) {
 

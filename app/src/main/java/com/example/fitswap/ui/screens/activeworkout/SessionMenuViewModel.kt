@@ -3,12 +3,14 @@ package com.example.fitswap.ui.screens.activeworkout
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.fitswap.data.repository.CardioSessionRepository
 import com.example.fitswap.data.repository.RoutineRepository
 import com.example.fitswap.data.repository.SetRepository
 import com.example.fitswap.data.repository.WorkoutSessionRepository
 import com.example.fitswap.data.session.RoutineSessionFinisher
 import com.example.fitswap.data.time.CurrentDateProvider
 import com.example.fitswap.domain.logic.SetPlanner
+import com.example.fitswap.domain.model.ExerciseType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,6 +26,8 @@ data class SessionMenuItem(
     val routineExerciseId: String,
     val exerciseName: String,
     val status: SessionExerciseStatus,
+    /** Ejercicio del bloque "Movilidad": el menú los agrupa bajo ese título. */
+    val isMobility: Boolean = false,
 )
 
 data class SessionMenuUiState(
@@ -37,6 +41,7 @@ class SessionMenuViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val routineRepository: RoutineRepository,
     private val setRepository: SetRepository,
+    private val cardioSessionRepository: CardioSessionRepository,
     private val workoutSessionRepository: WorkoutSessionRepository,
     private val currentDateProvider: CurrentDateProvider,
     private val routineSessionFinisher: RoutineSessionFinisher,
@@ -54,18 +59,41 @@ class SessionMenuViewModel @Inject constructor(
             val routine = routineRepository.observeRoutine(routineId).first { it != null } ?: return@launch
             val day = routine.days.firstOrNull { it.id == dayId } ?: return@launch
 
-            val items = day.exercises.map { routineExercise ->
-                val plan = SetPlanner.buildPlan(routineExercise)
-                val loggedCount = setRepository.observeLoggedSets(routineExercise.id, currentDateProvider.today()).first().size
+            val today = currentDateProvider.today()
+            val activeIndex = day.exercises.indexOfFirst { it.id == activeRoutineExerciseId }
+            val items = day.exercises.mapIndexed { index, routineExercise ->
+                if (routineExercise.exercise.type == ExerciseType.MOBILITY) {
+                    // Movilidad: no registra nada, así que no hay "hecho" persistido; se considera
+                    // hecho lo que queda antes del ejercicio en curso (el bloque va primero).
+                    val status = when {
+                        index == activeIndex -> SessionExerciseStatus.ACTIVE
+                        activeIndex >= 0 && index < activeIndex -> SessionExerciseStatus.DONE
+                        else -> SessionExerciseStatus.PENDING
+                    }
+                    return@mapIndexed SessionMenuItem(
+                        routineExerciseId = routineExercise.id,
+                        exerciseName = routineExercise.exercise.name,
+                        status = status,
+                        isMobility = true,
+                    )
+                }
                 val substitution = workoutSessionRepository.observeSubstitution(routineExercise.id).first()
+                val shown = substitution ?: routineExercise.exercise
+                // El plan de series solo existe para fuerza: el cardio se resuelve por sus sesiones.
+                val isDone = if (shown.type == ExerciseType.CARDIO) {
+                    cardioSessionRepository.observeSessions(shown.id).first().any { it.date == today }
+                } else {
+                    val plan = SetPlanner.buildPlan(routineExercise)
+                    setRepository.observeLoggedSets(routineExercise.id, today).first().size >= plan.size
+                }
                 val status = when {
                     routineExercise.id == activeRoutineExerciseId -> SessionExerciseStatus.ACTIVE
-                    loggedCount >= plan.size -> SessionExerciseStatus.DONE
+                    isDone -> SessionExerciseStatus.DONE
                     else -> SessionExerciseStatus.PENDING
                 }
                 SessionMenuItem(
                     routineExerciseId = routineExercise.id,
-                    exerciseName = substitution?.name ?: routineExercise.exercise.name,
+                    exerciseName = shown.name,
                     status = status,
                 )
             }

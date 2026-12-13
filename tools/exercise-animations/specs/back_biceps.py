@@ -138,11 +138,10 @@ SPECS = {
                  hd=(101, 93), hd_f=(103, 93), eb=-1, eb_f=-1),
         ],
         "props": [
-            {"t": "rect", "x": 194, "y": 52, "w": 10, "h": 162, "c": "bench"},       # torre
-            {"t": "rect", "x": 184, "y": 84, "w": 20, "h": 8, "c": "bench"},         # carro de la polea
-            {"t": "circle", "at": (186, 91), "r": 5, "c": "plate", "fill": False},   # polea a la altura de la cara
-            {"t": "line", "a": (186, 91), "b": "hand", "w": 2, "c": "prop"},         # cuerda tensa polea -> manos
-            {"t": "circle", "at": "hand", "r": 3.2, "c": "prop", "front": True},     # extremo de la cuerda
+            {"t": "rect", "x": 194, "y": 90, "w": 10, "h": 124, "c": "bench"},       # torre
+            {"t": "rect", "x": 184, "y": 92, "w": 20, "h": 8, "c": "bench"},         # carro de la polea
+            {"t": "circle", "at": (186, 99), "r": 5, "c": "plate", "fill": False},   # polea a la altura de la cara
+            {"t": "cablerope", "src": (186, 99), "at": "hand", "ring": 14, "tail": 10, "front": True},   # cable + cuerda colineales polea -> manos
         ],
     },
 

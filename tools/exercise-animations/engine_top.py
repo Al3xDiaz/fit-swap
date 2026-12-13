@@ -18,6 +18,10 @@ POSE (grados; "l"/"r" son izquierda/derecha DE LA PANTALLA):
   legs     = "sit" (sentado: muslos hacia adelante y rodillas), "stand" (de pie: solo se ven los pies) o
              None. Para "stand": fl=(dx,dy), fr=(dx,dy) = posición de cada pie respecto de (cx, cy)
              (zancada: uno adelante con dy negativo, otro atrás con dy positivo).
+  rot      = (opcional, ADITIVO) giro del tronco/hombros/cabeza/brazos respecto de la pelvis fija, en grados
+             (+ = sentido horario visto desde arriba), alrededor de (cx, cy+6). Para rotación torácica.
+  shw, shy = (opcional, ADITIVO) semiancho de hombros (def. 17) y retroceso de los hombros hacia atrás (+ px):
+             retracción/protracción escapular.
 Flexión del codo (3D) = ángulo entre el brazo y el antebrazo (0 = recto); en el plano el codo solo flexiona
 hacia ADELANTE/adentro (fa < sa), nunca hacia afuera/atrás (hiperextensión).
 Anclas para props: hand_l, hand_r, elbow_l, elbow_r, shoulder_l, shoulder_r, head, hip, knee_l, knee_r,
@@ -36,7 +40,7 @@ SHW = 17                  # medio ancho de hombros (igual que la vista frontal)
 TORSO_RX, TORSO_RY = 21, 9.5
 HEAD_R = E.L["head_r"]
 TORSO_COL = (205, 214, 232)
-DEFAULTS = dict(cx=128, cy=130, head_dy=0, sa=0, fa=0, ue=0, fe=0)
+DEFAULTS = dict(cx=128, cy=130, head_dy=0, sa=0, fa=0, ue=0, fe=0, rot=0, shw=17, shy=0)
 
 
 def _d(a, side):          # dirección horizontal en pantalla: 0 = adelante (arriba), 90 = afuera
@@ -62,7 +66,7 @@ def joints(p):
     cx, cy = q["cx"], q["cy"]
     J = {"hip": (cx, cy + 6), "shoulder": (cx, cy), "head": (cx, cy - 1 + q["head_dy"])}
     for name, side in (("r", 1), ("l", -1)):
-        sh = (cx + side * SHW, cy)
+        sh = (cx + side * q["shw"], cy + q["shy"])
         sa = q.get("sa_" + name, q["sa"]); fa = q.get("fa_" + name, q["fa"])
         ue = math.radians(q.get("ue_" + name, q["ue"])); fe = math.radians(q.get("fe_" + name, q["fe"]))
         du, df = _d(sa, side), _d(fa, side)
@@ -76,6 +80,13 @@ def joints(p):
         elif q.get("legs") == "stand":
             off = q.get("f" + name, (side * 9, 10))
             J.update({"hip_" + name: (cx + side * 9, cy + 6), "foot_" + name: (cx + off[0], cy + off[1])})
+    if q["rot"]:
+        piv = (cx, cy + 6)
+        c, s_ = math.cos(math.radians(q["rot"])), math.sin(math.radians(q["rot"]))
+        for k in list(J):
+            if k.startswith(("shoulder", "elbow", "hand", "head")):
+                x, y = J[k][0] - piv[0], J[k][1] - piv[1]
+                J[k] = (piv[0] + x * c - y * s_, piv[1] + x * s_ + y * c)
     J["hand"], J["hand_f"] = J["hand_r"], J["hand_l"]
     return J
 
@@ -118,8 +129,13 @@ def draw_frame(pose, props, view=None):
         if pr.get("mid"):
             _draw_prop(d, pr, J)
     # tronco (óvalo) y línea de hombros
-    tx, ty = E._s((cx, cy + 1))
-    d.ellipse([tx - TORSO_RX * SS, ty - TORSO_RY * SS, tx + TORSO_RX * SS, ty + TORSO_RY * SS], fill=TORSO_COL)
+    rr = math.radians(q["rot"]); rc, rs = math.cos(rr), math.sin(rr)
+    piv = (cx, cy + 6)
+    def _rp(x, y):
+        x, y = x - piv[0], y - piv[1]
+        return (piv[0] + x * rc - y * rs, piv[1] + x * rs + y * rc)
+    oval = [_rp(cx + TORSO_RX * math.cos(a * math.pi / 18), cy + 1 + TORSO_RY * math.sin(a * math.pi / 18)) for a in range(36)]
+    d.polygon([E._s(p_) for p_ in oval], fill=TORSO_COL)
     E._draw_limb(d, [J["shoulder_l"], J["shoulder_r"]], body, w=9)
     # brazos (el antebrazo vertical se ve como un punto: se dibuja una muñeca redonda encima)
     for n in ("l", "r"):
@@ -130,7 +146,8 @@ def draw_frame(pose, props, view=None):
     d.ellipse([hx - ro, hy - ro, hx + ro, hy + ro], fill=E.BG)
     d.ellipse([hx - r, hy - r, hx + r, hy + r], fill=body)
     nr = 2.6 * SS
-    d.ellipse([hx - nr, hy - r - nr * 0.6, hx + nr, hy - r + nr * 1.4], fill=body)
+    nx, ny = hx + (-math.sin(rr)) * r, hy - math.cos(rr) * r      # la nariz gira con la cabeza
+    d.ellipse([nx - nr, ny - nr, nx + nr, ny + nr], fill=body)
     for pr in props:
         if pr.get("front"):
             _draw_prop(d, pr, J)
@@ -172,12 +189,14 @@ def auto_view(draw, poses, props, margin=36, min_size=150):
 
 
 def render(spec, steps=10, frame_ms=55, hold_ms=250, zoom=True):
-    keys = spec["keys"]
-    seq = keys + keys[-2::-1] if len(keys) > 1 else keys
+    steps, frame_ms, hold_ms = spec.get("steps", steps), spec.get("frame_ms", frame_ms), spec.get("hold_ms", hold_ms)
+    seq = E.key_seq(spec)
     poses = []
     for i in range(len(seq) - 1):
         for s in range(steps):
-            t = s / steps; t = t * t * (3 - 2 * t)
+            t = s / steps
+            if not spec.get("loop"):
+                t = t * t * (3 - 2 * t)
             poses.append(_lerp(seq[i], seq[i + 1], t))
     view = auto_view(draw_frame, poses, spec.get("props", [])) if zoom else None
     frames, dur = [], []

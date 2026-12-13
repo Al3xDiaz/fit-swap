@@ -4,7 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -56,7 +56,18 @@ fun SessionDrawerContent(
             CircularProgressIndicator(modifier = Modifier.padding(16.dp))
         } else {
             LazyColumn {
-                items(uiState.items, key = { it.routineExerciseId }) { item ->
+                itemsIndexed(uiState.items, key = { _, item -> item.routineExerciseId }) { index, item ->
+                    if (item.isMobility && uiState.items.getOrNull(index - 1)?.isMobility != true) {
+                        Text(
+                            text = "Movilidad",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("sessionMenuMobilityHeader")
+                                .padding(start = 16.dp, top = 12.dp, end = 16.dp)
+                        )
+                    }
                     SessionDrawerRow(
                         item = item,
                         onClick = {

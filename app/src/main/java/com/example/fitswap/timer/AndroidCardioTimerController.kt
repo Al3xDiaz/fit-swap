@@ -3,6 +3,7 @@ package com.example.fitswap.timer
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.ContextCompat
+import com.example.fitswap.domain.model.CardioPhase
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -17,7 +18,7 @@ const val ACTION_CARDIO_STOP = "com.example.fitswap.timer.ACTION_CARDIO_STOP"
 
 /**
  * Implementación real de [CardioTimer]: cada acción arranca [CardioTimerService] (para que el
- * conteo y las notificaciones cada 10 minutos sobrevivan a que la app se minimice); es el propio
+ * conteo y las notificaciones por fase sobrevivan a que la app se minimice); es el propio
  * Service quien va publicando el estado acá mientras corre, no el ViewModel — mismo criterio que
  * [AndroidRestTimerController].
  */
@@ -28,13 +29,16 @@ class AndroidCardioTimerController @Inject constructor(
     private val _state = MutableStateFlow(CardioTimerState(CardioTimerStatus.STOPPED, 0))
     override val state: StateFlow<CardioTimerState> = _state.asStateFlow()
 
-    override fun start() = sendAction(ACTION_CARDIO_START)
+    override fun start(phases: List<CardioPhase>) = sendAction(ACTION_CARDIO_START) {
+        putExtra(EXTRA_PHASE_KINDS, phases.map { it.phase }.toTypedArray())
+        putExtra(EXTRA_PHASE_MINUTES, phases.map { it.min }.toIntArray())
+    }
     override fun pause() = sendAction(ACTION_CARDIO_PAUSE)
     override fun resume() = sendAction(ACTION_CARDIO_RESUME)
     override fun stop() = sendAction(ACTION_CARDIO_STOP)
 
-    private fun sendAction(action: String) {
-        val intent = Intent(context, CardioTimerService::class.java).setAction(action)
+    private fun sendAction(action: String, extras: Intent.() -> Unit = {}) {
+        val intent = Intent(context, CardioTimerService::class.java).setAction(action).apply(extras)
         ContextCompat.startForegroundService(context, intent)
     }
 

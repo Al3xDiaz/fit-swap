@@ -42,6 +42,8 @@ GRIPS = {
     "parallel-bar-dips": G("dipbars", "neutral", "Neutro", w=.27),
     # otros
     "face-pull": G("rope", "neutral", "Cuerda", w=.13),
+    # recuadro picture-in-picture: el spec frontal FLY_FRONT (new_chest_shoulders.py) en miniatura sincronizada
+    "incline-dumbbell-fly": {"tool": "pip", "spec": ("new_chest_shoulders", "FLY_FRONT"), "label": "De frente"},
     "dumbbell-shrug": G("dumbbell", "neutral", "Neutro"),
     "smith-shrug": G("smith", "pronated", "Pronado", w=.20),
     "romanian-deadlift": G("barbell", "pronated", "Pronado", w=.26),

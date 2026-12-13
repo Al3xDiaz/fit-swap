@@ -2,6 +2,7 @@ package com.example.fitswap.data.catalog
 
 import com.example.fitswap.domain.model.CardioPhase
 import com.example.fitswap.domain.model.Exercise
+import com.example.fitswap.domain.model.ExerciseMechanics
 import com.example.fitswap.domain.model.ExerciseType
 import com.example.fitswap.domain.model.Routine
 import com.example.fitswap.domain.model.RoutineDay
@@ -31,6 +32,15 @@ data class CatalogData(
 const val CARDIO_WARMUP_ID = "treadmill-warmup"
 const val CARDIO_INTERVALS_ID = "treadmill-intervals"
 
+/**
+ * Caminata en cinta (v6): cardio lineal (sin fases) con recordatorio cada 10 min. Es una
+ * alternativa de catálogo; ningún slot de la rutina PPL x2 la usa.
+ */
+const val CARDIO_WALK_ID = "treadmill-walk"
+
+/** Etiqueta de `muscleGroup` de los ejercicios de movilidad. */
+const val MOBILITY_GROUP = "Movilidad"
+
 /** Máquina de cardio del catálogo: etiqueta para el nombre ("... en cinta") y equipo visible. */
 internal data class CardioMachine(val nameSuffix: String, val equipment: String)
 
@@ -39,6 +49,20 @@ internal val cardioMachines = mapOf(
     "rowing-machine" to CardioMachine("remo", "Máquina de remo"),
 )
 
+private const val INTERVALS_NOTES =
+    "Variante del 4x4 clásico: suave 5 min, exigente 4, recuperación 3, exigente 4 y recuperación 3 " +
+        "(19 min). El timer avisa con sonido y vibración en cada cambio de fase; no manda " +
+        "recordatorios de 10 minutos."
+
+private const val WALK_NOTES =
+    "Caminata lineal sin fases: inclinación alta, velocidad cercana a 3 km/h, en bloques de 10 min. " +
+        "El timer te recuerda cada 10 minutos."
+
+/** Caminata en cinta (siempre en el catálogo; no depende de la rutina). */
+internal fun walkExercise(): Exercise =
+    Exercise(CARDIO_WALK_ID, "Caminata en cinta", "Cardio", "Cinta",
+        notes = WALK_NOTES, type = ExerciseType.CARDIO, slug = CARDIO_WALK_ID)
+
 /** Ejercicio de cardio (id estable) según el tipo de protocolo y su `machine`. */
 internal fun cardioExerciseFor(protocolType: String, machine: String): Exercise {
     val m = requireNotNull(cardioMachines[machine]) { "máquina de cardio desconocida '$machine'" }
@@ -46,8 +70,8 @@ internal fun cardioExerciseFor(protocolType: String, machine: String): Exercise 
         Exercise(CARDIO_WARMUP_ID, "Calentamiento en ${m.nameSuffix}", "Cardio", m.equipment,
             tags = listOf("calentamiento"), type = ExerciseType.CARDIO, slug = CARDIO_WARMUP_ID)
     } else {
-        Exercise(CARDIO_INTERVALS_ID, "Intervalos en ${m.nameSuffix}", "Cardio", m.equipment,
-            type = ExerciseType.CARDIO, slug = CARDIO_INTERVALS_ID)
+        Exercise(CARDIO_INTERVALS_ID, "Intervalos en ${m.nameSuffix} (tipo 4x4)", "Cardio", m.equipment,
+            notes = INTERVALS_NOTES, type = ExerciseType.CARDIO, slug = CARDIO_INTERVALS_ID)
     }
 }
 
@@ -80,16 +104,27 @@ object CatalogParser {
 
         val strengthExercises = dtos.map { dto ->
             dto.primaryMuscles.forEach { require(it in muscleNames) { "músculo desconocido '$it' en ${dto.slug}" } }
+            val type = when (dto.type) {
+                "strength" -> ExerciseType.STRENGTH
+                "mobility" -> ExerciseType.MOBILITY
+                else -> throw IllegalArgumentException("tipo de ejercicio desconocido '${dto.type}' en ${dto.slug}")
+            }
+            val mechanics = dto.mechanics?.let {
+                requireNotNull(ExerciseMechanics.fromCode(it)) { "mechanics desconocido '$it' en ${dto.slug}" }
+            }
             Exercise(
                 id = dto.slug,
                 name = dto.name,
-                muscleGroup = dto.primaryMuscles.take(2).joinToString(" / ") { muscleNames.getValue(it) },
+                // La movilidad no trabaja un músculo concreto: se etiqueta como "Movilidad".
+                muscleGroup = if (type == ExerciseType.MOBILITY) MOBILITY_GROUP
+                else dto.primaryMuscles.take(2).joinToString(" / ") { muscleNames.getValue(it) },
                 equipment = equipmentLabel(dto.equipment),
-                type = ExerciseType.STRENGTH,
+                type = type,
                 slug = dto.slug,
                 notes = dto.notes,
                 primaryMuscles = dto.primaryMuscles,
                 media = dto.media,
+                mechanics = mechanics,
             )
         }
         // Los ejercicios de cardio salen de la máquina declarada en la rutina; cada id debe usar
@@ -110,7 +145,7 @@ object CatalogParser {
 
         return CatalogData(
             version = version,
-            exercises = strengthExercises + cardioExercises,
+            exercises = strengthExercises + cardioExercises + walkExercise(),
             alternatives = alternatives,
             routine = Routine(id = routineDto.slug, name = routineDto.name, days = days, isDefault = true),
         )
@@ -140,6 +175,7 @@ object CatalogParser {
             when (block.type) {
                 "cardio" -> cardioExercise(dayId, block)
                 "exercise" -> strengthExercise(dayId, block, slugById, exerciseBySlug, dtoBySlug)
+                "mobility" -> mobilityExercise(dayId, block, slugById, exerciseBySlug)
                 else -> throw IllegalArgumentException("tipo de bloque desconocido '${block.type}' en ${day.slug}")
             }
         }
@@ -166,6 +202,28 @@ object CatalogParser {
         )
     }
 
+    /** Bloque de movilidad: sin series ni descanso; la dosis (texto) va en `effectiveRepsLabel`. */
+    private fun mobilityExercise(
+        dayId: String,
+        block: CatalogBlockDto,
+        slugById: Map<Int, String>,
+        exerciseBySlug: Map<String, Exercise>,
+    ): RoutineExercise {
+        val slug = requireNotNull(slugById[block.exerciseId]) { "exerciseId ${block.exerciseId} no existe (día $dayId)" }
+        val exercise = exerciseBySlug.getValue(slug)
+        require(exercise.type == ExerciseType.MOBILITY) { "$slug no es de movilidad pero está en un bloque 'mobility' ($dayId)" }
+        val dose = requireNotNull(block.dose?.trim()?.takeIf { it.isNotEmpty() }) { "bloque de movilidad sin dosis: $slug ($dayId)" }
+        return RoutineExercise(
+            id = "$dayId-$slug",
+            exercise = exercise,
+            approachSets = 0,
+            effectiveSets = 1,
+            effectiveRepsLabel = dose,
+            restLabel = "—",
+            notes = exercise.notes,
+        )
+    }
+
     private fun strengthExercise(
         dayId: String,
         block: CatalogBlockDto,
@@ -175,6 +233,7 @@ object CatalogParser {
     ): RoutineExercise {
         val slug = requireNotNull(slugById[block.exerciseId]) { "exerciseId ${block.exerciseId} no existe (día $dayId)" }
         val exercise = exerciseBySlug.getValue(slug)
+        require(exercise.type == ExerciseType.STRENGTH) { "$slug no es de fuerza pero está en un bloque 'exercise' ($dayId)" }
         val dto = dtoBySlug.getValue(slug)
         require(block.reps.size == 2 && block.reps[0] <= block.reps[1]) { "rango de reps inválido en $slug" }
         val seconds = dto.repUnit == "seconds"
