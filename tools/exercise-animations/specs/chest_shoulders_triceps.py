@@ -232,15 +232,19 @@ OVERHEAD = {   # polea baja detras, torso inclinado, codos arriba junto a la cab
 _H = (142, 130)           # manos fijas en las asas de fondos
 
 
-def _dip(dx, dy, torso):
-    S = (_H[0] + dx, _H[1] + dy)
-    r = root_from_shoulder(S, torso)
-    return dict(root=r, torso=torso, hd=_H, hd_f=(_H[0] - 2, _H[1]), eb=-1, eb_f=-1,
-                thigh=6, shin=-80, foot=-90, thigh_f=10, shin_f=-76, foot_f=-90)
+_DT = 6                   # torso casi vertical y CONSTANTE (triceps); el cuerpo solo sube y baja
+_DSX = _H[0] - 18         # x constante del hombro: movimiento vertical por gravedad
+
+
+def _dip(sy):
+    S = (_DSX, sy)
+    r = root_from_shoulder(S, _DT)
+    return dict(root=r, torso=_DT, hd=_H, hd_f=(_H[0] - 2, _H[1]), eb=-1, eb_f=-1,
+                thigh=4, shin=-82, foot=-90, thigh_f=8, shin_f=-78, foot_f=-90)
 
 
 DIP = {
-    "keys": [_dip(-4, -48, 8), _dip(-9, -40, 15), _dip(-14, -31, 22)],
+    "keys": [_dip(_H[1] - 46), _dip(_H[1] - 33), _dip(_H[1] - 20)],   # arriba (brazos extendidos) -> abajo (~115 deg de flexion)
     "supported": "sostenido de las asas con las rodillas sobre la plataforma asistida",
     "props": [
         {"t": "rect", "x": 166, "y": 100, "w": 10, "h": 114, "c": "bench"},            # columna

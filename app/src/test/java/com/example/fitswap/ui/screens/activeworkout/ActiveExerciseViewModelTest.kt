@@ -302,13 +302,13 @@ class ActiveExerciseViewModelTest {
     }
 
     @Test
-    fun `registrar una serie arranca el temporizador de descanso con la duracion configurada`() = runTest {
+    fun `registrar una serie efectiva arranca el temporizador de descanso con la duracion configurada`() = runTest {
         val settingsRepository = FakeSettingsRepository()
         settingsRepository.updateRestTimerSeconds(45)
         val viewModel = viewModel(ELEVACIONES_ID, settingsRepository = settingsRepository)
         viewModel.uiState.first { !it.isLoading }
 
-        viewModel.registerSet()
+        repeat(2) { viewModel.registerSet() } // 1 calentamiento + 1 efectiva (no es la última)
 
         val state = viewModel.uiState.first()
         assertNotNull(state.restRemainingSeconds)
@@ -766,5 +766,46 @@ class ActiveExerciseViewModelTest {
 
         assertFalse(restTimer.lastStartedBetweenExercises)
         assertFalse(viewModel.uiState.first().betweenExercisesRestActive)
+    }
+
+    @Test
+    fun `una serie de calentamiento no arranca temporizador de descanso`() = runTest {
+        val restTimer = FakeRestTimer()
+        val viewModel = viewModel(ELEVACIONES_ID, restTimer = restTimer)
+        viewModel.uiState.first { !it.isLoading }
+
+        viewModel.registerSet() // calentamiento
+
+        assertNull(restTimer.lastStartedSeconds)
+        assertNull(viewModel.uiState.first().restRemainingSeconds)
+    }
+
+    @Test
+    fun `la ultima serie efectiva no arranca descanso de serie y cancela el que estuviera corriendo`() = runTest {
+        val restTimer = FakeRestTimer()
+        val viewModel = viewModel(ELEVACIONES_ID, restTimer = restTimer)
+        viewModel.uiState.first { !it.isLoading }
+
+        repeat(4) { viewModel.registerSet() } // calentamiento + 3 efectivas: la 3ª deja un descanso corriendo
+        assertNotNull(viewModel.uiState.first().restRemainingSeconds)
+
+        viewModel.registerSet() // última efectiva: plan completo
+
+        assertNull(viewModel.uiState.first().restRemainingSeconds)
+        assertTrue(viewModel.uiState.first().isComplete)
+    }
+
+    @Test
+    fun `tras la ultima serie solo aparece el descanso entre ejercicios al elegir progresion`() = runTest {
+        val restTimer = FakeRestTimer()
+        val viewModel = viewModel(ELEVACIONES_ID, restTimer = restTimer)
+        viewModel.uiState.first { !it.isLoading }
+        repeat(5) { viewModel.registerSet() }
+        assertNull(viewModel.uiState.first().restRemainingSeconds)
+
+        viewModel.chooseProgression(com.example.fitswap.domain.model.ProgressionDecision.SAME)
+
+        assertTrue(restTimer.lastStartedBetweenExercises)
+        assertTrue(viewModel.uiState.first().betweenExercisesRestActive)
     }
 }

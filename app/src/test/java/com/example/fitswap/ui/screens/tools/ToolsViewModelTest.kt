@@ -3,6 +3,8 @@ package com.example.fitswap.ui.screens.tools
 import com.example.fitswap.MainDispatcherRule
 import com.example.fitswap.data.repository.fake.FakeBackupRepository
 import com.example.fitswap.data.repository.fake.FakeRoutineRepository
+import com.example.fitswap.data.repository.fake.FakeRoutineResetRepository
+import com.example.fitswap.data.repository.RoutineResetResult
 import com.example.fitswap.data.repository.fake.FakeUserDataResetRepository
 import com.example.fitswap.data.repository.fake.FakeWorkoutSessionRepository
 import org.junit.Assert.assertFalse
@@ -38,7 +40,8 @@ class ToolsViewModelTest {
         backupRepository: FakeBackupRepository = FakeBackupRepository(),
         userDataResetRepository: FakeUserDataResetRepository = FakeUserDataResetRepository(),
         workoutSessionRepository: FakeWorkoutSessionRepository = FakeWorkoutSessionRepository(),
-    ) = ToolsViewModel(backupRepository, userDataResetRepository, workoutSessionRepository)
+        routineResetRepository: FakeRoutineResetRepository = FakeRoutineResetRepository(),
+    ) = ToolsViewModel(backupRepository, userDataResetRepository, workoutSessionRepository, routineResetRepository)
 
     /** Rellena todos los tipos de dato durable del respaldo v2. */
     private suspend fun populate(backup: FakeBackupRepository) {
@@ -213,5 +216,50 @@ class ToolsViewModelTest {
         viewModel.onClearDataConfirmed()
 
         assertEquals(before, routineRepository.observeRoutines().first())
+    }
+
+    @Test
+    fun `restablecer rutina pide confirmacion y no ejecuta hasta confirmar`() = runTest {
+        val routineReset = FakeRoutineResetRepository()
+        val viewModel = viewModel(routineResetRepository = routineReset)
+
+        viewModel.onResetRoutineRequested()
+        assertTrue(viewModel.uiState.value.showResetRoutineConfirm)
+        assertEquals(0, routineReset.resetCount)
+
+        viewModel.onResetRoutineDismissed()
+        assertFalse(viewModel.uiState.value.showResetRoutineConfirm)
+        assertEquals(0, routineReset.resetCount)
+    }
+
+    @Test
+    fun `confirmar restablecer rutina la reaplica, avisa y no borra datos de usuario`() = runTest {
+        val routineReset = FakeRoutineResetRepository(result = RoutineResetResult(removedSlots = 1, removedDays = 0))
+        val userReset = FakeUserDataResetRepository()
+        val session = FakeWorkoutSessionRepository()
+        session.substituteExercise("slot", com.example.fitswap.data.repository.fake.ExerciseCatalog.pressDeHombroEnMaquina)
+        val viewModel = viewModel(
+            userDataResetRepository = userReset,
+            workoutSessionRepository = session,
+            routineResetRepository = routineReset,
+        )
+
+        viewModel.onResetRoutineRequested()
+        viewModel.onResetRoutineConfirmed()
+
+        assertEquals(1, routineReset.resetCount)
+        assertEquals(0, userReset.clearCount)
+        assertFalse(viewModel.uiState.value.showResetRoutineConfirm)
+        assertEquals("Rutina PPL x2 restablecida (1 ejercicios y 0 días retirados)", viewModel.uiState.value.message)
+        assertEquals(null, session.observeSubstitution("slot").first())
+    }
+
+    @Test
+    fun `si restablecer la rutina falla se informa el error`() = runTest {
+        val viewModel = viewModel(routineResetRepository = FakeRoutineResetRepository(IllegalStateException("boom")))
+
+        viewModel.onResetRoutineConfirmed()
+
+        assertEquals("Error al restablecer la rutina: boom", viewModel.uiState.value.message)
     }
 }

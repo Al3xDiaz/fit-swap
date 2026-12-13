@@ -98,7 +98,7 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                 navController = navController,
                 onMenuClick = { scope.launch { drawerState.open() } }
             )
-            exerciseHistoryScreen(navController = navController)
+            exerciseDetailScreen(navController = navController)
             exerciseFormScreen(navController = navController)
             exercisePickerScreen(navController = navController)
             cardioSessionEditScreen(navController = navController)

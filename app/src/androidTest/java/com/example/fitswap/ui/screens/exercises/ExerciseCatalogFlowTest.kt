@@ -36,7 +36,8 @@ class ExerciseCatalogFlowTest {
         composeTestRule.onNodeWithTag("exerciseSearchField").performTextInput("press de pecho")
         composeTestRule.onNodeWithTag("exerciseItem_press-de-pecho").performClick()
 
-        composeTestRule.onNodeWithTag("appTopBarTitle").assertTextEquals("Historial — Press de pecho")
+        composeTestRule.onNodeWithTag("appTopBarTitle").assertTextEquals("Press de pecho")
+        composeTestRule.onNodeWithTag("tabHistory").performClick()
         composeTestRule.onNodeWithTag("maxWeightLabel").assertTextEquals("Peso máximo: 60.0 kg")
     }
 }

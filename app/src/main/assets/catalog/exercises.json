@@ -1655,7 +1655,8 @@
    12
   ],
   "alternatives": [
-   50
+   50,
+   64
   ],
   "notes": "Apoya el pie trasero sobre el banco y el delantero adelantado bajo la barra. Baja flexionando ambas rodillas, con el torso estable, y sube empujando con el pie delantero. Trabajan cuádriceps y glúteos. Evita que la rodilla delantera se hunda hacia adentro o apoyar demasiado peso en la pierna de atrás.",
   "scoresSource": "author-heuristic",
@@ -2052,7 +2053,7 @@
  {
   "id": 47,
   "slug": "cable-rope-hammer-curl",
-  "name": "Curl martillo en polea con cuerda",
+  "name": "Curl martillo con cuerda",
   "movementPattern": "elbow-flexion",
   "mechanics": "isolation",
   "laterality": "bilateral",
@@ -2217,7 +2218,8 @@
    12
   ],
   "alternatives": [
-   36
+   36,
+   64
   ],
   "notes": "De pie con las mancuernas a los lados, da un paso largo al frente y baja la rodilla trasera hacia el suelo con el torso erguido. Empuja con la pierna delantera para dar el siguiente paso. Trabajan cuádriceps y glúteos. Evita que la rodilla delantera se hunda hacia adentro o dar pasos demasiado cortos.",
   "scoresSource": "author-heuristic",
@@ -2661,6 +2663,45 @@
    25
   ],
   "notes": "Siéntate con los brazos apoyados en la almohadilla y ajusta el asiento para alinear los codos con el eje de la máquina. Flexiona los codos para subir las asas y baja lento. Sentirás el bíceps. Evita despegar los brazos del apoyo o encoger los hombros. Es un complemento del curl inclinado y del bayesian, y no está en la rutina.",
+  "scoresSource": "author-heuristic",
+  "repUnit": "reps",
+  "media": null
+ },
+ {
+  "id": 64,
+  "slug": "dumbbell-bulgarian-split-squat",
+  "name": "Sentadilla búlgara con mancuernas",
+  "movementPattern": "lunge",
+  "mechanics": "compound",
+  "laterality": "unilateral",
+  "grip": "neutral",
+  "equipment": [
+   "dumbbells",
+   "flat-bench"
+  ],
+  "accessories": [],
+  "primaryMuscles": [
+   "quads",
+   "glutes"
+  ],
+  "secondaryMuscles": [
+   "adductors"
+  ],
+  "scores": {
+   "stretch": 5,
+   "stability": 2,
+   "sfr": 3,
+   "technique": 3
+  },
+  "repRange": [
+   8,
+   12
+  ],
+  "alternatives": [
+   36,
+   50
+  ],
+  "notes": "Sostén una mancuerna en cada mano a los lados y apoya el empeine del pie trasero sobre un banco, con el pie delantero a un paso largo del banco. Baja flexionando ambas rodillas con el torso erguido o ligeramente inclinado hasta que el muslo delantero quede casi paralelo al suelo, y sube empujando con todo el pie delantero. Trabajan cuádriceps y glúteos; la pierna de atrás solo ayuda a mantener el equilibrio. Evita que la rodilla delantera se hunda hacia adentro, apoyar demasiado peso en la pierna trasera o ir tan pegado al banco que el talón se despegue.",
   "scoresSource": "author-heuristic",
   "repUnit": "reps",
   "media": null

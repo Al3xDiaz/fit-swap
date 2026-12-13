@@ -12,6 +12,9 @@ POSE (grados, plano frontal; la figura está centrada en x=128; "izq/der" son de
   th, sn   = ángulo del muslo y de la pierna, simétricos: 0 = vertical, + = abierta hacia afuera
              (abducción), - = cerrada/cruzada. Con th_l/th_r/sn_l/sn_r por lado.
   legs     = escala de la longitud visible de las piernas (1 = de pie; ~0.45 = sentado de frente).
+  tsc      = (opcional, modo recostado/inclinado visto desde los pies) escala del largo visible del torso y
+             del cuello+cabeza por el escorzo (1 = erguido; ~0.6 = recostado 40-50 deg); hsc = escala de cuello+cabeza (por defecto = tsc); tw = grosor del
+             torso dibujado (por defecto 14; ~20 para ver el pecho de frente al recostarse).
   lean     = inclinación lateral del torso (grados, +derecha), por defecto 0.
 Anclas para props: hand_l, hand_r, elbow_l, elbow_r, shoulder_l, shoulder_r, hip_l, hip_r, knee_l,
   knee_r, foot_l, foot_r, head. ("hand" = hand_r, "hand_f" = hand_l, para reutilizar helpers).
@@ -39,8 +42,10 @@ def joints(p):
     lean = math.radians(p.get("lean", 0))
     tx, ty = math.sin(lean), -math.cos(lean)
     hipc = (CX, hip_y)
-    shc = (CX + tx * E.L["torso"], hip_y + ty * E.L["torso"])
-    head = (shc[0] + tx * (E.L["neck"] + E.L["head_r"]), shc[1] + ty * (E.L["neck"] + E.L["head_r"]))
+    tsc = p.get("tsc", 1.0)
+    hsc = p.get("hsc", tsc)
+    shc = (CX + tx * E.L["torso"] * tsc, hip_y + ty * E.L["torso"] * tsc)
+    head = (shc[0] + tx * (E.L["neck"] + E.L["head_r"]) * hsc, shc[1] + ty * (E.L["neck"] + E.L["head_r"]) * hsc)
     J = {"head": head, "hip": hipc, "shoulder": shc}
     sc = p.get("legs", 1.0)
     for name, side in (("r", 1), ("l", -1)):
@@ -69,7 +74,7 @@ def draw_frame(pose, props, view=None):
     body = E.COLORS["body"]
     E._draw_limb(d, [J["hip_l"], J["knee_l"], J["foot_l"]], body)
     E._draw_limb(d, [J["hip_r"], J["knee_r"], J["foot_r"]], body)
-    E._draw_limb(d, [J["hip"], J["shoulder"]], body, w=E.LW + 6)
+    E._draw_limb(d, [J["hip"], J["shoulder"]], body, w=pose.get("tw", E.LW + 6))
     # trapecio: une el extremo del torso con ambos hombros, así al encoger siguen unidos al cuerpo
     E._draw_limb(d, [J["shoulder_l"], J["shoulder"], J["shoulder_r"]], body, w=E.LW + 2)
     E._draw_limb(d, [J["hip_l"], J["hip_r"]], body, w=E.LW)

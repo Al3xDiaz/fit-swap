@@ -79,7 +79,7 @@ SPECS = {
             {"t": "circle", "at": (191, 200), "r": 6, "c": "plate", "fill": False},
             {"t": "line", "a": (191, 200), "b": ("hand", 0, 0), "w": 2, "c": "prop"},
             # cuerda en agarre neutro: tramo perpendicular al antebrazo, rota con él, extremos (nudos) a ambos lados de la mano
-            {"t": "dbrot", "at": "hand", "fore": "elbow", "style": "rope", "len": 16, "w": 3.5, "c": "prop", "front": True},
+            {"t": "dbrot", "at": "hand", "fore": "elbow", "style": "rope", "len": 16, "w": 3, "ce": "prop", "c": "prop", "front": True},
         ],
     },
 

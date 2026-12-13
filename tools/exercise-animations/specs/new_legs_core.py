@@ -21,6 +21,22 @@ def on_torso(hip, t, along, out):
     return (hip[0] + along * d[0] + out * n[0], hip[1] + along * d[1] + out * n[1])
 
 
+# ---------------------------------------------------------------- DUMBBELL BULGARIAN SPLIT SQUAT
+# Misma lógica que la búlgara en Smith (validada), sin barra: pie trasero de empeine en el banco, pie delantero fijo,
+# la cadera baja casi en vertical (rodilla delantera ~90°), torso ligeramente inclinado y una mancuerna colgando
+# a cada lado (agarre neutro: el mango queda de punta, se ve la cabeza hexagonal).
+DB_FRONT, DB_REAR = (152, 212), (82, 178)
+DB_X, DB_T = 124, 10
+
+
+def dbg_pose(hy):
+    hip = (DB_X, hy)
+    sh = sh_of(hip, DB_T)
+    hand = (sh[0] + 9, sh[1] + 46)          # brazo colgando casi vertical
+    return dict(root=hip, torso=DB_T, head=-4, ft=DB_FRONT, kb=1, ft_f=DB_REAR, kb_f=1, foot=90, foot_f=-90,
+                hd=hand, hd_f=(hand[0] - 3, hand[1] + 1), eb=-1, eb_f=-1)
+
+
 # ---------------------------------------------------------------- LEG PRESS 45
 # Asiento reclinado fijo; la plataforma (con los pies) se desliza por el raíl a 45°. La cadera no se mueve.
 LP_HIP, LP_T = (84, 176), -40
@@ -189,6 +205,17 @@ def post(x, y, h):
 
 
 SPECS = {
+    "dumbbell-bulgarian-split-squat": {
+        "keys": [dbg_pose(153), dbg_pose(180)],
+        "props": [
+            {"t": "rect", "x": 44, "y": 185, "w": 50, "h": 8, "c": "bench", "r": 3},      # banco (empeine trasero)
+            {"t": "rect", "x": 50, "y": 193, "w": 6, "h": 21, "c": "bench"},
+            {"t": "rect", "x": 82, "y": 193, "w": 6, "h": 21, "c": "bench"},
+            {"t": "dumbbell", "at": "hand_f", "c": "plate"},
+            {"t": "dumbbell", "at": "hand", "c": "plate", "front": True},
+            {"t": "circle", "at": "hand", "r": 2.5, "c": "bench", "front": True},
+        ],
+    },
     "leg-press-45": {
         "supported": "reclinado en el respaldo, pies en la plataforma que se desliza",
         "keys": [lp((112, 152)), lp((130, 131))],

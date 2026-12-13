@@ -162,24 +162,28 @@ DIPS = {
     ],
 }
 
-# ---------- 6. Aperturas inclinadas con mancuernas (banco a 40°, codos algo flexionados, arco) ----------
-_hf = (128, 174)
-_tf = -40
-_Sf = shoulder_of(_hf, _tf)
-_lf = dict(root=_hf, torso=_tf, ft=(_hf[0] + 30, 212), ft_f=(_hf[0] + 36, 212), kb=1, kb_f=1)
-
-
+# ---------- 6. Aperturas inclinadas con mancuernas (VISTA FRONTAL, desde los pies; brazos rectos barriendo el plano frontal) ----------
+# Persona recostada en banco inclinado vista desde los pies: torso con escorzo (tsc), cabeza sobre el respaldo,
+# brazos casi rectos (codo ~170 deg constante: fa = ua + 10) de horizontales a los lados (ua~80, algo por debajo
+# del hombro) a casi verticales sobre el pecho (ua~184, mancuernas casi juntas). Mancuernas en agarre neutro:
+# el mango apunta hacia la camara, asi que se ven como discos (circulos pares).
 def _fly(u):
-    """Brazos casi rectos (codo ~165° constante): el arco se ve como el brazo subiendo/bajando."""
-    return dict(_lf, uarm=u, farm=u + 15, uarm_f=u + 5, farm_f=u + 20)
+    return dict(hip_y=168, tsc=0.6, hsc=0.95, tw=20, legs=0.7, th_l=-27, th_r=27, sn_l=-12, sn_r=12, ua=u, fa=u + 10)
 
 
 FLY = {
+    "view": "front",
     "supported": "recostado en banco inclinado",
-    "keys": [_fly(120), _fly(150), _fly(178)],
-    "props": incline_bench(_hf, _tf) + [
-        {"t": "dumbbell", "at": "hand_f"},
-        {"t": "dumbbell", "at": "hand", "front": True},
+    "keys": [_fly(80), _fly(132), _fly(184)],
+    "props": [
+        {"t": "rect", "x": 113, "y": 108, "w": 30, "h": 66, "c": "bench", "r": 6},      # respaldo inclinado (cabeza y espalda)
+        {"t": "rect", "x": 112, "y": 170, "w": 32, "h": 9, "c": "bench", "r": 3},       # asiento
+        {"t": "rect", "x": 124, "y": 178, "w": 8, "h": 32, "c": "bench"},               # columna del banco
+        {"t": "rect", "x": 100, "y": 208, "w": 56, "h": 6, "c": "bench", "r": 2},       # base
+        {"t": "circle", "at": "hand_l", "r": 7, "c": "prop", "front": True},
+        {"t": "circle", "at": "hand_r", "r": 7, "c": "prop", "front": True},
+        {"t": "circle", "at": "hand_l", "r": 2.5, "c": "plate", "front": True},
+        {"t": "circle", "at": "hand_r", "r": 2.5, "c": "plate", "front": True},
     ],
 }
 

@@ -25,11 +25,34 @@ class CatalogContractTest {
     }
 
     @Test
-    fun `catalog has 62 strength exercises with unique ids plus 2 cardio`() {
+    fun `catalog has 63 strength exercises with unique ids plus 2 cardio`() {
         val strength = data.exercises.filter { it.type == ExerciseType.STRENGTH }
-        assertEquals(62, strength.size)
+        assertEquals(63, strength.size)
         assertEquals(data.exercises.size, data.exercises.map { it.id }.toSet().size)
         assertEquals(2, data.exercises.count { it.type == ExerciseType.CARDIO })
+    }
+
+    @Test
+    fun `warmup cardio is on the rowing machine and intervals stay on the treadmill`() {
+        val byId = data.exercises.filter { it.type == ExerciseType.CARDIO }.associateBy { it.id }
+        // Los ids internos son estables (cardio_sessions y respaldos los referencian).
+        assertEquals(setOf("treadmill-warmup", "treadmill-intervals"), byId.keys)
+        val warmup = byId.getValue(CARDIO_WARMUP_ID)
+        assertEquals("Calentamiento en remo", warmup.name)
+        assertEquals("Máquina de remo", warmup.equipment)
+        val intervals = byId.getValue(CARDIO_INTERVALS_ID)
+        assertEquals("Intervalos en cinta", intervals.name)
+        assertEquals("Cinta", intervals.equipment)
+        // Cada slot de cardio apunta al ejercicio que corresponde a su posición.
+        data.routine.days.forEach { day ->
+            assertEquals(CARDIO_WARMUP_ID, day.exercises.first().exercise.id, day.id)
+            assertEquals(CARDIO_INTERVALS_ID, day.exercises.last().exercise.id, day.id)
+        }
+    }
+
+    @Test
+    fun `catalog version is 4`() {
+        assertEquals(4, data.version)
     }
 
     @Test
@@ -102,7 +125,7 @@ class CatalogContractTest {
                     (o.getValue("alternatives") as kotlinx.serialization.json.JsonArray)
                         .map { (it as kotlinx.serialization.json.JsonPrimitive).content.toInt() }
             }
-        assertTrue(raw.size >= 60, "se esperaban ~62 ejercicios, hay ${raw.size}")
+        assertTrue(raw.size >= 60, "se esperaban ~63 ejercicios, hay ${raw.size}")
         raw.forEach { (id, alts) ->
             alts.forEach { alt -> assertTrue(id in raw[alt].orEmpty(), "$id lista a $alt pero no al revés") }
         }
@@ -160,6 +183,19 @@ class CatalogContractTest {
         val orphans = animations.listFiles { f -> f.extension == "gif" }!!
             .map { it.nameWithoutExtension }.filter { it !in catalogSlugs }
         assertTrue(orphans.isEmpty(), "GIF sin ejercicio en el catálogo: $orphans")
+    }
+
+    @Test
+    fun `unknown cardio machine or mixed machines for one cardio id are rejected`() {
+        fun routine(m1: String, m2: String) = """{"slug":"r","name":"R","days":[
+            {"weekDay":"Lunes","slug":"monday","focus":"f","description":"d","blocks":[
+              {"type":"cardio","order":1,"position":"start","protocol":{"type":"warmup","machine":"$m1","totalMin":5,"phases":[{"phase":"warmup","min":5,"rpe":3}]}}]},
+            {"weekDay":"Martes","slug":"tuesday","focus":"f","description":"d","blocks":[
+              {"type":"cardio","order":1,"position":"start","protocol":{"type":"warmup","machine":"$m2","totalMin":5,"phases":[{"phase":"warmup","min":5,"rpe":3}]}}]}]}"""
+        fun parse(routineJson: String) = CatalogParser.parse(4, read("muscles.json"), read("exercises.json"), routineJson)
+        parse(routine("rowing-machine", "rowing-machine"))
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) { parse(routine("rowing-machine", "treadmill")) }
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) { parse(routine("elliptical", "elliptical")) }
     }
 
     @Test

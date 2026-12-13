@@ -22,8 +22,34 @@ data class CatalogData(
     val routine: Routine,
 )
 
+/**
+ * Ids internos de los dos ejercicios de cardio. Son **estables** aunque la máquina cambie (el
+ * calentamiento hoy es en remo): `cardio_sessions.exerciseId` los referencia con `ON DELETE
+ * CASCADE` y los respaldos exportados también, así que renombrar el id huérfanaría o borraría el
+ * historial de cardio. Lo que varía con `protocol.machine` es solo el nombre visible y el equipo.
+ */
 const val CARDIO_WARMUP_ID = "treadmill-warmup"
 const val CARDIO_INTERVALS_ID = "treadmill-intervals"
+
+/** Máquina de cardio del catálogo: etiqueta para el nombre ("... en cinta") y equipo visible. */
+internal data class CardioMachine(val nameSuffix: String, val equipment: String)
+
+internal val cardioMachines = mapOf(
+    "treadmill" to CardioMachine("cinta", "Cinta"),
+    "rowing-machine" to CardioMachine("remo", "Máquina de remo"),
+)
+
+/** Ejercicio de cardio (id estable) según el tipo de protocolo y su `machine`. */
+internal fun cardioExerciseFor(protocolType: String, machine: String): Exercise {
+    val m = requireNotNull(cardioMachines[machine]) { "máquina de cardio desconocida '$machine'" }
+    return if (protocolType == "warmup") {
+        Exercise(CARDIO_WARMUP_ID, "Calentamiento en ${m.nameSuffix}", "Cardio", m.equipment,
+            tags = listOf("calentamiento"), type = ExerciseType.CARDIO, slug = CARDIO_WARMUP_ID)
+    } else {
+        Exercise(CARDIO_INTERVALS_ID, "Intervalos en ${m.nameSuffix}", "Cardio", m.equipment,
+            type = ExerciseType.CARDIO, slug = CARDIO_INTERVALS_ID)
+    }
+}
 
 /**
  * Parser/mapeador puro (sin Android) de los JSON del catálogo, para poder probarlo en JVM contra
@@ -66,16 +92,9 @@ object CatalogParser {
                 media = dto.media,
             )
         }
-        val cardioExercises = listOf(
-            Exercise(
-                CARDIO_WARMUP_ID, "Calentamiento en cinta", "Cardio", "Cinta",
-                tags = listOf("calentamiento"), type = ExerciseType.CARDIO, slug = CARDIO_WARMUP_ID,
-            ),
-            Exercise(
-                CARDIO_INTERVALS_ID, "Intervalos en cinta", "Cardio", "Cinta",
-                type = ExerciseType.CARDIO, slug = CARDIO_INTERVALS_ID,
-            ),
-        )
+        // Los ejercicios de cardio salen de la máquina declarada en la rutina; cada id debe usar
+        // una sola máquina en todos los días (si no, el nombre/equipo del ejercicio sería ambiguo).
+        val cardioExercises = cardioExercisesOf(routineDto)
 
         val alternatives = dtos.flatMap { dto ->
             dto.alternatives.flatMap { altId ->
@@ -95,6 +114,17 @@ object CatalogParser {
             alternatives = alternatives,
             routine = Routine(id = routineDto.slug, name = routineDto.name, days = days, isDefault = true),
         )
+    }
+
+    private fun cardioExercisesOf(routineDto: CatalogRoutineDto): List<Exercise> {
+        val protocols = routineDto.days.flatMap { it.blocks }.filter { it.type == "cardio" }
+            .mapNotNull { it.protocol }
+        val byType = protocols.groupBy { if (it.type == "warmup") "warmup" else "intervals" }
+        return listOf("warmup", "intervals").map { type ->
+            val machines = byType[type].orEmpty().map { it.machine }.distinct()
+            require(machines.size <= 1) { "el cardio '$type' mezcla máquinas distintas: $machines" }
+            cardioExerciseFor(type, machines.firstOrNull() ?: "treadmill")
+        }
     }
 
     private fun mapDay(
@@ -124,14 +154,7 @@ object CatalogParser {
     private fun cardioExercise(dayId: String, block: CatalogBlockDto): RoutineExercise {
         val protocol = requireNotNull(block.protocol) { "bloque de cardio sin protocolo en $dayId" }
         val position = requireNotNull(block.position) { "bloque de cardio sin position en $dayId" }
-        val exerciseId = if (protocol.type == "warmup") CARDIO_WARMUP_ID else CARDIO_INTERVALS_ID
-        val exercise = if (exerciseId == CARDIO_WARMUP_ID) {
-            Exercise(CARDIO_WARMUP_ID, "Calentamiento en cinta", "Cardio", "Cinta", tags = listOf("calentamiento"),
-                type = ExerciseType.CARDIO, slug = CARDIO_WARMUP_ID)
-        } else {
-            Exercise(CARDIO_INTERVALS_ID, "Intervalos en cinta", "Cardio", "Cinta",
-                type = ExerciseType.CARDIO, slug = CARDIO_INTERVALS_ID)
-        }
+        val exercise = cardioExerciseFor(protocol.type, protocol.machine)
         return RoutineExercise(
             id = "$dayId-cardio-$position",
             exercise = exercise,

@@ -136,6 +136,17 @@ fun ToolsScreen(
                         .fillMaxWidth()
                         .testTag("clearDataButton")
                 ) { Text("Limpiar datos") }
+                Text(
+                    text = "Reaplica la rutina PPL x2 del catálogo en esta instalación (p. ej. para recibir cambios " +
+                        "de rutina). No borra historial, notas, mediciones ni progresión.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                OutlinedButton(
+                    onClick = viewModel::onResetRoutineRequested,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("resetRoutineButton")
+                ) { Text("Restablecer rutina PPL×2") }
             }
         }
     }
@@ -148,6 +159,18 @@ fun ToolsScreen(
             onConfirm = viewModel::onClearDataConfirmed,
             onCancel = viewModel::onClearDataDismissed,
             confirmLabel = "Limpiar",
+        )
+    }
+
+    if (BuildConfig.DEBUG && uiState.showResetRoutineConfirm) {
+        ConfirmDialog(
+            title = "¿Restablecer rutina PPL×2?",
+            message = "Se reaplica la rutina del catálogo: se actualizan sus ejercicios y se retiran los que ya " +
+                "no estén en el catálogo (o que agregaste a esa rutina), junto con las series del día de esos " +
+                "ejercicios. El historial por ejercicio, cardio, notas, mediciones y progresión se conservan.",
+            onConfirm = viewModel::onResetRoutineConfirmed,
+            onCancel = viewModel::onResetRoutineDismissed,
+            confirmLabel = "Restablecer",
         )
     }
 }

@@ -639,9 +639,20 @@ class ActiveExerciseViewModel @Inject constructor(
 
         planIndex++
         manualStageWeightOverrideKg = null
-        startRestTimer(current.restSeconds)
+        // Solo las series efectivas que NO son la última disparan descanso: calentamiento y
+        // aproximación no lo requieren (basta el tiempo de cargar el peso; queda el botón rápido
+        // "Descanso" a mano), y tras la última efectiva sigue la elección de progresión y el
+        // descanso entre ejercicios, que no debe duplicarse con un descanso de serie.
+        if (shouldStartRestAfter(current.type, isLastSetOfPlan = planIndex >= plan.size)) {
+            startRestTimer(current.restSeconds)
+        } else {
+            restTimerController.cancel()
+        }
         refreshUiState()
     }
+
+    private fun shouldStartRestAfter(type: SetType, isLastSetOfPlan: Boolean): Boolean =
+        type == SetType.EFFECTIVE && !isLastSetOfPlan
 
     /** Cuenta regresiva que arranca sola apenas [refreshUiState] detecta que no quedan series
      * planificadas — da tiempo a tocar "Completar ejercicio" antes de que dispare sola. */

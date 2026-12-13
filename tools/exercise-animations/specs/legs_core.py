@@ -28,9 +28,11 @@ def on_torso(hip, t, along, out):
 HK_T = -40
 HK_U = (math.sin(math.radians(HK_T)), -math.cos(math.radians(HK_T)))      # sube por el respaldo (izq-arriba)
 # Pies un poco adelante y ALTOS en la plataforma (más glúteo/isquios, sentadilla más profunda), a ancho de hombros.
-HK_ANK = (162, 192)
-HK_TOP = (112, 150)
-HK_BOT = (HK_TOP[0] - 30 * HK_U[0], HK_TOP[1] - 30 * HK_U[1])   # rodilla ~115° de flexión (>90°), talón apoyado
+# Pies ~10 px más adelante y arriba que antes (la pelvis sigue pegada al respaldo: la cadera solo desliza por el raíl).
+# Arriba rodilla ~28° (casi extendida); abajo ~100° (>=90°), espinilla casi vertical (tobillo apenas por delante de la rodilla).
+HK_ANK = (172, 194)
+HK_TOP = (119, 158)
+HK_BOT = (HK_TOP[0] - 24 * HK_U[0], HK_TOP[1] - 24 * HK_U[1])
 
 
 def hk_pose(hip):
@@ -50,7 +52,7 @@ def hk_props():
     foot_base = (back[0][0] + 0, 0)
     d = (math.cos(math.radians(40)), -math.sin(math.radians(40)))
     nrm = (-math.sin(math.radians(40)), -math.cos(math.radians(40)))
-    s0 = (HK_ANK[0] - 6 * nrm[0], HK_ANK[1] - 6 * nrm[1])
+    s0 = (HK_ANK[0] - 3.5 * nrm[0], HK_ANK[1] - 3.5 * nrm[1])   # la planta toca la plataforma
     pl = [(s0[0] - 28 * d[0], s0[1] - 28 * d[1]), (s0[0] + 26 * d[0], s0[1] + 26 * d[1])]
     plate = [pl[0], pl[1], (pl[1][0] - 8 * nrm[0], pl[1][1] - 8 * nrm[1]), (pl[0][0] - 8 * nrm[0], pl[0][1] - 8 * nrm[1])]
     leg_a = (pl[0][0] - 4 * nrm[0], pl[0][1] - 4 * nrm[1])
