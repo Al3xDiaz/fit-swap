@@ -70,6 +70,8 @@ data class CardioUiState(
     val phaseStatus: CardioPhaseStatus? = null,
     /** El ejercicio tiene fases y ya transcurrieron todas. */
     val blockFinished: Boolean = false,
+    /** Duración total del bloque con fases (para mostrar cuenta regresiva); nulo en cardio libre. */
+    val totalSeconds: Int? = null,
 ) {
     /** Se puede registrar la sesión una vez que el timer no está corriendo y ya transcurrió algo
      * de tiempo — mientras está pausado también se puede, sin necesidad de detenerlo antes. */
@@ -255,6 +257,7 @@ class ActiveExerciseViewModel @Inject constructor(
                             elapsedSeconds = timerState.elapsedSeconds,
                             phaseStatus = CardioPhasePlanner.statusAt(cardioSchedule(), timerState.elapsedSeconds),
                             blockFinished = CardioPhasePlanner.isFinished(cardioSchedule(), timerState.elapsedSeconds),
+                            totalSeconds = cardioSchedule().lastOrNull()?.endSecond,
                         )
                     )
                 }

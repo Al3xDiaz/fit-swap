@@ -46,7 +46,7 @@ internal data class CardioMachine(val nameSuffix: String, val equipment: String)
 
 internal val cardioMachines = mapOf(
     "treadmill" to CardioMachine("cinta", "Cinta"),
-    "rowing-machine" to CardioMachine("remo", "Máquina de remo"),
+    "rowing-machine" to CardioMachine("máquina", "Máquina de cardio"),
 )
 
 private const val INTERVALS_NOTES =
@@ -67,7 +67,7 @@ internal fun walkExercise(): Exercise =
 internal fun cardioExerciseFor(protocolType: String, machine: String): Exercise {
     val m = requireNotNull(cardioMachines[machine]) { "máquina de cardio desconocida '$machine'" }
     return if (protocolType == "warmup") {
-        Exercise(CARDIO_WARMUP_ID, "Calentamiento en ${m.nameSuffix}", "Cardio", m.equipment,
+        Exercise(CARDIO_WARMUP_ID, "Calentamiento general", "Cardio", m.equipment,
             tags = listOf("calentamiento"), type = ExerciseType.CARDIO, slug = CARDIO_WARMUP_ID)
     } else {
         Exercise(CARDIO_INTERVALS_ID, "Intervalos en ${m.nameSuffix} (tipo 4x4)", "Cardio", m.equipment,

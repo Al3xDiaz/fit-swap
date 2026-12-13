@@ -109,8 +109,8 @@ class CatalogContractTest {
         // Los ids internos son estables (cardio_sessions y respaldos los referencian).
         assertEquals(setOf("treadmill-warmup", "treadmill-intervals", "treadmill-walk"), byId.keys)
         val warmup = byId.getValue(CARDIO_WARMUP_ID)
-        assertEquals("Calentamiento en remo", warmup.name)
-        assertEquals("Máquina de remo", warmup.equipment)
+        assertEquals("Calentamiento general", warmup.name)
+        assertEquals("Máquina de cardio", warmup.equipment)
         val intervals = byId.getValue(CARDIO_INTERVALS_ID)
         assertEquals("Intervalos en cinta (tipo 4x4)", intervals.name)
         assertEquals("Cinta", intervals.equipment)

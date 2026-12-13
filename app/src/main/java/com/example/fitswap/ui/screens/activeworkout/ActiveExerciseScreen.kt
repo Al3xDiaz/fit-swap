@@ -561,11 +561,21 @@ private fun CardioTab(
             }
         }
 
+        // Con fases el reloj es una cuenta regresiva del bloque (p. ej. 5:00 → 0:00); en cardio libre
+        // sigue siendo un cronómetro.
+        val totalSeconds = cardio.totalSeconds
         Text(
-            text = formatSeconds(cardio.elapsedSeconds),
+            text = formatSeconds(if (totalSeconds != null) (totalSeconds - cardio.elapsedSeconds).coerceAtLeast(0) else cardio.elapsedSeconds),
             style = MaterialTheme.typography.displayMedium,
             modifier = Modifier.testTag("cardioElapsedLabel")
         )
+        if (totalSeconds != null) {
+            Text(
+                "Tiempo restante del bloque",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
 
         val phaseStatus = cardio.phaseStatus
         if (phaseStatus != null && cardio.timerState != CardioTimerStatus.STOPPED) {

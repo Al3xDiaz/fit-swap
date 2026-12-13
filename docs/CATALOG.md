@@ -5,7 +5,7 @@ se leen de `app/src/main/assets/catalog/`.
 
 | Archivo | Contenido |
 |---|---|
-| `exercises.json` | 63 ejercicios de fuerza + 7 de movilidad (los 3 de cardio —calentamiento en remo, intervalos tipo 4x4 y caminata en cinta— los genera el parser) (`"type": "mobility"`) (slug estable = id), músculos, rango de reps, `mechanics` (`compound`/`isolation`), alternativas, notas y, si existe, `media` con licencia abierta |
+| `exercises.json` | 63 ejercicios de fuerza + 7 de movilidad (los 3 de cardio —calentamiento general (máquina de cardio), intervalos tipo 4x4 y caminata en cinta— los genera el parser) (`"type": "mobility"`) (slug estable = id), músculos, rango de reps, `mechanics` (`compound`/`isolation`), alternativas, notas y, si existe, `media` con licencia abierta |
 | `muscles.json` | Catálogo de músculos |
 | `routine-ppl-x2.json` | 6 días (lun–sáb): cardio de inicio/fin, bloque de movilidad (v5), series, rango de reps, RIR, descanso y series de calentamiento por ejercicio |
 | `catalog-version.json` | `{"version": N}`; al subirlo (hoy 6) la app actualiza ejercicios y alternativas en el próximo arranque |
@@ -22,7 +22,7 @@ Los JSON se generan desde el proyecto de diseño de la rutina con `tools/build_a
 - Los ejercicios se escriben con `@Upsert` (UPDATE en el lugar, sin `REPLACE`), así que actualizar nombre/equipo no dispara los `ON DELETE CASCADE` de historial, cardio, notas ni galería.
 
 ## Movilidad dinámica (v5)
-Tras el calentamiento en remo, cada día tiene un bloque **opcional y saltable** de movilidad dinámica:
+Tras el calentamiento general (máquina de cardio), cada día tiene un bloque **opcional y saltable** de movilidad dinámica:
 
 | Día | Ejercicios (en orden) |
 |---|---|
@@ -52,8 +52,8 @@ El catálogo v5 (ejercicios, `mechanics`, movilidad) llega solo por el sembrador
 
 | `machine` | Nombre | Equipo |
 |---|---|---|
-| `treadmill` | `Calentamiento en cinta` / `Intervalos en cinta (tipo 4x4)` | `Cinta` |
-| `rowing-machine` | `Calentamiento en remo` / `Intervalos en remo (tipo 4x4)` | `Máquina de remo` |
+| `treadmill` | `Calentamiento general` / `Intervalos en cinta (tipo 4x4)` | `Cinta` |
+| `rowing-machine` | `Calentamiento general` / `Intervalos en máquina (tipo 4x4)` | `Máquina de cardio` |
 
 - v4: el calentamiento general (5 min, duración por confirmar) pasa a `rowing-machine` (ergómetro de remo/kayak); los intervalos finales 5-4-3-4-3 siguen en `treadmill`.
 - Una `machine` desconocida, o un mismo tipo de cardio con máquinas distintas en días distintos, hace fallar el parser (`CatalogContractTest`).

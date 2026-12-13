@@ -159,7 +159,7 @@ class SessionMenuViewModelTest {
 
     private val cardioStart = RoutineExercise(
         id = "d-cardio-start",
-        exercise = Exercise("c-start", "Calentamiento en remo", "Cardio", "Máquina de remo", type = ExerciseType.CARDIO),
+        exercise = Exercise("c-start", "Calentamiento general", "Cardio", "Máquina de cardio", type = ExerciseType.CARDIO),
         approachSets = 0, effectiveSets = 1, effectiveRepsLabel = "5 min", restLabel = "—",
         cardioPhases = listOf(CardioPhase("warmup", 5, 3)),
     )
@@ -195,7 +195,7 @@ class SessionMenuViewModelTest {
 
         assertEquals(listOf("d-cardio-start", "d-m1", "d-press"), state.items.map { it.routineExerciseId })
         assertEquals(listOf(false, true, false), state.items.map { it.isMobility })
-        assertEquals(listOf("Calentamiento en remo", "Movilidad", "Press"), state.items.map { it.exerciseName })
+        assertEquals(listOf("Calentamiento general", "Movilidad", "Press"), state.items.map { it.exerciseName })
         assertEquals(2, state.items[1].movementCount)
         // Activo estando en cualquier slot del bloque; el cardio sin sesión, pendiente.
         assertEquals(
