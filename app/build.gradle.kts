@@ -67,6 +67,11 @@ android {
     }
 }
 
+ksp {
+    // Room exporta aquí el JSON del esquema de cada versión (ver FitSwapDatabase.exportSchema).
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

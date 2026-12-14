@@ -50,8 +50,10 @@ import com.example.fitswap.data.local.entity.SubstituteLinkEntity
     // v5: agrega fecha a logged_sets (antes se acumulaban sin límite por routineExerciseId, así
     // que un ejercicio completado un día quedaba "completado" para siempre). Sin migración porque
     // todavía no hay usuarios reales — ver `fallbackToDestructiveMigration()` en DatabaseModule.
+    // Desde el cambio a exportSchema=true, el esquema de cada versión queda en `app/schemas/`
+    // (versionado en git) para poder escribir migraciones y probarlas con MigrationTestHelper.
     version = 5,
-    exportSchema = false,
+    exportSchema = true,
 )
 @TypeConverters(
     StringListConverter::class,
