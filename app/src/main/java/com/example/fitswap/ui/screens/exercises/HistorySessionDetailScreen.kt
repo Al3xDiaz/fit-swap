@@ -1,5 +1,6 @@
 package com.example.fitswap.ui.screens.exercises
 
+import com.example.fitswap.ui.components.NumericTextField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -133,20 +134,24 @@ private fun HistoryRowEditor(
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.width(96.dp)
         )
-        OutlinedTextField(
-            value = row.repsInput,
-            onValueChange = onRepsChanged,
-            label = { Text("Reps") },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        // Límite: 2 cifras (0-99 repeticiones).
+        NumericTextField(
+            text = row.repsInput,
+            onTextChange = onRepsChanged,
+            label = "Reps",
+            maxIntDigits = 2,
+            maxDecimals = 0,
             modifier = Modifier
                 .weight(1f)
                 .testTag("historyDetailRepsField_${row.id}")
         )
-        OutlinedTextField(
-            value = row.weightInput,
-            onValueChange = onWeightChanged,
-            label = { Text("Peso (kg)") },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        // Límite: 3 cifras enteras y 1 decimal.
+        NumericTextField(
+            text = row.weightInput,
+            onTextChange = onWeightChanged,
+            label = "Peso (kg)",
+            maxIntDigits = 3,
+            maxDecimals = 1,
             modifier = Modifier
                 .weight(1f)
                 .testTag("historyDetailWeightField_${row.id}")

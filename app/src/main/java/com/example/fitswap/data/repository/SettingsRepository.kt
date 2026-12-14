@@ -14,6 +14,7 @@ interface SettingsRepository {
     suspend fun updateUnitSystem(unitSystem: UnitSystem)
     suspend fun updateRestTimerSeconds(restTimerSeconds: Int)
     suspend fun updateColorPalette(colorPalette: ColorPalette)
+    suspend fun updateAlertsEnabled(enabled: Boolean)
 
     /** Usado por Herramientas (M9) al importar un backup. */
     suspend fun replaceSettings(settings: AppSettings)

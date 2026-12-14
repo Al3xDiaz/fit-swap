@@ -1,5 +1,11 @@
 package com.example.fitswap.ui.screens.settings
 
+import com.example.fitswap.ui.components.AutoSaveStatus
+import com.example.fitswap.ui.components.AutoSaveStatusIcon
+import com.example.fitswap.ui.components.NumericTextField
+import com.example.fitswap.ui.components.rememberAutoSaver
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,8 +17,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -67,11 +73,26 @@ fun SettingsScreen(
                         testTag = "sexOption_FEMALE",
                     )
                 }
-                OutlinedTextField(
-                    value = profile.heightCm?.let(::formatProfileNumber).orEmpty(),
-                    onValueChange = { text -> text.toDoubleOrNull()?.let(viewModel::onHeightChanged) },
-                    label = { Text("Altura (cm)") },
-                    modifier = Modifier.testTag("heightField")
+                // Límite: 3 cifras enteras y 1 decimal (p. ej. 175.5). Estado de texto local: ver NumericTextField.
+                // Guardado automático: debounce, al perder el foco y al salir (ver AutoSaver).
+                val heightSaver = rememberAutoSaver(
+                    externalValue = profile.heightCm,
+                    isValid = SettingsViewModel::isValidHeight,
+                    requiresBlur = { it == null },
+                    save = viewModel::saveHeight,
+                )
+                val heightStatus by heightSaver.status.collectAsState()
+                NumericTextField(
+                    value = profile.heightCm,
+                    onValueChange = heightSaver::onChange,
+                    label = "Altura (cm)",
+                    maxIntDigits = 3,
+                    maxDecimals = 1,
+                    trailingIcon = { AutoSaveStatusIcon(heightStatus, tag = "heightSyncIcon") },
+                    supportingText = if (heightStatus == AutoSaveStatus.Invalid) "Rango 50–250 cm" else null,
+                    modifier = Modifier
+                        .testTag("heightField")
+                        .onFocusChanged { heightSaver.onFocusChanged(it.hasFocus) }
                 )
             }
             SettingsSection(title = "Tema") {
@@ -124,6 +145,26 @@ fun SettingsScreen(
                     )
                 }
             }
+            SettingsSection(title = "Avisos") {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Sonido y vibración de avisos", style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            "Fin de descanso y cambios de fase del cardio. Respeta el modo silencio.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(
+                        checked = settings.alertsEnabled,
+                        onCheckedChange = viewModel::onAlertsEnabledChanged,
+                        modifier = Modifier.testTag("alertsSwitch"),
+                    )
+                }
+            }
         }
     }
 }
@@ -173,9 +214,6 @@ private fun colorPaletteLabel(palette: ColorPalette): String = when (palette) {
     ColorPalette.STEEL -> "Acero"
     ColorPalette.NEON -> "Neón"
 }
-
-private fun formatProfileNumber(value: Double): String =
-    if (value == value.toLong().toDouble()) value.toLong().toString() else value.toString()
 
 private fun themeLabel(theme: AppTheme): String = when (theme) {
     AppTheme.LIGHT -> "Claro"

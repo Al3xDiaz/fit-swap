@@ -3,12 +3,14 @@ package com.example.fitswap.ui.screens.activeworkout
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.fitswap.data.repository.CardioSessionRepository
 import com.example.fitswap.data.repository.RoutineRepository
 import com.example.fitswap.data.repository.SetRepository
 import com.example.fitswap.data.repository.WorkoutSessionRepository
 import com.example.fitswap.data.session.RoutineSessionFinisher
 import com.example.fitswap.data.time.CurrentDateProvider
 import com.example.fitswap.domain.logic.SetPlanner
+import com.example.fitswap.domain.model.ExerciseType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,6 +26,11 @@ data class SessionMenuItem(
     val routineExerciseId: String,
     val exerciseName: String,
     val status: SessionExerciseStatus,
+    /** Entrada única "Movilidad": agrupa todos los slots MOBILITY consecutivos del día;
+     * [routineExerciseId] es el primero del bloque. */
+    val isMobility: Boolean = false,
+    /** Cantidad de movimientos del bloque (solo si [isMobility]). */
+    val movementCount: Int = 0,
 )
 
 data class SessionMenuUiState(
@@ -37,6 +44,7 @@ class SessionMenuViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val routineRepository: RoutineRepository,
     private val setRepository: SetRepository,
+    private val cardioSessionRepository: CardioSessionRepository,
     private val workoutSessionRepository: WorkoutSessionRepository,
     private val currentDateProvider: CurrentDateProvider,
     private val routineSessionFinisher: RoutineSessionFinisher,
@@ -54,18 +62,51 @@ class SessionMenuViewModel @Inject constructor(
             val routine = routineRepository.observeRoutine(routineId).first { it != null } ?: return@launch
             val day = routine.days.firstOrNull { it.id == dayId } ?: return@launch
 
-            val items = day.exercises.map { routineExercise ->
-                val plan = SetPlanner.buildPlan(routineExercise)
-                val loggedCount = setRepository.observeLoggedSets(routineExercise.id, currentDateProvider.today()).first().size
+            val today = currentDateProvider.today()
+            val activeIndex = day.exercises.indexOfFirst { it.id == activeRoutineExerciseId }
+            val items = mutableListOf<SessionMenuItem>()
+            var index = 0
+            while (index < day.exercises.size) {
+                val routineExercise = day.exercises[index]
+                if (routineExercise.exercise.type == ExerciseType.MOBILITY) {
+                    // Los slots de movilidad consecutivos son UN paso: una sola entrada. No registra
+                    // nada, así que no hay "hecho" persistido; se considera hecho si el ejercicio en
+                    // curso está después del bloque (el bloque va antes de la fuerza).
+                    var end = index
+                    while (end + 1 < day.exercises.size && day.exercises[end + 1].exercise.type == ExerciseType.MOBILITY) end++
+                    val status = when {
+                        activeIndex in index..end -> SessionExerciseStatus.ACTIVE
+                        activeIndex > end -> SessionExerciseStatus.DONE
+                        else -> SessionExerciseStatus.PENDING
+                    }
+                    items += SessionMenuItem(
+                        routineExerciseId = routineExercise.id,
+                        exerciseName = "Movilidad",
+                        status = status,
+                        isMobility = true,
+                        movementCount = end - index + 1,
+                    )
+                    index = end + 1
+                    continue
+                }
+                index++
                 val substitution = workoutSessionRepository.observeSubstitution(routineExercise.id).first()
+                val shown = substitution ?: routineExercise.exercise
+                // El plan de series solo existe para fuerza: el cardio se resuelve por sus sesiones.
+                val isDone = if (shown.type == ExerciseType.CARDIO) {
+                    cardioSessionRepository.observeSessions(shown.id).first().any { it.date == today }
+                } else {
+                    val plan = SetPlanner.buildPlan(routineExercise)
+                    setRepository.observeLoggedSets(routineExercise.id, today).first().size >= plan.size
+                }
                 val status = when {
                     routineExercise.id == activeRoutineExerciseId -> SessionExerciseStatus.ACTIVE
-                    loggedCount >= plan.size -> SessionExerciseStatus.DONE
+                    isDone -> SessionExerciseStatus.DONE
                     else -> SessionExerciseStatus.PENDING
                 }
-                SessionMenuItem(
+                items += SessionMenuItem(
                     routineExerciseId = routineExercise.id,
-                    exerciseName = substitution?.name ?: routineExercise.exercise.name,
+                    exerciseName = shown.name,
                     status = status,
                 )
             }

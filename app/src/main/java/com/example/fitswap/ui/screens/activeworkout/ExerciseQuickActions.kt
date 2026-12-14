@@ -1,0 +1,116 @@
+package com.example.fitswap.ui.screens.activeworkout
+
+import android.net.Uri
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.example.fitswap.domain.model.Exercise
+
+/** Una acción rápida: botón circular con ícono y una etiqueta corta debajo. */
+private data class QuickAction(
+    val tag: String,
+    val icon: ImageVector,
+    val label: String,
+    val description: String,
+    val onClick: () -> Unit,
+    val enabled: Boolean = true,
+)
+
+/**
+ * Fila de 5 botones circulares de acceso rápido, debajo del título y solo en el ejercicio en
+ * progreso, repartidos a partes iguales (sin scroll horizontal): cambiar por una alternativa,
+ * fijar el peso de trabajo, descanso (+30 s) y notas. El historial ya es una pestaña
+ * y "saltar descanso" vive junto al cronómetro.
+ */
+@Composable
+fun ExerciseQuickActions(
+    restRunning: Boolean,
+    weightEnabled: Boolean,
+    onSwap: () -> Unit,
+    onWeight: () -> Unit,
+    onAddRest: () -> Unit,
+    onNotes: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val actions = listOf(
+        QuickAction("swapExerciseButton", Icons.Filled.SwapHoriz, "Alternativa", "Cambiar por un ejercicio alternativo", onSwap),
+        QuickAction("quickAction_weight", Icons.Filled.FitnessCenter, "Peso", "Fijar el peso de trabajo", onWeight, weightEnabled),
+        if (restRunning) {
+            QuickAction("quickAction_rest", Icons.Filled.Timer, "+30 s", "Sumar 30 segundos al descanso", onAddRest)
+        } else {
+            QuickAction("quickAction_rest", Icons.Filled.Timer, "Descanso", "Iniciar un descanso de 30 segundos", onAddRest)
+        },
+        QuickAction("quickAction_notes", Icons.Filled.EditNote, "Notas", "Abrir las notas del ejercicio", onNotes),
+    )
+    Row(
+        modifier = modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+    ) {
+        actions.forEach { action ->
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
+                FilledTonalIconButton(
+                    onClick = action.onClick,
+                    enabled = action.enabled,
+                    shape = CircleShape,
+                    modifier = Modifier.size(52.dp).testTag(action.tag),
+                    colors = IconButtonDefaults.filledTonalIconButtonColors(),
+                ) {
+                    Icon(action.icon, contentDescription = action.description)
+                }
+                Text(
+                    text = action.label,
+                    style = MaterialTheme.typography.labelSmall,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    // La etiqueta es visual: el botón ya tiene su descripción para TalkBack.
+                    modifier = Modifier.padding(top = 4.dp).clearAndSetSemantics { },
+                )
+            }
+        }
+    }
+}
+
+/** Abre solo enlaces https (los enlaces vienen de un asset, pero no se confía en el esquema). */
+internal fun openHttps(uriHandler: androidx.compose.ui.platform.UriHandler, url: String) {
+    if (!url.startsWith("https://")) return
+    // Sin navegador instalado openUri lanza ActivityNotFoundException.
+    runCatching { uriHandler.openUri(url) }
+}

@@ -14,3 +14,7 @@
 .cxx
 local.properties
 /keystore
+
+# Python
+__pycache__/
+*.pyc

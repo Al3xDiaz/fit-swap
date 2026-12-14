@@ -12,6 +12,9 @@ interface BodyMeasurementDao {
     @Query("SELECT * FROM body_measurements")
     fun observeMeasurements(): Flow<List<BodyMeasurementEntity>>
 
+    @Query("SELECT * FROM body_measurements")
+    suspend fun getAll(): List<BodyMeasurementEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(entry: BodyMeasurementEntity)
 
@@ -20,4 +23,8 @@ interface BodyMeasurementDao {
 
     @Query("DELETE FROM body_measurements WHERE id = :id")
     suspend fun delete(id: String)
+
+    /** Borra todas las mediciones corporales. */
+    @Query("DELETE FROM body_measurements")
+    suspend fun clearAll()
 }

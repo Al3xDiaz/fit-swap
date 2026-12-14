@@ -67,7 +67,6 @@ fun RoutineListScreen(
                 isToday = selectedWeekDay == viewModel.todayDayOfWeek,
                 otherRoutines = routines.filterNot { it.id == defaultRoutine.id },
                 onChangeDayClick = { showDayPicker = true },
-                onOpenRoutine = { onRoutineClick(defaultRoutine.id) },
                 onStartWorkout = { dayId, exerciseId -> onStartWorkout(defaultRoutine.id, dayId, exerciseId) },
                 onClearDefault = viewModel::clearDefaultRoutine,
                 onSetDefault = viewModel::setDefaultRoutine,
@@ -76,6 +75,7 @@ fun RoutineListScreen(
             )
             if (showDayPicker) {
                 WeekDayPickerDialog(
+                    labelFor = { d -> defaultRoutine.days.firstOrNull { it.dayOfWeek == d }?.displayLabel() ?: d.toSpanishLabel() },
                     onDaySelected = { day ->
                         viewModel.selectWeekDay(day)
                         showDayPicker = false
@@ -167,7 +167,6 @@ private fun DefaultRoutineHome(
     isToday: Boolean,
     otherRoutines: List<Routine>,
     onChangeDayClick: () -> Unit,
-    onOpenRoutine: () -> Unit,
     onStartWorkout: (dayId: String, exerciseId: String) -> Unit,
     onClearDefault: () -> Unit,
     onSetDefault: (String) -> Unit,
@@ -183,7 +182,7 @@ private fun DefaultRoutineHome(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
-            Card(onClick = onOpenRoutine, modifier = Modifier.fillMaxWidth().testTag("defaultRoutineCard")) {
+            Card(modifier = Modifier.fillMaxWidth().testTag("defaultRoutineCard")) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(routine.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
@@ -253,6 +252,7 @@ private fun DefaultRoutineHome(
 
 @Composable
 private fun WeekDayPickerDialog(
+    labelFor: (DayOfWeek) -> String,
     onDaySelected: (DayOfWeek) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -263,7 +263,7 @@ private fun WeekDayPickerDialog(
             Column {
                 WEEK_DAYS_ES.forEach { day ->
                     Text(
-                        text = day.toSpanishLabel(),
+                        text = labelFor(day),
                         style = MaterialTheme.typography.bodyLarge,
                         modifier = Modifier
                             .fillMaxWidth()

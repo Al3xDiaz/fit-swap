@@ -1,5 +1,6 @@
 package com.example.fitswap.data.di
 
+import com.example.fitswap.data.repository.BackupRepository
 import com.example.fitswap.data.repository.BodyMeasurementRepository
 import com.example.fitswap.data.repository.BodyProfileRepository
 import com.example.fitswap.data.repository.CardioSessionRepository
@@ -11,9 +12,16 @@ import com.example.fitswap.data.repository.RoutineRepository
 import com.example.fitswap.data.repository.SetRepository
 import com.example.fitswap.data.repository.SettingsRepository
 import com.example.fitswap.data.repository.SubstituteRepository
+import com.example.fitswap.data.repository.ProgressionRepository
+import com.example.fitswap.data.repository.UserDataResetRepository
+import com.example.fitswap.data.repository.RoutineResetRepository
 import com.example.fitswap.data.repository.WorkoutSessionRepository
+import com.example.fitswap.data.repository.room.RoomUserDataResetRepository
+import com.example.fitswap.data.repository.room.RoomRoutineResetRepository
+import com.example.fitswap.data.repository.room.RoomProgressionRepository
 import com.example.fitswap.data.repository.datastore.DataStoreSettingsRepository
 import com.example.fitswap.data.repository.fake.FakeWorkoutSessionRepository
+import com.example.fitswap.data.repository.room.RoomBackupRepository
 import com.example.fitswap.data.repository.room.RoomBodyMeasurementRepository
 import com.example.fitswap.data.repository.room.RoomBodyProfileRepository
 import com.example.fitswap.data.repository.room.RoomCardioSessionRepository
@@ -56,6 +64,9 @@ abstract class RepositoryModule {
     abstract fun bindWorkoutSessionRepository(impl: FakeWorkoutSessionRepository): WorkoutSessionRepository
 
     @Binds
+    abstract fun bindProgressionRepository(impl: RoomProgressionRepository): ProgressionRepository
+
+    @Binds
     abstract fun bindNotesRepository(impl: RoomNotesRepository): NotesRepository
 
     @Binds
@@ -75,4 +86,13 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindCardioSessionRepository(impl: RoomCardioSessionRepository): CardioSessionRepository
+
+    @Binds
+    abstract fun bindUserDataResetRepository(impl: RoomUserDataResetRepository): UserDataResetRepository
+
+    @Binds
+    abstract fun bindRoutineResetRepository(impl: RoomRoutineResetRepository): RoutineResetRepository
+
+    @Binds
+    abstract fun bindBackupRepository(impl: RoomBackupRepository): BackupRepository
 }

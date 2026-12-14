@@ -4,7 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -56,7 +56,7 @@ fun SessionDrawerContent(
             CircularProgressIndicator(modifier = Modifier.padding(16.dp))
         } else {
             LazyColumn {
-                items(uiState.items, key = { it.routineExerciseId }) { item ->
+                itemsIndexed(uiState.items, key = { _, item -> item.routineExerciseId }) { _, item ->
                     SessionDrawerRow(
                         item = item,
                         onClick = {
@@ -109,7 +109,11 @@ private fun SessionDrawerRow(item: SessionMenuItem, onClick: () -> Unit) {
         SessionExerciseStatus.PENDING -> "○"
     }
     Text(
-        text = "$marker  ${item.exerciseName}",
+        text = if (item.isMobility) {
+            "$marker  ${item.exerciseName} · ${item.movementCount} movimientos"
+        } else {
+            "$marker  ${item.exerciseName}"
+        },
         style = MaterialTheme.typography.bodyLarge,
         modifier = Modifier
             .fillMaxWidth()

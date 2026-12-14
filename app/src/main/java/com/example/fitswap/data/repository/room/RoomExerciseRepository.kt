@@ -39,7 +39,25 @@ class RoomExerciseRepository @Inject constructor(
     }
 
     override suspend fun updateExercise(exercise: Exercise) {
-        exerciseDao.update(exercise.toEntity())
+        // Conserva el origen (catálogo/usuario) y marca el ejercicio como editado, para que una
+        // actualización del catálogo no pise los cambios del usuario.
+        // El formulario solo conoce nombre/grupo/equipo/tags/tipo: los datos de catálogo (slug,
+        // notas, músculos, imágenes) se conservan de la fila existente en vez de borrarse.
+        val existing = exerciseDao.getExercise(exercise.id)
+        if (existing == null) {
+            exerciseDao.update(exercise.toEntity(userEdited = true))
+            return
+        }
+        exerciseDao.update(
+            existing.copy(
+                name = exercise.name,
+                muscleGroup = exercise.muscleGroup,
+                equipment = exercise.equipment,
+                tags = exercise.tags,
+                type = exercise.type,
+                userEdited = true,
+            )
+        )
     }
 
     override suspend fun deleteExercise(exerciseId: String): Boolean {

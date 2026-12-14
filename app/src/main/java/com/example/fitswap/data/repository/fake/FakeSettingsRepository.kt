@@ -40,6 +40,10 @@ class FakeSettingsRepository @Inject constructor() : SettingsRepository {
         settings.update { it.copy(colorPalette = colorPalette) }
     }
 
+    override suspend fun updateAlertsEnabled(enabled: Boolean) {
+        settings.update { it.copy(alertsEnabled = enabled) }
+    }
+
     override suspend fun replaceSettings(settings: AppSettings) {
         this.settings.value = settings
     }

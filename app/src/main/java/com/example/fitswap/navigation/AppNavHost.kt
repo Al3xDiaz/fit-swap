@@ -1,5 +1,6 @@
 package com.example.fitswap.navigation
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.rememberDrawerState
@@ -87,7 +88,9 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
             editRoutineScreen(navController = navController)
             activeExerciseScreen(
                 navController = navController,
-                onOpenDrawer = { scope.launch { drawerState.open() } }
+                onOpenDrawer = { scope.launch { drawerState.open() } },
+                isDrawerOpen = { drawerState.targetValue == DrawerValue.Open },
+                onCloseDrawer = { scope.launch { drawerState.close() } }
             )
             swapExerciseScreen(navController = navController)
             notesScreen(navController = navController)
@@ -95,7 +98,7 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                 navController = navController,
                 onMenuClick = { scope.launch { drawerState.open() } }
             )
-            exerciseHistoryScreen(navController = navController)
+            exerciseDetailScreen(navController = navController)
             exerciseFormScreen(navController = navController)
             exercisePickerScreen(navController = navController)
             cardioSessionEditScreen(navController = navController)
@@ -106,6 +109,7 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
             )
             toolsScreen(onMenuClick = { scope.launch { drawerState.open() } })
             settingsScreen(onMenuClick = { scope.launch { drawerState.open() } })
+            aboutScreen(onMenuClick = { scope.launch { drawerState.open() } })
             bodyMeasurementsScreen(
                 navController = navController,
                 onMenuClick = { scope.launch { drawerState.open() } }
@@ -118,7 +122,7 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                 .filter {
                     it != Destination.Routines && it != Destination.Exercises &&
                         it != Destination.Summary && it != Destination.Tools && it != Destination.Settings &&
-                        it != Destination.Measurements
+                        it != Destination.Measurements && it != Destination.About
                 }
                 .forEach { destination ->
                     composable(destination.route) {
@@ -128,6 +132,13 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                         )
                     }
                 }
+        }
+
+        // Registrado DESPUÉS del NavHost para que tenga prioridad sobre el "atrás" de navegación:
+        // con el menú lateral abierto, atrás lo cierra en cualquier pantalla (el de ejercicio activo
+        // tiene además su propio handler, que cede ante el menú).
+        BackHandler(enabled = drawerState.targetValue == DrawerValue.Open) {
+            scope.launch { drawerState.close() }
         }
     }
 }

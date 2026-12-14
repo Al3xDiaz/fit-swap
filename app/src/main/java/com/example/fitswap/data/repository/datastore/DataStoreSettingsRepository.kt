@@ -2,6 +2,7 @@ package com.example.fitswap.data.repository.datastore
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -22,6 +23,7 @@ private object Keys {
     val UNIT_SYSTEM = stringPreferencesKey("unit_system")
     val REST_TIMER_SECONDS = intPreferencesKey("rest_timer_seconds")
     val COLOR_PALETTE = stringPreferencesKey("color_palette")
+    val ALERTS_ENABLED = booleanPreferencesKey("alerts_enabled")
 }
 
 private val DEFAULT_SETTINGS = AppSettings()
@@ -38,6 +40,7 @@ class DataStoreSettingsRepository @Inject constructor(
             unitSystem = prefs[Keys.UNIT_SYSTEM]?.let { UnitSystem.valueOf(it) } ?: DEFAULT_SETTINGS.unitSystem,
             restTimerSeconds = prefs[Keys.REST_TIMER_SECONDS] ?: DEFAULT_SETTINGS.restTimerSeconds,
             colorPalette = prefs[Keys.COLOR_PALETTE]?.let { ColorPalette.valueOf(it) } ?: DEFAULT_SETTINGS.colorPalette,
+            alertsEnabled = prefs[Keys.ALERTS_ENABLED] ?: DEFAULT_SETTINGS.alertsEnabled,
         )
     }
 
@@ -61,6 +64,10 @@ class DataStoreSettingsRepository @Inject constructor(
         dataStore.edit { it[Keys.COLOR_PALETTE] = colorPalette.name }
     }
 
+    override suspend fun updateAlertsEnabled(enabled: Boolean) {
+        dataStore.edit { it[Keys.ALERTS_ENABLED] = enabled }
+    }
+
     override suspend fun replaceSettings(settings: AppSettings) {
         dataStore.edit { prefs ->
             prefs[Keys.THEME] = settings.theme.name
@@ -68,6 +75,7 @@ class DataStoreSettingsRepository @Inject constructor(
             prefs[Keys.UNIT_SYSTEM] = settings.unitSystem.name
             prefs[Keys.REST_TIMER_SECONDS] = settings.restTimerSeconds
             prefs[Keys.COLOR_PALETTE] = settings.colorPalette.name
+            prefs[Keys.ALERTS_ENABLED] = settings.alertsEnabled
         }
     }
 }

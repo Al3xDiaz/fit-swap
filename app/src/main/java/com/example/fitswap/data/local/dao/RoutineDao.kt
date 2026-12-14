@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
+import androidx.room.Upsert
 import com.example.fitswap.data.local.entity.RoutineDayEntity
 import com.example.fitswap.data.local.entity.RoutineEntity
 import com.example.fitswap.data.local.entity.RoutineExerciseEntity
@@ -96,4 +97,35 @@ interface RoutineDao {
         insertDays(days)
         insertRoutineExercises(routineExercises)
     }
+
+    // --- Sincronización con el catálogo (ver RoomRoutineResetRepository) ---
+    // Upsert (UPDATE en el lugar) y NO REPLACE: REPLACE borra la fila y dispara el CASCADE hacia
+    // routine_exercises / logged_sets.
+
+    @Query("SELECT * FROM routines WHERE id = :routineId")
+    suspend fun getRoutine(routineId: String): RoutineEntity?
+
+    @Query(
+        "SELECT re.id FROM routine_exercises re JOIN routine_days d ON re.dayId = d.id " +
+            "WHERE d.routineId = :routineId",
+    )
+    suspend fun routineExerciseIdsForRoutine(routineId: String): List<String>
+
+    @Query("SELECT COUNT(*) FROM routines WHERE isDefault = 1")
+    suspend fun defaultCount(): Int
+
+    @Upsert
+    suspend fun upsertRoutine(routine: RoutineEntity)
+
+    @Upsert
+    suspend fun upsertDays(days: List<RoutineDayEntity>)
+
+    @Upsert
+    suspend fun upsertRoutineExercises(routineExercises: List<RoutineExerciseEntity>)
+
+    @Query("DELETE FROM routine_exercises WHERE id IN (:ids)")
+    suspend fun deleteRoutineExercisesByIds(ids: List<String>)
+
+    @Query("DELETE FROM routine_days WHERE id IN (:ids)")
+    suspend fun deleteDaysByIds(ids: List<String>)
 }

@@ -1,5 +1,6 @@
 package com.example.fitswap.timer
 
+import com.example.fitswap.domain.model.CardioPhase
 import kotlinx.coroutines.flow.StateFlow
 
 enum class CardioTimerStatus { STOPPED, RUNNING, PAUSED }
@@ -13,7 +14,8 @@ data class CardioTimerState(val status: CardioTimerStatus, val elapsedSeconds: I
  */
 interface CardioTimer {
     val state: StateFlow<CardioTimerState>
-    fun start()
+    /** [phases] (vacío = cardio libre) define los avisos por fase del timer. */
+    fun start(phases: List<CardioPhase> = emptyList())
     fun pause()
     fun resume()
     fun stop()

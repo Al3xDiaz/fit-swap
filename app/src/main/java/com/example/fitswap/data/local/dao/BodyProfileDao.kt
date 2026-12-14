@@ -13,6 +13,13 @@ interface BodyProfileDao {
     @Query("SELECT * FROM body_profile WHERE id = $SINGLETON_ID")
     fun observeProfile(): Flow<BodyProfileEntity?>
 
+    @Query("SELECT * FROM body_profile WHERE id = $SINGLETON_ID")
+    suspend fun get(): BodyProfileEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(profile: BodyProfileEntity)
+
+    /** Borra el perfil corporal (sexo/altura). */
+    @Query("DELETE FROM body_profile")
+    suspend fun clearAll()
 }

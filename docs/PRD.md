@@ -67,6 +67,11 @@ ocupada, ¿qué hago en su lugar?" sin romper el flujo de la rutina ni perder el
   entrenamiento.
 - **Import/export de datos**: exportar/importar el registro completo a un archivo local
   (JSON/CSV). Backup remoto es opcional y solo se activa si el usuario lo decide explícitamente.
+  Formato JSON versionado (`formatVersion`, hoy 2; un archivo sin el campo es v1). Incluye rutinas,
+  historial, notas, ajustes, ejercicios propios/editados (y sus alternativas), progresión de carga,
+  cardio, mediciones, perfil corporal y galería. Importar es atómico (todo o nada), rechaza archivos
+  de una versión más nueva y no pisa el catálogo base. Las `uri` de galería se conservan pero
+  pueden no abrirse en otro dispositivo (el archivo no contiene las fotos/videos).
 
 ### Nice-to-have (post-MVP)
 

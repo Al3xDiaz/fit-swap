@@ -1,5 +1,6 @@
 package com.example.fitswap.ui.screens.exercises
 
+import com.example.fitswap.ui.components.NumericTextField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -55,9 +56,6 @@ fun CardioSessionEditScreen(
             return@Scaffold
         }
 
-        val decimalKeyboard = KeyboardOptions(keyboardType = KeyboardType.Decimal)
-        val numberKeyboard = KeyboardOptions(keyboardType = KeyboardType.Number)
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -67,38 +65,46 @@ fun CardioSessionEditScreen(
                 .imePadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            OutlinedTextField(
-                value = uiState.durationMinutes,
-                onValueChange = viewModel::onDurationChanged,
-                label = { Text("Duración (min)") },
-                keyboardOptions = decimalKeyboard,
+            // Límite: 3 cifras enteras y 1 decimal (hasta 999.9 min; una sesión larga supera los 99).
+            NumericTextField(
+                text = uiState.durationMinutes,
+                onTextChange = viewModel::onDurationChanged,
+                label = "Duración (min)",
+                maxIntDigits = 3,
+                maxDecimals = 1,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("editCardioDurationField")
             )
-            OutlinedTextField(
-                value = uiState.distanceKm,
-                onValueChange = viewModel::onDistanceChanged,
-                label = { Text("Distancia (km, opcional)") },
-                keyboardOptions = decimalKeyboard,
+            // Límite: 3 cifras enteras y 2 decimales.
+            NumericTextField(
+                text = uiState.distanceKm,
+                onTextChange = viewModel::onDistanceChanged,
+                label = "Distancia (km, opcional)",
+                maxIntDigits = 3,
+                maxDecimals = 2,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("editCardioDistanceField")
             )
-            OutlinedTextField(
-                value = uiState.avgHeartRate,
-                onValueChange = viewModel::onHeartRateChanged,
-                label = { Text("Ritmo cardíaco (bpm, opcional)") },
-                keyboardOptions = numberKeyboard,
+            // Límite: 3 cifras, entero.
+            NumericTextField(
+                text = uiState.avgHeartRate,
+                onTextChange = viewModel::onHeartRateChanged,
+                label = "Ritmo cardíaco (bpm, opcional)",
+                maxIntDigits = 3,
+                maxDecimals = 0,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("editCardioHeartRateField")
             )
-            OutlinedTextField(
-                value = uiState.calories,
-                onValueChange = viewModel::onCaloriesChanged,
-                label = { Text("Calorías (opcional)") },
-                keyboardOptions = numberKeyboard,
+            // Límite: 4 cifras, entero.
+            NumericTextField(
+                text = uiState.calories,
+                onTextChange = viewModel::onCaloriesChanged,
+                label = "Calorías (opcional)",
+                maxIntDigits = 4,
+                maxDecimals = 0,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("editCardioCaloriesField")

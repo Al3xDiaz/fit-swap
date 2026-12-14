@@ -38,74 +38,28 @@ import com.example.fitswap.ui.common.BackNavigationIcon
 import com.example.fitswap.ui.common.ConfirmDialog
 import java.time.LocalDate
 
+/** Contenido de la pestaña "Historial" de un ejercicio (fuerza o cardio). */
 @Composable
-fun ExerciseHistoryScreen(
-    onBack: () -> Unit,
-    onEdit: () -> Unit,
+fun ExerciseHistoryContent(
+    uiState: ExerciseHistoryUiState,
     onEditCardioSession: (sessionId: String) -> Unit,
     onEditHistorySession: (date: LocalDate) -> Unit,
-    viewModel: ExerciseHistoryViewModel = hiltViewModel(),
+    onDeleteCardioSession: (sessionId: String) -> Unit,
+    onDeleteHistorySession: (date: LocalDate) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    when {
+        uiState.isLoading -> Box(
+            modifier = modifier
+                .fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) { CircularProgressIndicator() }
 
-    Scaffold(
-        topBar = {
-            AppTopBar(
-                title = "Historial — ${uiState.exerciseName}",
-                navigationIcon = { BackNavigationIcon(onBack = onBack) },
-                actions = {
-                    IconButton(onClick = onEdit, modifier = Modifier.testTag("editExerciseButton")) {
-                        Icon(Icons.Filled.Edit, contentDescription = "Editar ejercicio")
-                    }
-                }
-            )
-        }
-    ) { innerPadding ->
-        when {
-            uiState.isLoading -> Box(
-                modifier = Modifier
+        uiState.exerciseType == ExerciseType.CARDIO -> if (uiState.cardioSessions.isEmpty()) {
+            Box(
+                modifier = modifier
                     .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
-            ) { CircularProgressIndicator() }
-
-            uiState.exerciseType == ExerciseType.CARDIO -> if (uiState.cardioSessions.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding)
-                        .padding(24.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "Sin historial todavía",
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.testTag("noHistoryLabel")
-                    )
-                }
-            } else {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding)
-                        .padding(16.dp)
-                ) {
-                    items(uiState.cardioSessions, key = { it.id }) { session ->
-                        CardioSessionRow(
-                            session,
-                            onEdit = { onEditCardioSession(session.id) },
-                            onDelete = { viewModel.deleteCardioSession(session.id) },
-                        )
-                        HorizontalDivider()
-                    }
-                }
-            }
-
-            uiState.recentSessions.isEmpty() -> Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(24.dp),
+                                        .padding(24.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -114,39 +68,66 @@ fun ExerciseHistoryScreen(
                     modifier = Modifier.testTag("noHistoryLabel")
                 )
             }
-
-            else -> Column(
-                modifier = Modifier
+        } else {
+            LazyColumn(
+                modifier = modifier
                     .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                                        .padding(16.dp)
             ) {
-                Text(
-                    text = "Peso máximo: ${formatWeight(uiState.maxWeightKg ?: 0.0)} kg",
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.testTag("maxWeightLabel")
-                )
-                Text(
-                    text = "Volumen total (series efectivas): ${formatWeight(uiState.totalVolumeKg)} kg",
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.testTag("totalVolumeLabel")
-                )
-                Text(
-                    text = "Sesiones recientes",
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(top = 8.dp)
-                )
-                LazyColumn {
-                    items(uiState.recentSessions, key = { it.date }) { session ->
-                        SessionRow(
-                            session,
-                            note = uiState.notesByDate[session.date],
-                            onEdit = { onEditHistorySession(session.date) },
-                            onDelete = { viewModel.deleteHistorySession(session.date) },
-                        )
-                        HorizontalDivider()
-                    }
+                items(uiState.cardioSessions, key = { it.id }) { session ->
+                    CardioSessionRow(
+                        session,
+                        onEdit = { onEditCardioSession(session.id) },
+                        onDelete = { onDeleteCardioSession(session.id) },
+                    )
+                    HorizontalDivider()
+                }
+            }
+        }
+
+        uiState.recentSessions.isEmpty() -> Box(
+            modifier = modifier
+                .fillMaxSize()
+                                .padding(24.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "Sin historial todavía",
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.testTag("noHistoryLabel")
+            )
+        }
+
+        else -> Column(
+            modifier = modifier
+                .fillMaxSize()
+                                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = "Peso máximo: ${formatWeight(uiState.maxWeightKg ?: 0.0)} kg",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.testTag("maxWeightLabel")
+            )
+            Text(
+                text = "Volumen total (series efectivas): ${formatWeight(uiState.totalVolumeKg)} kg",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.testTag("totalVolumeLabel")
+            )
+            Text(
+                text = "Sesiones recientes",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(top = 8.dp)
+            )
+            LazyColumn {
+                items(uiState.recentSessions, key = { it.date }) { session ->
+                    SessionRow(
+                        session,
+                        note = uiState.notesByDate[session.date],
+                        onEdit = { onEditHistorySession(session.date) },
+                        onDelete = { onDeleteHistorySession(session.date) },
+                    )
+                    HorizontalDivider()
                 }
             }
         }

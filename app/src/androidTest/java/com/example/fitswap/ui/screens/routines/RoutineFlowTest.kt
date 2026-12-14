@@ -1,6 +1,7 @@
 package com.example.fitswap.ui.screens.routines
 
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -30,10 +31,15 @@ class RoutineFlowTest {
     }
 
     @Test
-    fun tocarUnaRutinaAbreSuDetalle() {
-        composeTestRule.onNodeWithTag("defaultRoutineCard").performClick()
+    fun tocarUnaRutinaDeLaListaAbreSuDetalle() {
+        composeTestRule.onNodeWithTag("routineListItem_full-body-rapido").performClick()
 
-        composeTestRule.onNodeWithTag("appTopBarTitle").assertTextEquals("PPL + Upper/Accesorios")
+        composeTestRule.onNodeWithTag("appTopBarTitle").assertTextEquals("Full Body Rápido")
+    }
+
+    @Test
+    fun laTarjetaDeLaRutinaPorDefectoNoEsClickeable() {
+        composeTestRule.onNodeWithTag("defaultRoutineCard").assertHasNoClickAction()
     }
 
     @Test

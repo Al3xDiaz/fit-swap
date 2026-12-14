@@ -3,6 +3,8 @@ package com.example.fitswap.data.di
 import com.example.fitswap.data.local.FitSwapDatabase
 import com.example.fitswap.data.local.dao.BodyMeasurementDao
 import com.example.fitswap.data.local.dao.BodyProfileDao
+import com.example.fitswap.data.local.dao.CatalogMetaDao
+import com.example.fitswap.data.local.dao.ExerciseProgressionDao
 import com.example.fitswap.data.local.dao.CardioSessionDao
 import com.example.fitswap.data.local.dao.ExerciseDao
 import com.example.fitswap.data.local.dao.GalleryDao
@@ -29,6 +31,12 @@ object DaoModule {
 
     @Provides
     fun provideSubstituteDao(database: FitSwapDatabase): SubstituteDao = database.substituteDao()
+
+    @Provides
+    fun provideExerciseProgressionDao(database: FitSwapDatabase): ExerciseProgressionDao = database.exerciseProgressionDao()
+
+    @Provides
+    fun provideCatalogMetaDao(database: FitSwapDatabase): CatalogMetaDao = database.catalogMetaDao()
 
     @Provides
     fun provideSetDao(database: FitSwapDatabase): SetDao = database.setDao()

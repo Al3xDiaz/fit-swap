@@ -7,6 +7,8 @@ import com.example.fitswap.data.repository.CardioSessionRepository
 import com.example.fitswap.data.repository.GalleryRepository
 import com.example.fitswap.data.repository.HistoryRepository
 import com.example.fitswap.data.repository.NotesRepository
+import com.example.fitswap.data.repository.ProgressionRepository
+import com.example.fitswap.domain.model.ProgressionDecision
 import com.example.fitswap.data.repository.RoutineRepository
 import com.example.fitswap.data.repository.SetRepository
 import com.example.fitswap.data.repository.SettingsRepository
@@ -14,6 +16,12 @@ import com.example.fitswap.data.repository.SubstituteRepository
 import com.example.fitswap.data.repository.WorkoutSessionRepository
 import com.example.fitswap.data.session.RoutineSessionFinisher
 import com.example.fitswap.data.time.CurrentDateProvider
+import com.example.fitswap.domain.logic.BetweenExercisesRest
+import com.example.fitswap.domain.logic.CardioPhaseDisplay
+import com.example.fitswap.domain.logic.CardioPhaseDisplays
+import com.example.fitswap.domain.logic.CardioPhasePlanner
+import com.example.fitswap.domain.logic.CardioPhaseStatus
+import com.example.fitswap.domain.model.CardioPhase
 import com.example.fitswap.domain.logic.ExerciseHistoryAnalytics
 import com.example.fitswap.domain.logic.HistorySession
 import com.example.fitswap.domain.logic.SetPlanner
@@ -60,6 +68,14 @@ data class CardioUiState(
     val distanceKmInput: String = "",
     val avgHeartRateInput: String = "",
     val caloriesInput: String = "",
+    /** Fase actual, lo que queda de ella y la siguiente; nulo sin fases o con el bloque ya terminado. */
+    val phaseStatus: CardioPhaseStatus? = null,
+    /** El ejercicio tiene fases y ya transcurrieron todas. */
+    val blockFinished: Boolean = false,
+    /** Duración total del bloque con fases (para mostrar cuenta regresiva); nulo en cardio libre. */
+    val totalSeconds: Int? = null,
+    /** Presentación por fase (cuenta regresiva de la fase, barra, color); nulo en cardio libre. */
+    val display: CardioPhaseDisplay? = null,
 ) {
     /** Se puede registrar la sesión una vez que el timer no está corriendo y ya transcurrió algo
      * de tiempo — mientras está pausado también se puede, sin necesidad de detenerlo antes. */
@@ -110,7 +126,43 @@ data class ActiveExerciseUiState(
     val nextExerciseId: String? = null,
     val galleryItems: List<GalleryItem> = emptyList(),
     val historySummaries: List<ExerciseHistorySummary> = emptyList(),
+    /** Esquema del ejercicio dentro de la rutina (rango de reps, RIR, descanso, calentamiento…). */
+    val plannedExercise: RoutineExercise? = null,
+    /** Series efectivas de la sesión anterior más reciente (antes de hoy), en orden de registro;
+     * alimenta la línea "Anterior → Hoy" y la sugerencia de doble progresión. */
+    val previousSession: PreviousSession? = null,
+    /** Ejercicio de fuerza sin historial propio ni de sustitutos: hay que pedir el peso de trabajo
+     * en vez de asumir 1 kg en silencio. */
+    val needsWeightPrompt: Boolean = false,
+    /** Peso con el que se abre el sheet cuando la última sesión pidió subir (último peso + paso). */
+    val weightPromptSuggestionKg: Double? = null,
+    /** Decisión de progresión tomada hoy al terminar el ejercicio (nula hasta que se elige). */
+    val progressionDecision: ProgressionDecision? = null,
+    /** Lo que sugiere la doble progresión: subir si todas las series efectivas de hoy llegaron al
+     * tope del rango de reps. Solo es una pista visual; la decisión es del usuario. */
+    val suggestedDecision: ProgressionDecision? = null,
+    /** Hay un descanso entre ejercicios propuesto (ya se eligió qué hacer con el peso y existe un
+     * ejercicio siguiente); la cuenta regresiva sale de [restRemainingSeconds]. No avanza solo. */
+    val betweenExercisesRestActive: Boolean = false,
+    /** El descanso entre ejercicios llegó a 0: se resalta "Siguiente ejercicio". */
+    val betweenExercisesRestFinished: Boolean = false,
+    /** Solo para [ExerciseType.MOBILITY]: los movimientos del bloque de movilidad del día (slots
+     * MOBILITY consecutivos) — la sesión los trata como un único paso. */
+    val mobilityMovements: List<MobilityMovement> = emptyList(),
+    /** Movimiento mostrado del bloque (estado de UI, no persistido). */
+    val mobilityIndex: Int = 0,
 )
+
+/** Un movimiento del bloque de movilidad: su slot en la rutina, el ejercicio y la dosis (texto). */
+data class MobilityMovement(val routineExerciseId: String, val exercise: Exercise, val dose: String)
+
+/** Series efectivas de la última sesión previa a hoy de un ejercicio. */
+data class PreviousSession(val date: java.time.LocalDate, val sets: List<HistoryPoint>) {
+    val topWeightKg: Double get() = sets.maxOf { it.weightKg }
+    /** Todas las series de la sesión llegaron al tope del rango → toca subir peso (doble progresión). */
+    fun reachedTopOfRange(repsMax: Int?): Boolean =
+        repsMax != null && sets.isNotEmpty() && sets.all { it.reps >= repsMax && it.weightKg >= topWeightKg }
+}
 
 private const val COMPLETION_COUNTDOWN_SECONDS = 3
 
@@ -133,6 +185,7 @@ class ActiveExerciseViewModel @Inject constructor(
     private val restTimerController: RestTimer,
     private val cardioSessionRepository: CardioSessionRepository,
     private val cardioTimerController: CardioTimer,
+    private val progressionRepository: ProgressionRepository,
     private val routineSessionFinisher: RoutineSessionFinisher,
 ) : ViewModel() {
 
@@ -148,11 +201,22 @@ class ActiveExerciseViewModel @Inject constructor(
     private var planIndex = 0
     private var loggedSetSeq = 0
     private var effectiveWeightKg = 1.0
+
+    /** El usuario ya fijó, editó u omitió el peso en esta pantalla: no se vuelve a pedir ni se
+     * pisa al cambiar de ejercicio por una alternativa. */
+    private var weightTouched = false
+
+    /** Reps de las series efectivas registradas en esta pantalla (para sugerir la progresión). */
+    private val todayEffectiveReps = mutableListOf<Int>()
     private var manualStageWeightOverrideKg: Double? = null
     private var substitutedExercise: Exercise? = null
     private var historyJob: Job? = null
     private var galleryJob: Job? = null
     private var completionCountdownJob: Job? = null
+
+    /** Ya se vio correr el descanso entre ejercicios en curso (evita marcarlo "terminado" antes de
+     * que el servicio publique su primer valor). */
+    private var betweenRestSawRunning = false
 
     /** Ids de las series/puntos de historial persistidos en esta sesión de pantalla (ver
      * [registerSet], que ya los guarda en Room de inmediato — no se espera a completar el
@@ -170,11 +234,21 @@ class ActiveExerciseViewModel @Inject constructor(
      * manual, no depende de si el actual está completo). */
     private var nextRoutineExerciseId: String? = null
     private var previousRoutineExerciseId: String? = null
+    private var mobilityBlock: List<RoutineExercise> = emptyList()
 
     init {
         viewModelScope.launch {
             restTimerController.remainingSeconds.collect { remaining ->
-                _uiState.update { it.copy(restRemainingSeconds = remaining) }
+                if (remaining != null) betweenRestSawRunning = true
+                _uiState.update {
+                    // El descanso entre ejercicios termina al pasar de "corriendo" a nulo (llegó a
+                    // 0 o se canceló desde la notificación); nunca avanza de ejercicio solo.
+                    val finished = it.betweenExercisesRestActive && remaining == null && betweenRestSawRunning
+                    it.copy(
+                        restRemainingSeconds = remaining,
+                        betweenExercisesRestFinished = if (it.betweenExercisesRestActive) finished else false,
+                    )
+                }
             }
         }
 
@@ -185,6 +259,10 @@ class ActiveExerciseViewModel @Inject constructor(
                         cardioUiState = (it.cardioUiState ?: CardioUiState()).copy(
                             timerState = timerState.status,
                             elapsedSeconds = timerState.elapsedSeconds,
+                            phaseStatus = CardioPhasePlanner.statusAt(cardioSchedule(), timerState.elapsedSeconds),
+                            blockFinished = CardioPhasePlanner.isFinished(cardioSchedule(), timerState.elapsedSeconds),
+                            totalSeconds = cardioSchedule().lastOrNull()?.endSecond,
+                            display = CardioPhaseDisplays.at(cardioSchedule(), timerState.elapsedSeconds),
                         )
                     )
                 }
@@ -200,6 +278,43 @@ class ActiveExerciseViewModel @Inject constructor(
             val exerciseIndex = day.exercises.indexOf(exercise)
             nextRoutineExerciseId = day.exercises.getOrNull(exerciseIndex + 1)?.id
             previousRoutineExerciseId = day.exercises.getOrNull(exerciseIndex - 1)?.id
+
+            // Movilidad: el bloque (slots MOBILITY consecutivos) es UN solo paso de la sesión. Solo
+            // se muestra (GIF, dosis, indicaciones) y se marca "Hecho". No hay plan de series, peso,
+            // historial, progresión, sustitución ni descanso.
+            if (exercise.exercise.type == ExerciseType.MOBILITY) {
+                val exercises = day.exercises
+                var first = exerciseIndex
+                while (first > 0 && exercises[first - 1].exercise.type == ExerciseType.MOBILITY) first--
+                var last = exerciseIndex
+                while (last < exercises.lastIndex && exercises[last + 1].exercise.type == ExerciseType.MOBILITY) last++
+                mobilityBlock = exercises.subList(first, last + 1)
+                previousRoutineExerciseId = exercises.getOrNull(first - 1)?.id
+                nextRoutineExerciseId = exercises.getOrNull(last + 1)?.id
+                val movements = mobilityBlock.map { MobilityMovement(it.id, it.exercise, it.effectiveRepsLabel) }
+                val index = (exerciseIndex - first).coerceIn(0, movements.lastIndex)
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        exercise = exercise.exercise,
+                        exerciseType = ExerciseType.MOBILITY,
+                        plannedExercise = exercise,
+                        previousExerciseId = previousRoutineExerciseId,
+                        nextExerciseId = nextRoutineExerciseId,
+                        mobilityMovements = movements,
+                        mobilityIndex = index,
+                    )
+                }
+                showMobilityMovement(index)
+                return@launch
+            }
+
+            // Un ejercicio que sigue a un bloque de movilidad vuelve (Anterior) al inicio del bloque.
+            if (exerciseIndex > 0 && day.exercises[exerciseIndex - 1].exercise.type == ExerciseType.MOBILITY) {
+                var first = exerciseIndex - 1
+                while (first > 0 && day.exercises[first - 1].exercise.type == ExerciseType.MOBILITY) first--
+                previousRoutineExerciseId = day.exercises[first].id
+            }
 
             // El plan de series (warmup/approach/effective) solo aplica a peso — un ejercicio de
             // cardio se resuelve enteramente dentro del `collect` de abajo, sin `SetPlanner`.
@@ -222,9 +337,22 @@ class ActiveExerciseViewModel @Inject constructor(
                         it.copy(
                             isLoading = false,
                             exercise = activeExercise,
+                            // Sin esto la lista "Fases del bloque" del cardio nunca se mostraba.
+                            plannedExercise = exercise,
                             previousExerciseId = previousRoutineExerciseId,
                             nextExerciseId = nextRoutineExerciseId,
-                            cardioUiState = it.cardioUiState ?: CardioUiState(),
+                            // Con el timer detenido ya se muestra la fase inicial (p. ej. 5:00 y su tarjeta),
+                            // no un 00:00 hasta pulsar Iniciar.
+                            cardioUiState = (it.cardioUiState ?: CardioUiState()).let { c ->
+                                if (c.timerState == CardioTimerStatus.STOPPED) {
+                                    val schedule = cardioSchedule()
+                                    c.copy(
+                                        phaseStatus = CardioPhasePlanner.statusAt(schedule, 0),
+                                        display = CardioPhaseDisplays.at(schedule, 0),
+                                        totalSeconds = schedule.lastOrNull()?.endSecond,
+                                    )
+                                } else c
+                            },
                         )
                     }
                     loadCardioSessions(activeExercise)
@@ -239,17 +367,31 @@ class ActiveExerciseViewModel @Inject constructor(
                 }
 
                 val lastWeight = resolveSuggestedWeight(activeExercise)
-                effectiveWeightKg = SetPlanner.suggestedEffectiveWeight(lastWeight)
-                manualStageWeightOverrideKg = null
+                // Decisión tomada al terminar este ejercicio la última vez: subir abre el sheet con
+                // el peso anterior + un paso; bajar resta un paso sin preguntar; igual reutiliza.
+                val lastDecision = progressionRepository.lastDecision(activeExercise.id)
+                if (!weightTouched) {
+                    effectiveWeightKg = when {
+                        lastWeight != null && lastDecision == ProgressionDecision.DOWN ->
+                            maxOf(lastWeight - SetPlanner.WEIGHT_STEP_KG, minOf(SetPlanner.WEIGHT_STEP_KG, lastWeight))
+                        else -> SetPlanner.suggestedEffectiveWeight(lastWeight)
+                    }
+                    manualStageWeightOverrideKg = null
+                }
+                val wantsIncrease = lastWeight != null && lastDecision == ProgressionDecision.UP
                 _uiState.update {
                     it.copy(
                         lastLoggedWeightKg = lastWeight,
+                        needsWeightPrompt = (lastWeight == null || wantsIncrease) && !weightTouched &&
+                            activeExercise.type == ExerciseType.STRENGTH,
+                        weightPromptSuggestionKg = if (wantsIncrease) lastWeight!! + SetPlanner.WEIGHT_STEP_KG else null,
                         previousExerciseId = previousRoutineExerciseId,
                         nextExerciseId = nextRoutineExerciseId,
                     )
                 }
                 refreshUiState()
                 loadHistorySummaries(activeExercise)
+                loadPreviousSession(activeExercise)
 
                 galleryJob?.cancel()
                 galleryJob = viewModelScope.launch {
@@ -267,6 +409,68 @@ class ActiveExerciseViewModel @Inject constructor(
         historyRepository.lastWeightKg(exercise.id)?.let { return it }
         val substitutes = substituteRepository.substitutesFor(exercise.id)
         return substitutes.firstNotNullOfOrNull { historyRepository.lastWeightKg(it.id) }
+    }
+
+    private var previousSessionJob: Job? = null
+
+    private fun loadPreviousSession(activeExercise: Exercise) {
+        previousSessionJob?.cancel()
+        previousSessionJob = viewModelScope.launch {
+            val today = currentDateProvider.today()
+            historyRepository.observeHistory(activeExercise.id).collect { points ->
+                val effective = points.filter { it.type == SetType.EFFECTIVE && it.date < today }
+                val lastDate = effective.maxOfOrNull { it.date }
+                val session = lastDate?.let { date -> PreviousSession(date, effective.filter { it.date == date }.sortedBy { it.id }) }
+                _uiState.update { it.copy(previousSession = session) }
+            }
+        }
+    }
+
+    /** Suma [seconds] al descanso en curso (o arranca uno de esa duración si no hay). */
+    /** Agrega una foto o video propio a la galería del ejercicio en curso. */
+    fun addGalleryMedia(uri: String, isVideo: Boolean) {
+        val exerciseId = _uiState.value.exercise?.id ?: return
+        viewModelScope.launch { galleryRepository.addMedia(exerciseId, uri, isVideo) }
+    }
+
+    fun addRestSeconds(seconds: Int) {
+        val remaining = _uiState.value.restRemainingSeconds
+        if (_uiState.value.betweenExercisesRestActive) {
+            startBetweenExercisesRest((remaining ?: 0) + seconds)
+            return
+        }
+        // Sin descanso en curso arranca el propio del ejercicio (el que muestra "Objetivo").
+        val base = remaining?.plus(seconds) ?: (routineExercise?.restSeconds ?: seconds)
+        startRestTimer(base)
+    }
+
+    /** Salta el descanso en curso. */
+    fun skipRest() = restTimerController.cancel()
+
+    /** Descanso entre ejercicios: arranca (o reinicia con otra duración) la cuenta regresiva. */
+    private fun startBetweenExercisesRest(totalSeconds: Int) {
+        betweenRestSawRunning = false
+        _uiState.update {
+            it.copy(
+                restTotalSeconds = totalSeconds,
+                betweenExercisesRestActive = true,
+                betweenExercisesRestFinished = false,
+            )
+        }
+        restTimerController.startBetweenExercises(totalSeconds)
+    }
+
+    /** "Siguiente ejercicio": salta lo que quede del descanso y navega al siguiente del día. */
+    fun goToNextExercise() {
+        val target = nextRoutineExerciseId ?: return
+        restTimerController.cancel()
+        _uiState.update {
+            it.copy(
+                betweenExercisesRestActive = false,
+                betweenExercisesRestFinished = false,
+                autoAdvanceToExerciseId = target,
+            )
+        }
     }
 
     /** Historial del ejercicio activo y de cada uno de sus sustitutos, por separado — cada uno
@@ -308,7 +512,14 @@ class ActiveExerciseViewModel @Inject constructor(
         }
     }
 
-    fun startCardioTimer() = cardioTimerController.start()
+    /** Fases del bloque de cardio del ejercicio planificado (vacío si se sustituyó por otro
+     * ejercicio — las fases son del original — o si es cardio libre). */
+    private fun cardioPhases(): List<CardioPhase> =
+        if (substitutedExercise != null) emptyList() else routineExercise?.cardioPhases.orEmpty()
+
+    private fun cardioSchedule() = CardioPhasePlanner.buildSchedule(cardioPhases())
+
+    fun startCardioTimer() = cardioTimerController.start(cardioPhases())
     fun pauseCardioTimer() = cardioTimerController.pause()
     fun resumeCardioTimer() = cardioTimerController.resume()
     fun stopCardioTimer() = cardioTimerController.stop()
@@ -355,12 +566,43 @@ class ActiveExerciseViewModel @Inject constructor(
         }
     }
 
+    /** Muestra el movimiento [index] del bloque de movilidad (flechas del stepper). */
+    fun selectMobilityMovement(index: Int) {
+        if (_uiState.value.exerciseType != ExerciseType.MOBILITY) return
+        if (index !in mobilityBlock.indices) return
+        _uiState.update { it.copy(mobilityIndex = index) }
+        showMobilityMovement(index)
+    }
+
+    private fun showMobilityMovement(index: Int) {
+        val slot = mobilityBlock.getOrNull(index) ?: return
+        _uiState.update { it.copy(exercise = slot.exercise, plannedExercise = slot, galleryItems = emptyList()) }
+        galleryJob?.cancel()
+        galleryJob = viewModelScope.launch {
+            galleryRepository.observeGallery(slot.exercise.id).collect { items ->
+                _uiState.update { it.copy(galleryItems = items) }
+            }
+        }
+    }
+
+    /** "Hecho" (o "Saltar") en la movilidad: pasa al primer ejercicio que no es de movilidad del
+     * día. No registra nada ni dispara descanso (el descanso entre ejercicios solo sale de
+     * [completeExercise]); saltar y terminar son lo mismo porque nada de la movilidad se persiste. */
+    fun completeMobility() {
+        if (_uiState.value.exerciseType != ExerciseType.MOBILITY) return
+        val target = nextRoutineExerciseId ?: return
+        _uiState.update { it.copy(autoAdvanceToExerciseId = target) }
+    }
+
     /** Edición del campo de peso efectivo: el texto se refleja tal cual (permite quedar
      * vacío mientras se edita); el valor comprometido ([effectiveWeightKg], usado por la
      * lógica de plan/registro) solo se actualiza cuando el texto parsea a un número válido. */
     fun onEffectiveWeightInputChanged(text: String) {
         _uiState.update { it.copy(effectiveWeightInput = text) }
         text.toDoubleOrNull()?.let { parsed ->
+            weightTouched = true
+            // Un peso de trabajo nuevo vuelve a derivar el calentamiento de la serie en curso.
+            manualStageWeightOverrideKg = null
             effectiveWeightKg = parsed.coerceAtLeast(0.0)
             recomputeStageWeight()
         }
@@ -380,6 +622,7 @@ class ActiveExerciseViewModel @Inject constructor(
         _uiState.update { it.copy(currentStageWeightInput = text) }
         text.toDoubleOrNull()?.let { parsed ->
             if (_uiState.value.currentStageWeightIsEffective) {
+                weightTouched = true
                 effectiveWeightKg = parsed.coerceAtLeast(0.0)
             } else {
                 manualStageWeightOverrideKg = parsed.coerceAtLeast(0.0)
@@ -431,12 +674,42 @@ class ActiveExerciseViewModel @Inject constructor(
      * fase, reps ni completitud — se usa mientras el usuario edita los campos de peso, para no
      * pisar lo que está tipeando en otros campos (ver [refreshUiState] para el recálculo
      * completo que sí corresponde al avanzar de etapa). */
+    /** Confirma el peso de trabajo pedido en el sheet inicial: los calentamientos se derivan de él. */
+    fun confirmWeightPrompt(kg: Double) {
+        weightTouched = true
+        effectiveWeightKg = kg.coerceAtLeast(0.0)
+        manualStageWeightOverrideKg = null
+        _uiState.update { it.copy(needsWeightPrompt = false) }
+        refreshUiState()
+    }
+
+    /** "Omitir": se queda con el peso por defecto y no vuelve a preguntar en esta pantalla. */
+    fun skipWeightPrompt() {
+        weightTouched = true
+        _uiState.update { it.copy(needsWeightPrompt = false) }
+    }
+
+    private fun suggestedProgression(exercise: RoutineExercise, effectiveSetsTotal: Int): ProgressionDecision? {
+        val max = exercise.repsMax ?: exercise.repsMin ?: return null
+        val reps = todayEffectiveReps
+        return if (reps.size >= effectiveSetsTotal && effectiveSetsTotal > 0 && reps.all { it >= max }) {
+            ProgressionDecision.UP
+        } else null
+    }
+
+    /** Peso derivado de una etapa que no es efectiva. Con el esquema estructurado se redondea a
+     * discos (2,5 kg); el esquema heredado conserva el cálculo exacto de siempre. */
+    private fun derivedStageWeight(set: PlannedSet): Double {
+        val raw = set.weightFactor * effectiveWeightKg
+        return if (routineExercise?.hasStructuredScheme == true) SetPlanner.roundToIncrement(raw) else raw
+    }
+
     private fun recomputeStageWeight() {
         val current = plan.getOrNull(planIndex)
         val stageWeightKg = when {
             current == null -> effectiveWeightKg
             current.type == SetType.EFFECTIVE -> effectiveWeightKg
-            else -> manualStageWeightOverrideKg ?: (current.weightFactor * effectiveWeightKg)
+            else -> manualStageWeightOverrideKg ?: derivedStageWeight(current)
         }
         _uiState.update { it.copy(effectiveWeightKg = effectiveWeightKg, currentStageWeightKg = stageWeightKg) }
     }
@@ -466,6 +739,7 @@ class ActiveExerciseViewModel @Inject constructor(
         )
         sessionLoggedSetIds += loggedSet.id
         sessionHistoryPointIds += historyPoint.id
+        if (current.type == SetType.EFFECTIVE) todayEffectiveReps += state.currentReps
 
         // Se persiste de inmediato (no se espera a "Completar ejercicio") para no perder la
         // serie si el proceso muere en background — ver comentario de [sessionLoggedSetIds].
@@ -476,9 +750,20 @@ class ActiveExerciseViewModel @Inject constructor(
 
         planIndex++
         manualStageWeightOverrideKg = null
-        startRestTimer(current.restSeconds)
+        // Solo las series efectivas que NO son la última disparan descanso: calentamiento y
+        // aproximación no lo requieren (basta el tiempo de cargar el peso; queda el botón rápido
+        // "Descanso" a mano), y tras la última efectiva sigue la elección de progresión y el
+        // descanso entre ejercicios, que no debe duplicarse con un descanso de serie.
+        if (shouldStartRestAfter(current.type, isLastSetOfPlan = planIndex >= plan.size)) {
+            startRestTimer(current.restSeconds)
+        } else {
+            restTimerController.cancel()
+        }
         refreshUiState()
     }
+
+    private fun shouldStartRestAfter(type: SetType, isLastSetOfPlan: Boolean): Boolean =
+        type == SetType.EFFECTIVE && !isLastSetOfPlan
 
     /** Cuenta regresiva que arranca sola apenas [refreshUiState] detecta que no quedan series
      * planificadas — da tiempo a tocar "Completar ejercicio" antes de que dispare sola. */
@@ -504,11 +789,40 @@ class ActiveExerciseViewModel @Inject constructor(
         completionCountdownJob = null
         if (sessionLoggedSetIds.isEmpty() && sessionHistoryPointIds.isEmpty()) return
 
+        // Sin decisión explícita cuenta como "igual": solo un "subir" elegido abre el sheet la
+        // próxima vez, y una decisión vieja no debe sobrevivir a una sesión que no la renovó.
+        if (_uiState.value.exerciseType == ExerciseType.STRENGTH && _uiState.value.progressionDecision == null) {
+            saveProgression(ProgressionDecision.SAME)
+        }
+
         sessionLoggedSetIds.clear()
         sessionHistoryPointIds.clear()
-        _uiState.update {
-            it.copy(completionCountdownSeconds = null, autoAdvanceToExerciseId = nextRoutineExerciseId)
+        if (_uiState.value.exerciseType == ExerciseType.STRENGTH && nextRoutineExerciseId != null) {
+            // Hay otro ejercicio: se propone el descanso entre ejercicios en vez de avanzar solo.
+            _uiState.update { it.copy(completionCountdownSeconds = null) }
+            val finished = substitutedExercise ?: routineExercise?.exercise
+            startBetweenExercisesRest(BetweenExercisesRest.secondsFor(finished?.mechanics))
+        } else {
+            _uiState.update {
+                it.copy(completionCountdownSeconds = null, autoAdvanceToExerciseId = nextRoutineExerciseId)
+            }
         }
+    }
+
+    /** El usuario elige qué hacer con el peso la próxima vez; se guarda al instante y arranca la
+     * cuenta regresiva para avanzar (se puede adelantar con "Completar ejercicio"). */
+    fun chooseProgression(decision: ProgressionDecision) {
+        _uiState.update { it.copy(progressionDecision = decision) }
+        saveProgression(decision)
+        if (sessionLoggedSetIds.isEmpty() && sessionHistoryPointIds.isEmpty()) return
+        // Con ejercicio siguiente se abre el descanso entre ejercicios (sin cuenta de 3 s); en el
+        // último ejercicio se conserva la cuenta regresiva que cierra y termina como siempre.
+        if (nextRoutineExerciseId != null) completeExercise() else startCompletionCountdown()
+    }
+
+    private fun saveProgression(decision: ProgressionDecision) {
+        val exercise = substitutedExercise ?: routineExercise?.exercise ?: return
+        viewModelScope.launch { progressionRepository.saveDecision(exercise.id, decision, currentDateProvider.today()) }
     }
 
     /** La pantalla la llama apenas consume [ActiveExerciseUiState.autoAdvanceToExerciseId] para
@@ -558,12 +872,17 @@ class ActiveExerciseViewModel @Inject constructor(
         val displayExercise = substitutedExercise ?: exercise.exercise
         completionCountdownJob?.cancel()
         completionCountdownJob = null
+        if (_uiState.value.betweenExercisesRestActive) {
+            restTimerController.cancel()
+            _uiState.update { it.copy(betweenExercisesRestActive = false, betweenExercisesRestFinished = false) }
+        }
         viewModelScope.launch {
             val today = currentDateProvider.today()
             setRepository.deleteLoggedSetsForDate(exercise.id, today)
             historyRepository.deleteHistoryForDate(displayExercise.id, today)
             sessionLoggedSetIds.clear()
             sessionHistoryPointIds.clear()
+            todayEffectiveReps.clear()
             planIndex = 0
             loggedSetSeq = 0
             manualStageWeightOverrideKg = null
@@ -578,7 +897,7 @@ class ActiveExerciseViewModel @Inject constructor(
         val stageWeightKg = when {
             current == null -> effectiveWeightKg
             current.type == SetType.EFFECTIVE -> effectiveWeightKg
-            else -> manualStageWeightOverrideKg ?: (current.weightFactor * effectiveWeightKg)
+            else -> manualStageWeightOverrideKg ?: derivedStageWeight(current)
         }
         val effectiveSetsDone = plan.take(planIndex).count { it.type == SetType.EFFECTIVE }
         val effectiveSetsTotal = plan.count { it.type == SetType.EFFECTIVE }
@@ -602,11 +921,15 @@ class ActiveExerciseViewModel @Inject constructor(
                 effectiveSetsTotal = effectiveSetsTotal,
                 isComplete = current == null,
                 hasLoggedDataToday = planIndex > 0,
+                plannedExercise = exercise,
+                suggestedDecision = suggestedProgression(exercise, effectiveSetsTotal),
             )
         }
 
         val hasPendingProgress = sessionLoggedSetIds.isNotEmpty() || sessionHistoryPointIds.isNotEmpty()
-        if (current == null && hasPendingProgress) {
+        // En ejercicios de fuerza la cuenta regresiva no arranca sola: primero se elige qué hacer
+        // con el peso (ver [chooseProgression]); el cardio conserva el avance automático.
+        if (current == null && hasPendingProgress && displayExercise.type != ExerciseType.STRENGTH) {
             // Solo arranca la cuenta regresiva si hay algo pendiente de esta sesión — si se
             // reabre un ejercicio ya completado antes (nada pendiente), se queda en el mensaje
             // estático de completado sin disparar un guardado/avance vacío.

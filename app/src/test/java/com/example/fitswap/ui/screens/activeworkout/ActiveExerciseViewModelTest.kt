@@ -89,6 +89,7 @@ class ActiveExerciseViewModelTest {
         restTimer: FakeRestTimer = FakeRestTimer(),
         cardioSessionRepository: FakeCardioSessionRepository = FakeCardioSessionRepository(),
         cardioTimer: FakeCardioTimer = FakeCardioTimer(),
+        progressionRepository: com.example.fitswap.data.repository.fake.FakeProgressionRepository = com.example.fitswap.data.repository.fake.FakeProgressionRepository(),
         routineSessionFinisher: RoutineSessionFinisher = RoutineSessionFinisher(
             setRepository = setRepository,
             historyRepository = historyRepository,
@@ -113,6 +114,7 @@ class ActiveExerciseViewModelTest {
         restTimerController = restTimer,
         cardioSessionRepository = cardioSessionRepository,
         cardioTimerController = cardioTimer,
+        progressionRepository = progressionRepository,
         routineSessionFinisher = routineSessionFinisher,
     )
 
@@ -124,6 +126,84 @@ class ActiveExerciseViewModelTest {
 
         assertEquals(1.0, state.effectiveWeightKg, 0.0)
         assertEquals(null, state.lastLoggedWeightKg)
+    }
+
+    @Test
+    fun `sin historial se pide el peso, con historial no`() = runTest {
+        val sinHistorial = viewModel(ELEVACIONES_ID).uiState.first { !it.isLoading }
+        val conHistorial = viewModel(PRESS_DE_PECHO_ID).uiState.first { !it.isLoading }
+
+        assertEquals(true, sinHistorial.needsWeightPrompt)
+        assertEquals(false, conHistorial.needsWeightPrompt)
+    }
+
+    @Test
+    fun `confirmar el peso inicial lo fija y deja de pedirlo`() = runTest {
+        val viewModel = viewModel(ELEVACIONES_ID)
+        viewModel.uiState.first { !it.isLoading }
+
+        viewModel.confirmWeightPrompt(40.0)
+
+        val state = viewModel.uiState.value
+        assertEquals(40.0, state.effectiveWeightKg, 0.0)
+        assertEquals(false, state.needsWeightPrompt)
+    }
+
+    @Test
+    fun `omitir el peso inicial conserva el valor por defecto y no vuelve a preguntar`() = runTest {
+        val viewModel = viewModel(ELEVACIONES_ID)
+        viewModel.uiState.first { !it.isLoading }
+
+        viewModel.skipWeightPrompt()
+
+        val state = viewModel.uiState.value
+        assertEquals(1.0, state.effectiveWeightKg, 0.0)
+        assertEquals(false, state.needsWeightPrompt)
+    }
+
+    private fun progression(vararg pairs: Pair<String, com.example.fitswap.domain.model.ProgressionDecision>) =
+        com.example.fitswap.data.repository.fake.FakeProgressionRepository(pairs.toMap())
+
+    @Test
+    fun `si la sesion anterior marco subir el sheet se abre con el ultimo peso mas 2_5`() = runTest {
+        val vm = viewModel(PRESS_DE_PECHO_ID, progressionRepository = progression("press-de-pecho" to com.example.fitswap.domain.model.ProgressionDecision.UP))
+
+        val state = vm.uiState.first { !it.isLoading }
+
+        assertEquals(true, state.needsWeightPrompt)
+        assertEquals(62.5, state.weightPromptSuggestionKg!!, 0.0)
+    }
+
+    @Test
+    fun `si la sesion anterior marco igual no hay sheet y se reutiliza el peso`() = runTest {
+        val vm = viewModel(PRESS_DE_PECHO_ID, progressionRepository = progression("press-de-pecho" to com.example.fitswap.domain.model.ProgressionDecision.SAME))
+
+        val state = vm.uiState.first { !it.isLoading }
+
+        assertEquals(false, state.needsWeightPrompt)
+        assertEquals(60.0, state.effectiveWeightKg, 0.0)
+    }
+
+    @Test
+    fun `si la sesion anterior marco bajar se resta un paso sin preguntar`() = runTest {
+        val vm = viewModel(PRESS_DE_PECHO_ID, progressionRepository = progression("press-de-pecho" to com.example.fitswap.domain.model.ProgressionDecision.DOWN))
+
+        val state = vm.uiState.first { !it.isLoading }
+
+        assertEquals(false, state.needsWeightPrompt)
+        assertEquals(57.5, state.effectiveWeightKg, 0.0)
+    }
+
+    @Test
+    fun `elegir una progresion al terminar la guarda para la proxima sesion`() = runTest {
+        val repo = progression()
+        val vm = viewModel(PRESS_DE_PECHO_ID, progressionRepository = repo)
+        vm.uiState.first { !it.isLoading }
+
+        vm.chooseProgression(com.example.fitswap.domain.model.ProgressionDecision.UP)
+
+        assertEquals(com.example.fitswap.domain.model.ProgressionDecision.UP, repo.decisions["press-de-pecho"])
+        assertEquals(com.example.fitswap.domain.model.ProgressionDecision.UP, vm.uiState.value.progressionDecision)
     }
 
     @Test
@@ -222,13 +302,13 @@ class ActiveExerciseViewModelTest {
     }
 
     @Test
-    fun `registrar una serie arranca el temporizador de descanso con la duracion configurada`() = runTest {
+    fun `registrar una serie efectiva arranca el temporizador de descanso con la duracion configurada`() = runTest {
         val settingsRepository = FakeSettingsRepository()
         settingsRepository.updateRestTimerSeconds(45)
         val viewModel = viewModel(ELEVACIONES_ID, settingsRepository = settingsRepository)
         viewModel.uiState.first { !it.isLoading }
 
-        viewModel.registerSet()
+        repeat(2) { viewModel.registerSet() } // 1 calentamiento + 1 efectiva (no es la última)
 
         val state = viewModel.uiState.first()
         assertNotNull(state.restRemainingSeconds)
@@ -524,6 +604,20 @@ class ActiveExerciseViewModelTest {
     }
 
     @Test
+    fun `iniciar el timer de cardio le pasa al controller las fases del ejercicio planificado`() = runTest {
+        val routineRepository = FakeRoutineRepository()
+        val id = cardioExerciseId(routineRepository, SUNDAY_DAY_ID)
+        val cardioTimer = FakeCardioTimer()
+        val viewModel = viewModel(id, dayId = SUNDAY_DAY_ID, routineRepository = routineRepository, cardioTimer = cardioTimer)
+        val planned = viewModel.uiState.first { !it.isLoading }.plannedExercise!!.cardioPhases
+
+        viewModel.startCardioTimer()
+
+        assertEquals(planned, cardioTimer.startedWithPhases)
+        assertNull(viewModel.uiState.first().cardioUiState?.phaseStatus)
+    }
+
+    @Test
     fun `completeCardioSession no hace nada si el timer sigue corriendo`() = runTest {
         val routineRepository = FakeRoutineRepository()
         val id = cardioExerciseId(routineRepository, SUNDAY_DAY_ID)
@@ -593,5 +687,139 @@ class ActiveExerciseViewModelTest {
         val state = viewModel.uiState.first()
         assertEquals(0, state.cardioUiState?.elapsedSeconds)
         assertEquals("", state.cardioUiState?.distanceKmInput)
+    }
+
+    @Test
+    fun `addGalleryMedia agrega a la galeria del ejercicio activo`() = runTest {
+        val gallery = FakeGalleryRepository()
+        val vm = viewModel(PRESS_DE_PECHO_ID, galleryRepository = gallery)
+        val exercise = vm.uiState.first { !it.isLoading }.exercise!!
+
+        vm.addGalleryMedia("content://media/7", isVideo = true)
+
+        val items = gallery.observeGallery(exercise.id).first()
+        assertEquals(1, items.size)
+        assertEquals("content://media/7", items.single().uri)
+        assertTrue(items.single().isVideo)
+    }
+
+    @Test
+    fun `addGalleryMedia no hace nada sin ejercicio cargado`() = runTest {
+        val gallery = FakeGalleryRepository()
+        val vm = viewModel("no-existe", galleryRepository = gallery)
+        assertNull(vm.uiState.value.exercise)
+
+        vm.addGalleryMedia("content://media/8", isVideo = false)
+        testScheduler.advanceUntilIdle()
+
+        assertTrue(gallery.observeGallery("no-existe").first().isEmpty())
+        assertTrue(gallery.observeGallery("").first().isEmpty())
+    }
+
+    @Test
+    fun `elegir progresion con ejercicio siguiente arranca descanso entre ejercicios sin avanzar solo`() = runTest {
+        val restTimer = FakeRestTimer()
+        val viewModel = viewModel(ELEVACIONES_ID, restTimer = restTimer)
+        viewModel.uiState.first { !it.isLoading }
+        repeat(5) { viewModel.registerSet() }
+
+        viewModel.chooseProgression(com.example.fitswap.domain.model.ProgressionDecision.SAME)
+
+        val state = viewModel.uiState.first()
+        assertTrue(state.betweenExercisesRestActive)
+        assertFalse(state.betweenExercisesRestFinished)
+        assertNull(state.autoAdvanceToExerciseId)
+        assertNull(state.completionCountdownSeconds)
+        assertTrue(restTimer.lastStartedBetweenExercises)
+        assertEquals(180, restTimer.lastStartedSeconds)
+        assertEquals(180, state.restRemainingSeconds)
+    }
+
+    @Test
+    fun `al llegar a cero el descanso entre ejercicios avisa pero no avanza`() = runTest {
+        val restTimer = FakeRestTimer()
+        val viewModel = viewModel(ELEVACIONES_ID, restTimer = restTimer)
+        viewModel.uiState.first { !it.isLoading }
+        repeat(5) { viewModel.registerSet() }
+        viewModel.chooseProgression(com.example.fitswap.domain.model.ProgressionDecision.UP)
+
+        restTimer.complete()
+
+        val state = viewModel.uiState.first()
+        assertTrue(state.betweenExercisesRestFinished)
+        assertNull(state.autoAdvanceToExerciseId)
+    }
+
+    @Test
+    fun `mas 30 s extiende el descanso entre ejercicios y siguiente ejercicio lo salta`() = runTest {
+        val restTimer = FakeRestTimer()
+        val viewModel = viewModel(ELEVACIONES_ID, restTimer = restTimer)
+        viewModel.uiState.first { !it.isLoading }
+        repeat(5) { viewModel.registerSet() }
+        viewModel.chooseProgression(com.example.fitswap.domain.model.ProgressionDecision.SAME)
+
+        viewModel.addRestSeconds(30)
+        assertEquals(210, viewModel.uiState.first().restRemainingSeconds)
+        assertTrue(restTimer.lastStartedBetweenExercises)
+
+        viewModel.goToNextExercise()
+
+        val state = viewModel.uiState.first()
+        assertEquals(PRESS_MILITAR_ID, state.autoAdvanceToExerciseId)
+        assertFalse(state.betweenExercisesRestActive)
+        assertNull(state.restRemainingSeconds)
+    }
+
+    @Test
+    fun `el descanso entre series sigue siendo el normal y no activa el de entre ejercicios`() = runTest {
+        val restTimer = FakeRestTimer()
+        val viewModel = viewModel(ELEVACIONES_ID, restTimer = restTimer)
+        viewModel.uiState.first { !it.isLoading }
+
+        viewModel.registerSet()
+
+        assertFalse(restTimer.lastStartedBetweenExercises)
+        assertFalse(viewModel.uiState.first().betweenExercisesRestActive)
+    }
+
+    @Test
+    fun `una serie de calentamiento no arranca temporizador de descanso`() = runTest {
+        val restTimer = FakeRestTimer()
+        val viewModel = viewModel(ELEVACIONES_ID, restTimer = restTimer)
+        viewModel.uiState.first { !it.isLoading }
+
+        viewModel.registerSet() // calentamiento
+
+        assertNull(restTimer.lastStartedSeconds)
+        assertNull(viewModel.uiState.first().restRemainingSeconds)
+    }
+
+    @Test
+    fun `la ultima serie efectiva no arranca descanso de serie y cancela el que estuviera corriendo`() = runTest {
+        val restTimer = FakeRestTimer()
+        val viewModel = viewModel(ELEVACIONES_ID, restTimer = restTimer)
+        viewModel.uiState.first { !it.isLoading }
+
+        repeat(4) { viewModel.registerSet() } // calentamiento + 3 efectivas: la 3ª deja un descanso corriendo
+        assertNotNull(viewModel.uiState.first().restRemainingSeconds)
+
+        viewModel.registerSet() // última efectiva: plan completo
+
+        assertNull(viewModel.uiState.first().restRemainingSeconds)
+        assertTrue(viewModel.uiState.first().isComplete)
+    }
+
+    @Test
+    fun `tras la ultima serie solo aparece el descanso entre ejercicios al elegir progresion`() = runTest {
+        val restTimer = FakeRestTimer()
+        val viewModel = viewModel(ELEVACIONES_ID, restTimer = restTimer)
+        viewModel.uiState.first { !it.isLoading }
+        repeat(5) { viewModel.registerSet() }
+        assertNull(viewModel.uiState.first().restRemainingSeconds)
+
+        viewModel.chooseProgression(com.example.fitswap.domain.model.ProgressionDecision.SAME)
+
+        assertTrue(restTimer.lastStartedBetweenExercises)
+        assertTrue(viewModel.uiState.first().betweenExercisesRestActive)
     }
 }

@@ -4,7 +4,13 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverter
 import com.example.fitswap.domain.model.Exercise
+import com.example.fitswap.domain.model.ExerciseMechanics
 import com.example.fitswap.domain.model.ExerciseType
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 @Entity(tableName = "exercises")
 data class ExerciseEntity(
@@ -14,7 +20,25 @@ data class ExerciseEntity(
     val equipment: String,
     val tags: List<String>,
     val type: ExerciseType = ExerciseType.STRENGTH,
+    /** Slug del catálogo (único entre ejercicios de catálogo); nulo para ejercicios del usuario. */
+    val slug: String? = null,
+    val notes: String? = null,
+    /** Slugs de músculos primarios (`muscles.json`), vía [StringListConverter]. */
+    val primaryMuscles: List<String> = emptyList(),
+    /** Sin uso desde la v7 del catálogo (se quitaron las imágenes wger): se conserva la columna para
+     * no exigir una migración 8→9; siempre queda nula y nada la lee ni la escribe. */
+    val mediaJson: String? = null,
+    /** [SOURCE_CATALOG] o [SOURCE_USER]. */
+    val source: String = SOURCE_USER,
+    /** El usuario editó un ejercicio de catálogo: las actualizaciones del catálogo no lo pisan. */
+    val userEdited: Boolean = false,
+    /** `compound`/`isolation` del catálogo (ver [ExerciseMechanics.code]), o nulo si se desconoce.
+     * Columna nueva de la v8 (migración 7→8). */
+    val mechanics: String? = null,
 )
+
+const val SOURCE_CATALOG = "CATALOG"
+const val SOURCE_USER = "USER"
 
 fun ExerciseEntity.toDomain(): Exercise = Exercise(
     id = id,
@@ -23,22 +47,47 @@ fun ExerciseEntity.toDomain(): Exercise = Exercise(
     equipment = equipment,
     tags = tags,
     type = type,
+    slug = slug,
+    notes = notes,
+    primaryMuscles = primaryMuscles,
+    mechanics = ExerciseMechanics.fromCode(mechanics),
 )
 
-fun Exercise.toEntity(): ExerciseEntity = ExerciseEntity(
+fun Exercise.toEntity(source: String = SOURCE_USER, userEdited: Boolean = false): ExerciseEntity = ExerciseEntity(
     id = id,
     name = name,
     muscleGroup = muscleGroup,
     equipment = equipment,
     tags = tags,
     type = type,
+    slug = slug,
+    notes = notes,
+    primaryMuscles = primaryMuscles,
+    source = source,
+    userEdited = userEdited,
+    mechanics = mechanics?.code,
 )
 
-/** [Exercise.tags] es casi siempre vacía o de un elemento — se guarda como CSV, no como tabla aparte. */
+/**
+ * [Exercise.tags] y los músculos son listas cortas — se guardan en una sola columna de texto.
+ * Formato nuevo: arreglo JSON (tolera comas dentro de los valores). Formato antiguo: valores
+ * separados por coma; se sigue leyendo para no requerir migración de datos. La lista vacía se
+ * guarda como cadena vacía en ambos formatos.
+ */
 class StringListConverter {
     @TypeConverter
-    fun fromList(tags: List<String>): String = tags.joinToString(",")
+    fun fromList(tags: List<String>): String =
+        if (tags.isEmpty()) "" else listJson.encodeToString(ListSerializer(String.serializer()), tags)
 
     @TypeConverter
-    fun toList(csv: String): List<String> = if (csv.isEmpty()) emptyList() else csv.split(",")
+    fun toList(stored: String): List<String> {
+        if (stored.isEmpty()) return emptyList()
+        if (stored.startsWith("[")) {
+            runCatching { listJson.decodeFromString(ListSerializer(String.serializer()), stored) }
+                .getOrNull()?.let { return it }
+        }
+        return stored.split(",")
+    }
 }
+
+private val listJson = Json

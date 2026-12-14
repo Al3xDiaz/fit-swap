@@ -1,11 +1,20 @@
 package com.example.fitswap.ui.screens.activeworkout
 
+import com.example.fitswap.ui.components.NumericTextField
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.example.fitswap.domain.logic.CardioStageState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +25,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.LazyColumn
@@ -25,8 +35,14 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material3.AssistChip
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -36,10 +52,22 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Card
+import com.example.fitswap.domain.logic.CardioPhaseDisplays
+import com.example.fitswap.domain.logic.CardioPhaseDisplay
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -62,9 +90,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.example.fitswap.domain.logic.HistorySession
 import com.example.fitswap.domain.model.CardioSession
+import com.example.fitswap.domain.model.Exercise
 import com.example.fitswap.domain.model.ExerciseType
 import com.example.fitswap.domain.model.GalleryItem
 import com.example.fitswap.domain.model.PlannedSet
+import com.example.fitswap.domain.logic.BetweenExercisesRest
+import com.example.fitswap.domain.model.ProgressionDecision
 import com.example.fitswap.domain.model.SetType
 import com.example.fitswap.timer.CardioTimerStatus
 import com.example.fitswap.ui.common.AppTopBar
@@ -79,6 +110,8 @@ fun ActiveExerciseScreen(
     onSwapExercise: () -> Unit,
     onOpenNotes: () -> Unit,
     onOpenDrawer: () -> Unit,
+    isDrawerOpen: () -> Boolean = { false },
+    onCloseDrawer: () -> Unit = {},
     onPreviousExercise: (exerciseId: String) -> Unit,
     onNextExercise: (exerciseId: String) -> Unit,
     viewModel: ActiveExerciseViewModel = hiltViewModel(),
@@ -87,6 +120,7 @@ fun ActiveExerciseScreen(
     val pagerState = rememberPagerState(pageCount = { 3 })
     val pagerScope = rememberCoroutineScope()
     var showFinishRoutineDialog by remember { mutableStateOf(false) }
+    var showWeightSheet by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
@@ -102,18 +136,15 @@ fun ActiveExerciseScreen(
         }
     }
 
-    BackHandler { showFinishRoutineDialog = true }
+    // Con el menú lateral abierto, "atrás" lo cierra (este handler, al ser más interno, le ganaba
+    // al del drawer y abría directamente el diálogo de terminar rutina).
+    BackHandler { if (isDrawerOpen()) onCloseDrawer() else showFinishRoutineDialog = true }
 
     Scaffold(
         topBar = {
             AppTopBar(
-                title = uiState.exercise?.name.orEmpty(),
+                title = if (uiState.exerciseType == ExerciseType.MOBILITY) "Movilidad" else uiState.exercise?.name.orEmpty(),
                 navigationIcon = { MenuNavigationIcon(onMenuClick = onOpenDrawer) },
-                actions = {
-                    IconButton(onClick = onSwapExercise, modifier = Modifier.testTag("swapExerciseButton")) {
-                        Icon(Icons.Filled.SwapHoriz, contentDescription = "Cambiar ejercicio")
-                    }
-                }
             )
         },
         bottomBar = {
@@ -130,6 +161,28 @@ fun ActiveExerciseScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
+            if (!uiState.isLoading && uiState.exerciseType != ExerciseType.MOBILITY) {
+                ExerciseQuickActions(
+                    restRunning = uiState.restRemainingSeconds != null,
+                    weightEnabled = uiState.exerciseType == ExerciseType.STRENGTH,
+                    onSwap = onSwapExercise,
+                    onWeight = { showWeightSheet = true },
+                    onAddRest = { viewModel.addRestSeconds(30) },
+                    onNotes = onOpenNotes,
+                )
+            }
+            // Visible en TODAS las pestañas y tipos de ejercicio (fuerza, cardio, movilidad) mientras
+            // corra un descanso, sea el de la serie, el rápido o el de entre ejercicios; el de entre
+            // ejercicios de fuerza ya tiene su propia tarjeta en TrainingTab.
+            val betweenCardShown = uiState.betweenExercisesRestActive && uiState.isComplete &&
+                uiState.exerciseType == ExerciseType.STRENGTH
+            uiState.restRemainingSeconds?.takeIf { !betweenCardShown }?.let { remaining ->
+                RestTimerBanner(
+                    remainingSeconds = remaining,
+                    onAddRest = { viewModel.addRestSeconds(30) },
+                    onSkipRest = viewModel::skipRest,
+                )
+            }
             SecondaryTabRow(selectedTabIndex = pagerState.currentPage) {
                 Tab(
                     selected = pagerState.currentPage == 0,
@@ -140,7 +193,7 @@ fun ActiveExerciseScreen(
                 Tab(
                     selected = pagerState.currentPage == 1,
                     onClick = { pagerScope.launch { pagerState.animateScrollToPage(1) } },
-                    text = { Text("Galería") },
+                    text = { Text("Técnica") },
                     modifier = Modifier.testTag("tab_galeria")
                 )
                 Tab(
@@ -159,7 +212,13 @@ fun ActiveExerciseScreen(
             } else {
                 HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
                     when (page) {
-                        0 -> if (uiState.exerciseType == ExerciseType.CARDIO) {
+                        0 -> if (uiState.exerciseType == ExerciseType.MOBILITY) {
+                            MobilityTab(
+                                uiState = uiState,
+                                onSelectMovement = viewModel::selectMobilityMovement,
+                                onDone = viewModel::completeMobility,
+                            )
+                        } else if (uiState.exerciseType == ExerciseType.CARDIO) {
                             CardioTab(
                                 uiState = uiState,
                                 onOpenNotes = onOpenNotes,
@@ -186,13 +245,24 @@ fun ActiveExerciseScreen(
                                 onRepsFocusChange = viewModel::onRepsFocusChanged,
                                 onRegisterSet = viewModel::registerSet,
                                 onCompleteExercise = viewModel::completeExercise,
+                                onChooseProgression = viewModel::chooseProgression,
+                                onAddRest = { viewModel.addRestSeconds(BetweenExercisesRest.EXTEND_STEP_SECONDS) },
+                                onNextExercise = viewModel::goToNextExercise,
                                 onDiscardExerciseData = viewModel::discardExerciseData,
                             )
                         }
 
-                        1 -> GalleryTab(galleryItems = uiState.galleryItems)
+                        1 -> TechniqueTab(
+                            exercise = uiState.exercise,
+                            galleryItems = uiState.galleryItems,
+                            onAddMedia = viewModel::addGalleryMedia,
+                        )
 
-                        else -> if (uiState.exerciseType == ExerciseType.CARDIO) {
+                        else -> if (uiState.exerciseType == ExerciseType.MOBILITY) {
+                            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                Text("La movilidad no registra historial", style = MaterialTheme.typography.bodyLarge)
+                            }
+                        } else if (uiState.exerciseType == ExerciseType.CARDIO) {
                             CardioHistoryTab(sessions = uiState.cardioSessions)
                         } else {
                             HistoryTab(summaries = uiState.historySummaries)
@@ -207,6 +277,18 @@ fun ActiveExerciseScreen(
         val target = uiState.autoAdvanceToExerciseId ?: return@LaunchedEffect
         viewModel.consumeAutoAdvance()
         onNextExercise(target)
+    }
+
+    if ((uiState.needsWeightPrompt || showWeightSheet) && !uiState.isLoading &&
+        uiState.exerciseType == ExerciseType.STRENGTH
+    ) {
+        WeightPromptSheet(
+            exerciseName = uiState.exercise?.name.orEmpty(),
+            // Abierto a mano: el peso actual; automático tras "subir": el anterior + un paso.
+            initialKg = if (showWeightSheet) uiState.effectiveWeightKg else uiState.weightPromptSuggestionKg,
+            onConfirm = { kg -> viewModel.confirmWeightPrompt(kg); showWeightSheet = false },
+            onSkip = { viewModel.skipWeightPrompt(); showWeightSheet = false },
+        )
     }
 
     if (showFinishRoutineDialog) {
@@ -274,6 +356,9 @@ private fun TrainingTab(
     onRepsFocusChange: (Boolean) -> Unit,
     onRegisterSet: () -> Unit,
     onCompleteExercise: () -> Unit,
+    onChooseProgression: (ProgressionDecision) -> Unit,
+    onAddRest: () -> Unit,
+    onNextExercise: () -> Unit,
     onDiscardExerciseData: () -> Unit,
 ) {
     val exercise = uiState.exercise
@@ -282,16 +367,19 @@ private fun TrainingTab(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .imePadding()
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         if (exercise != null) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AssistChip(onClick = {}, label = { Text(exercise.muscleGroup) })
-                AssistChip(onClick = {}, label = { Text(exercise.equipment) })
-                exercise.tags.forEach { tag -> AssistChip(onClick = {}, label = { Text(tag) }) }
-            }
+            Text(
+                text = listOf(exercise.muscleGroup, exercise.equipment).filter { it.isNotBlank() }.joinToString(" · "),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
+        ExerciseTargetInfo(plannedExercise = uiState.plannedExercise, previousSession = uiState.previousSession)
 
         Row(
             modifier = Modifier
@@ -304,11 +392,13 @@ private fun TrainingTab(
             }
         }
 
-        OutlinedTextField(
-            value = uiState.effectiveWeightInput,
-            onValueChange = onEffectiveWeightInputChange,
-            label = { Text("Peso efectivo (kg)") },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        // Límite: 3 cifras enteras y 1 decimal (el peso se muestra con 1 decimal en la app).
+        NumericTextField(
+            text = uiState.effectiveWeightInput,
+            onTextChange = onEffectiveWeightInputChange,
+            label = "Peso efectivo (kg)",
+            maxIntDigits = 3,
+            maxDecimals = 1,
             modifier = Modifier
                 .testTag("effectiveWeightField")
                 .onFocusChanged { onEffectiveWeightFocusChange(it.isFocused) }
@@ -336,12 +426,28 @@ private fun TrainingTab(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.testTag("exerciseCompleteLabel")
             )
+            if (uiState.exerciseType == ExerciseType.STRENGTH) {
+                ProgressionChooser(
+                    chosen = uiState.progressionDecision,
+                    suggested = uiState.suggestedDecision,
+                    onChoose = onChooseProgression,
+                )
+            }
             uiState.completionCountdownSeconds?.let { remaining ->
                 Text(
                     text = "Guardando y pasando al siguiente en ${remaining}s…",
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.testTag("completionCountdownLabel")
                 )
+            }
+            if (uiState.betweenExercisesRestActive) {
+                BetweenExercisesRestCard(
+                    remainingSeconds = uiState.restRemainingSeconds,
+                    finished = uiState.betweenExercisesRestFinished,
+                    onAddRest = onAddRest,
+                    onNextExercise = onNextExercise,
+                )
+            } else {
                 Button(
                     onClick = onCompleteExercise,
                     modifier = Modifier
@@ -360,11 +466,13 @@ private fun TrainingTab(
                 )
 
                 if (!uiState.currentStageWeightIsEffective) {
-                    OutlinedTextField(
-                        value = uiState.currentStageWeightInput,
-                        onValueChange = onStageWeightInputChange,
-                        label = { Text("Peso sugerido (kg)") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    // Límite: 3 cifras enteras y 1 decimal.
+                    NumericTextField(
+                        text = uiState.currentStageWeightInput,
+                        onTextChange = onStageWeightInputChange,
+                        label = "Peso sugerido (kg)",
+                        maxIntDigits = 3,
+                        maxDecimals = 1,
                         modifier = Modifier
                             .testTag("stageWeightField")
                             .onFocusChanged { onStageWeightFocusChange(it.isFocused) }
@@ -376,21 +484,26 @@ private fun TrainingTab(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text("Reps:")
-                    IconButton(onClick = onDecrementReps, modifier = Modifier.testTag("repsMinusButton")) {
-                        Text("-")
-                    }
-                    OutlinedTextField(
-                        value = uiState.currentRepsInput,
-                        onValueChange = onRepsInputChange,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    FilledTonalIconButton(
+                        onClick = onDecrementReps,
+                        modifier = Modifier.size(56.dp).testTag("repsMinusButton"),
+                    ) { Icon(Icons.Filled.Remove, contentDescription = "Una repetición menos") }
+                    // Límite: 2 cifras (0-99 repeticiones).
+                    NumericTextField(
+                        text = uiState.currentRepsInput,
+                        onTextChange = onRepsInputChange,
+                        label = null,
+                        maxIntDigits = 2,
+                        maxDecimals = 0,
                         modifier = Modifier
                             .width(72.dp)
                             .testTag("repsValue")
                             .onFocusChanged { onRepsFocusChange(it.isFocused) }
                     )
-                    IconButton(onClick = onIncrementReps, modifier = Modifier.testTag("repsPlusButton")) {
-                        Text("+")
-                    }
+                    FilledTonalIconButton(
+                        onClick = onIncrementReps,
+                        modifier = Modifier.size(56.dp).testTag("repsPlusButton"),
+                    ) { Icon(Icons.Filled.Add, contentDescription = "Una repetición más") }
                 }
 
                 Button(
@@ -402,14 +515,6 @@ private fun TrainingTab(
                     Text("Registrar serie")
                 }
             }
-        }
-
-        uiState.restRemainingSeconds?.let { remaining ->
-            Text(
-                text = "⏱ Descanso: ${formatSeconds(remaining)}",
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.testTag("restTimerLabel")
-            )
         }
 
         if (uiState.effectiveSetsTotal > 0) {
@@ -460,22 +565,37 @@ private fun CardioTab(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .imePadding()
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         if (exercise != null) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AssistChip(onClick = {}, label = { Text(exercise.muscleGroup) })
-                AssistChip(onClick = {}, label = { Text(exercise.equipment) })
-                exercise.tags.forEach { tag -> AssistChip(onClick = {}, label = { Text(tag) }) }
+            Text(
+                text = listOf(exercise.muscleGroup, exercise.equipment).filter { it.isNotBlank() }.joinToString(" · "),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        uiState.plannedExercise?.cardioPhases?.takeIf { it.isNotEmpty() }?.let { phases ->
+            Column(modifier = Modifier.testTag("cardioPhases")) {
+                Text("Fases del bloque", style = MaterialTheme.typography.titleSmall)
+                phases.forEach { Text("• ${cardioPhaseLabel(it.phase)}: ${it.min} min · RPE ${it.rpe}") }
             }
         }
 
-        Text(
-            text = formatSeconds(cardio.elapsedSeconds),
-            style = MaterialTheme.typography.displayMedium,
-            modifier = Modifier.testTag("cardioElapsedLabel")
-        )
+        val display = cardio.display
+        if (display == null) {
+            // Cardio libre (cinta libre, caminata): cronómetro simple ascendente; el recordatorio de
+            // 10 min lo da el servicio.
+            Text(
+                text = formatSeconds(cardio.elapsedSeconds),
+                style = MaterialTheme.typography.displayMedium,
+                modifier = Modifier.testTag("cardioElapsedLabel")
+            )
+        } else {
+            CardioPhaseCard(display)
+        }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             when (cardio.timerState) {
@@ -495,29 +615,35 @@ private fun CardioTab(
             }
         }
 
-        OutlinedTextField(
-            value = cardio.distanceKmInput,
-            onValueChange = onDistanceChange,
-            label = { Text("Distancia (km)") },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        // Límite: 3 cifras enteras y 2 decimales (hasta 999.99 km).
+        NumericTextField(
+            text = cardio.distanceKmInput,
+            onTextChange = onDistanceChange,
+            label = "Distancia (km)",
+            maxIntDigits = 3,
+            maxDecimals = 2,
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("cardioDistanceField")
         )
-        OutlinedTextField(
-            value = cardio.avgHeartRateInput,
-            onValueChange = onHeartRateChange,
-            label = { Text("Ritmo cardíaco promedio (bpm)") },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        // Límite: 3 cifras (hasta 999 bpm), entero.
+        NumericTextField(
+            text = cardio.avgHeartRateInput,
+            onTextChange = onHeartRateChange,
+            label = "Ritmo cardíaco promedio (bpm)",
+            maxIntDigits = 3,
+            maxDecimals = 0,
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("cardioHeartRateField")
         )
-        OutlinedTextField(
-            value = cardio.caloriesInput,
-            onValueChange = onCaloriesChange,
-            label = { Text("Calorías") },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        // Límite: 4 cifras (hasta 9999 kcal), entero.
+        NumericTextField(
+            text = cardio.caloriesInput,
+            onTextChange = onCaloriesChange,
+            label = "Calorías",
+            maxIntDigits = 4,
+            maxDecimals = 0,
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("cardioCaloriesField")
@@ -535,56 +661,6 @@ private fun CardioTab(
 
         OutlinedButton(onClick = onOpenNotes, modifier = Modifier.testTag("notesButton")) {
             Text("Notas")
-        }
-    }
-}
-
-/** Solo lectura: el alta/baja de fotos y videos se hace desde la pantalla de editar ejercicio
- * (`ExerciseFormScreen`) — acá solo se ven y se aplican al entrenamiento en curso. */
-@Composable
-private fun GalleryTab(galleryItems: List<GalleryItem>) {
-    if (galleryItems.isEmpty()) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(24.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text("Sin fotos ni videos todavía", style = MaterialTheme.typography.bodyLarge)
-        }
-    } else {
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(96.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp)
-                .testTag("galleryGrid"),
-        ) {
-            items(galleryItems, key = { it.id }) { item -> GalleryTile(item) }
-        }
-    }
-}
-
-@Composable
-private fun GalleryTile(item: GalleryItem) {
-    Box(
-        modifier = Modifier
-            .aspectRatio(1f)
-            .testTag("galleryItem_${item.id}")
-            .background(MaterialTheme.colorScheme.surfaceVariant),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (item.isVideo) {
-            Text("▶ Video", style = MaterialTheme.typography.labelMedium)
-        } else {
-            AsyncImage(
-                model = item.uri,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
         }
     }
 }
@@ -712,6 +788,205 @@ private fun phaseLabel(phase: PhaseStatus): String {
     return "$name $marker"
 }
 
+/** Descanso entre ejercicios: cuenta regresiva, "+30 s" y "Siguiente ejercicio" (resaltado al
+ * llegar a 0; nunca avanza solo). */
+@Composable
+private fun BetweenExercisesRestCard(
+    remainingSeconds: Int?,
+    finished: Boolean,
+    onAddRest: () -> Unit,
+    onNextExercise: () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("betweenExercisesRest")) {
+        Text(
+            text = when {
+                remainingSeconds != null -> "⏱ Descanso entre ejercicios: ${formatSeconds(remainingSeconds)}"
+                finished -> "¡Descanso terminado! Cuando quieras, sigue con el próximo ejercicio."
+                else -> "Descanso entre ejercicios"
+            },
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.testTag("betweenExercisesRestLabel"),
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = onAddRest, modifier = Modifier.weight(1f).testTag("addRestButton")) {
+                Text("+30 s")
+            }
+            val nextModifier = Modifier.weight(2f).testTag("nextExerciseButton")
+            if (finished) {
+                Button(onClick = onNextExercise, modifier = nextModifier) { Text("Siguiente ejercicio") }
+            } else {
+                FilledTonalButton(onClick = onNextExercise, modifier = nextModifier) { Text("Siguiente ejercicio") }
+            }
+        }
+    }
+}
+
+/** "¿Qué hacemos con el peso la próxima vez?": subir abre el sheet de peso en la próxima sesión. */
+@Composable
+private fun ProgressionChooser(
+    chosen: ProgressionDecision?,
+    suggested: ProgressionDecision?,
+    onChoose: (ProgressionDecision) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("progressionChooser")) {
+        Text("¿Qué hacemos con el peso la próxima vez?", style = MaterialTheme.typography.titleSmall)
+        if (suggested == ProgressionDecision.UP) {
+            Text(
+                "Llegaste al tope del rango en todas las series: te sugiero subir.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            listOf(
+                Triple(ProgressionDecision.UP, "Subir", "progression_up"),
+                Triple(ProgressionDecision.SAME, "Igual", "progression_same"),
+                Triple(ProgressionDecision.DOWN, "Bajar", "progression_down"),
+            ).forEach { (decision, label, tag) ->
+                val selected = chosen == decision
+                val modifier = Modifier.weight(1f).testTag(tag)
+                if (selected) {
+                    Button(onClick = { onChoose(decision) }, modifier = modifier) { Text(label) }
+                } else {
+                    OutlinedButton(onClick = { onChoose(decision) }, modifier = modifier) { Text(label) }
+                }
+            }
+        }
+    }
+}
+
+/** Tarjeta del cardio con fases: nombre y color de la fase, cuenta regresiva de la fase, barra de
+ * avance y total del bloque. Los colores salen de [CardioPhaseDisplays.colors] (claro/oscuro). */
+@Composable
+private fun CardioPhaseCard(display: CardioPhaseDisplay) {
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val palette = CardioPhaseDisplays.colors(display.tone, dark)
+    val accent = Color(palette.accent)
+    Card(
+        modifier = Modifier.fillMaxWidth().testTag("cardioCurrentPhase"),
+        colors = CardDefaults.cardColors(containerColor = Color(palette.container)),
+        border = BorderStroke(2.dp, accent),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp).fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            if (display.stageLabel != null) {
+                Text(
+                    display.stageLabel,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.testTag("cardioPhaseIndex"),
+                )
+                CardioStageStrip(display, dark, accent)
+            }
+            Text(
+                display.title,
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                color = accent,
+                modifier = Modifier.testTag("cardioPhaseName"),
+            )
+            Text(
+                display.hint,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+                modifier = if (display.finished) Modifier.testTag("cardioBlockFinished") else Modifier,
+            )
+            Text(
+                display.clockLabel,
+                style = MaterialTheme.typography.displayLarge,
+                color = accent,
+                modifier = Modifier.testTag("cardioElapsedLabel"),
+            )
+            LinearProgressIndicator(
+                progress = { display.progress },
+                color = accent,
+                trackColor = accent.copy(alpha = 0.25f),
+                modifier = Modifier.fillMaxWidth().height(10.dp).testTag("cardioPhaseProgress"),
+            )
+            Text(
+                display.blockLabel,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("cardioPhaseRemaining"),
+            )
+            display.nextLabel?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.testTag("cardioNextPhase"),
+                )
+            }
+        }
+    }
+}
+
+/** Tira de segmentos iguales (uno por fase) con el tono de cada fase: completas sólidas con check,
+ * la actual más alta y con borde, las futuras desvaídas. */
+@Composable
+private fun CardioStageStrip(display: CardioPhaseDisplay, dark: Boolean, border: Color) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(22.dp)
+            .testTag("cardioPhaseStrip")
+            .semantics(mergeDescendants = true) { contentDescription = display.stageDescription.orEmpty() },
+    ) {
+        display.stages.forEach { stage ->
+            val color = Color(CardioPhaseDisplays.colors(stage.tone, dark).accent)
+            val shape = RoundedCornerShape(4.dp)
+            val base = Modifier.weight(1f)
+            when (stage.state) {
+                CardioStageState.COMPLETED -> Box(
+                    base.height(12.dp).clip(shape).background(color.copy(alpha = 0.65f)),
+                    contentAlignment = Alignment.Center,
+                ) { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(10.dp), tint = Color.White) }
+                CardioStageState.CURRENT -> Box(
+                    base.height(20.dp).clip(shape).background(color).border(2.dp, MaterialTheme.colorScheme.onSurface, shape),
+                )
+                CardioStageState.FUTURE -> Box(base.height(12.dp).clip(shape).background(color.copy(alpha = 0.22f)))
+            }
+        }
+    }
+}
+
+private fun cardioPhaseLabel(phase: String): String = when (phase) {
+    "warmup" -> "Calentamiento"
+    "easy" -> "Ritmo suave"
+    "high" -> "Exigente"
+    "recovery" -> "Recuperación"
+    else -> phase
+}
+
 private fun formatWeight(kg: Double): String = "%.1f".format(kg)
 
 private fun formatSeconds(seconds: Int): String = "%02d:%02d".format(seconds / 60, seconds % 60)
+
+/** Contador del descanso en curso con sus controles (+30 s y saltar). */
+@Composable
+private fun RestTimerBanner(
+    remainingSeconds: Int,
+    onAddRest: () -> Unit,
+    onSkipRest: () -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+    ) {
+        Text(
+            text = "⏱ Descanso: ${formatSeconds(remainingSeconds)}",
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.weight(1f).testTag("restTimerLabel"),
+        )
+        TextButton(onClick = onAddRest, modifier = Modifier.testTag("bannerAddRestButton")) { Text("+30 s") }
+        TextButton(onClick = onSkipRest, modifier = Modifier.testTag("skipRestButton")) { Text("Saltar") }
+    }
+}

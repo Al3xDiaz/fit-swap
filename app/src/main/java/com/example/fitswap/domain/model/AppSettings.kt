@@ -24,4 +24,6 @@ data class AppSettings(
     /** Descanso entre series, igual para todo ejercicio (ver `SetPlanner.DEFAULT_REST_SECONDS`). */
     val restTimerSeconds: Int = 90,
     val colorPalette: ColorPalette = ColorPalette.DYNAMIC,
+    /** Sonido y vibración de los avisos (fin de descanso, cambio de fase de cardio). */
+    val alertsEnabled: Boolean = true,
 )

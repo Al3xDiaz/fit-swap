@@ -150,7 +150,10 @@ class RoomRoutineRepository @Inject constructor(
     override suspend fun replaceRoutines(routines: List<Routine>) {
         database.withTransaction {
             val allExercises = routines.flatMap { it.embeddedExercises() }.distinctBy { it.id }
-            exerciseDao.insertAll(allExercises.map { it.toEntity() })
+            // Al importar un respaldo no se pisan los ejercicios que ya existen (catálogo con
+            // sus notas/imágenes y origen): solo se agregan los que faltan.
+            val existingIds = exerciseDao.allIds().toSet()
+            exerciseDao.insertAll(allExercises.filter { it.id !in existingIds }.map { it.toEntity() })
 
             val routineEntities = mutableListOf<RoutineEntity>()
             val dayEntities = mutableListOf<RoutineDayEntity>()
