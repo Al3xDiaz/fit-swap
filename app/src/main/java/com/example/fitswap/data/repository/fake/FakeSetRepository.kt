@@ -21,7 +21,8 @@ class FakeSetRepository @Inject constructor() : SetRepository {
     override suspend fun logSet(loggedSet: LoggedSet) {
         loggedSetsByRoutineExercise.update { current ->
             val existing = current[loggedSet.routineExerciseId].orEmpty()
-            current + (loggedSet.routineExerciseId to (existing + loggedSet))
+            // Upsert por id, igual que Room con REPLACE (editar una serie no la duplica).
+            current + (loggedSet.routineExerciseId to (existing.filterNot { it.id == loggedSet.id } + loggedSet))
         }
     }
 

@@ -3,6 +3,7 @@ package com.example.fitswap.ui.screens.activeworkout
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -66,6 +67,22 @@ class ActiveExerciseFlowTest {
         // Registrar la primera serie efectiva avanza el contador de series efectivas.
         composeTestRule.onNodeWithTag("registerSetButton").performClick()
         composeTestRule.onNodeWithTag("currentStageLabel").assertTextEquals("Serie 2 de 4 (efectiva)")
+    }
+
+    @Test
+    fun editarSeriesSinRegistrosMuestraElMensajeVacio() {
+        composeTestRule.onNodeWithTag("startWorkoutButton_default-martes").performClick()
+        composeTestRule.onNodeWithTag("nextExerciseButton").performClick()
+        composeTestRule.onNodeWithTag("appTopBarTitle").assertTextEquals("Elevaciones laterales")
+        // Sin historial se abre el modal de peso: se omite para llegar a los botones rápidos.
+        if (composeTestRule.onAllNodesWithTag("weightPromptSkip").fetchSemanticsNodes().isNotEmpty()) {
+            composeTestRule.onNodeWithTag("weightPromptSkip").performClick()
+        }
+
+        composeTestRule.onNodeWithTag("quickEditSets").performClick()
+        composeTestRule.waitUntilTagExists("editSetsSheet")
+        composeTestRule.onNodeWithText("Aún no registraste series en este ejercicio").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("editSetsCancel").performClick()
     }
 
     @Test

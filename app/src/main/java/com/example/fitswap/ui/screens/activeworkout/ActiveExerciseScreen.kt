@@ -121,6 +121,7 @@ fun ActiveExerciseScreen(
     val pagerScope = rememberCoroutineScope()
     var showFinishRoutineDialog by remember { mutableStateOf(false) }
     var showWeightSheet by remember { mutableStateOf(false) }
+    var showEditSetsSheet by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
@@ -164,11 +165,13 @@ fun ActiveExerciseScreen(
             if (!uiState.isLoading && uiState.exerciseType != ExerciseType.MOBILITY) {
                 ExerciseQuickActions(
                     restRunning = uiState.restRemainingSeconds != null,
-                    weightEnabled = uiState.exerciseType == ExerciseType.STRENGTH,
+                    weightEnabled = uiState.exerciseType == ExerciseType.STRENGTH && uiState.hasWarmupOrApproach,
+                    editEnabled = uiState.exerciseType == ExerciseType.STRENGTH,
                     onSwap = onSwapExercise,
                     onWeight = { showWeightSheet = true },
                     onAddRest = { viewModel.addRestSeconds(30) },
                     onNotes = onOpenNotes,
+                    onEdit = { showEditSetsSheet = true },
                 )
             }
             // Visible en TODAS las pestañas y tipos de ejercicio (fuerza, cardio, movilidad) mientras
@@ -280,7 +283,7 @@ fun ActiveExerciseScreen(
     }
 
     if ((uiState.needsWeightPrompt || showWeightSheet) && !uiState.isLoading &&
-        uiState.exerciseType == ExerciseType.STRENGTH
+        uiState.exerciseType == ExerciseType.STRENGTH && uiState.hasWarmupOrApproach
     ) {
         WeightPromptSheet(
             exerciseName = uiState.exercise?.name.orEmpty(),
@@ -288,6 +291,14 @@ fun ActiveExerciseScreen(
             initialKg = if (showWeightSheet) uiState.effectiveWeightKg else uiState.weightPromptSuggestionKg,
             onConfirm = { kg -> viewModel.confirmWeightPrompt(kg); showWeightSheet = false },
             onSkip = { viewModel.skipWeightPrompt(); showWeightSheet = false },
+        )
+    }
+
+    if (showEditSetsSheet && uiState.exerciseType == ExerciseType.STRENGTH) {
+        EditSetsSheet(
+            sets = uiState.loggedSets,
+            onSave = { edits -> viewModel.saveEditedSets(edits); showEditSetsSheet = false },
+            onCancel = { showEditSetsSheet = false },
         )
     }
 

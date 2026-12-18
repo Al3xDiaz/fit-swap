@@ -16,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.Info
@@ -57,31 +58,36 @@ private data class QuickAction(
 /**
  * Fila de 5 botones circulares de acceso rápido, debajo del título y solo en el ejercicio en
  * progreso, repartidos a partes iguales (sin scroll horizontal): cambiar por una alternativa,
- * fijar el peso de trabajo, descanso (+30 s) y notas. El historial ya es una pestaña
+ * fijar el peso de trabajo, descanso (+30 s), notas y editar las series registradas. El historial ya es una pestaña
  * y "saltar descanso" vive junto al cronómetro.
  */
 @Composable
 fun ExerciseQuickActions(
     restRunning: Boolean,
     weightEnabled: Boolean,
+    editEnabled: Boolean,
     onSwap: () -> Unit,
     onWeight: () -> Unit,
+    /** Explica por qué "Peso" está deshabilitado (sin series de calentamiento/aproximación). */
+    weightDisabledReason: String = "Sin series de calentamiento: no se necesita",
     onAddRest: () -> Unit,
     onNotes: () -> Unit,
+    onEdit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val actions = listOf(
         QuickAction("swapExerciseButton", Icons.Filled.SwapHoriz, "Alternativa", "Cambiar por un ejercicio alternativo", onSwap),
-        QuickAction("quickAction_weight", Icons.Filled.FitnessCenter, "Peso", "Fijar el peso de trabajo", onWeight, weightEnabled),
+        QuickAction("quickAction_weight", Icons.Filled.FitnessCenter, "Peso", if (weightEnabled) "Fijar el peso de trabajo" else weightDisabledReason, onWeight, weightEnabled),
         if (restRunning) {
             QuickAction("quickAction_rest", Icons.Filled.Timer, "+30 s", "Sumar 30 segundos al descanso", onAddRest)
         } else {
             QuickAction("quickAction_rest", Icons.Filled.Timer, "Descanso", "Iniciar un descanso de 30 segundos", onAddRest)
         },
         QuickAction("quickAction_notes", Icons.Filled.EditNote, "Notas", "Abrir las notas del ejercicio", onNotes),
+        QuickAction("quickEditSets", Icons.Filled.Edit, "Editar", "Editar series registradas", onEdit, editEnabled),
     )
     Row(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
+        modifier = modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
     ) {
         actions.forEach { action ->
@@ -90,7 +96,7 @@ fun ExerciseQuickActions(
                     onClick = action.onClick,
                     enabled = action.enabled,
                     shape = CircleShape,
-                    modifier = Modifier.size(52.dp).testTag(action.tag),
+                    modifier = Modifier.size(48.dp).testTag(action.tag),
                     colors = IconButtonDefaults.filledTonalIconButtonColors(),
                 ) {
                     Icon(action.icon, contentDescription = action.description)

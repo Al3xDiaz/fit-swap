@@ -22,7 +22,10 @@ import com.example.fitswap.domain.logic.CardioPhaseDisplays
 import com.example.fitswap.domain.logic.CardioPhasePlanner
 import com.example.fitswap.domain.logic.CardioPhaseStatus
 import com.example.fitswap.domain.model.CardioPhase
+import com.example.fitswap.domain.logic.EditableSet
 import com.example.fitswap.domain.logic.ExerciseHistoryAnalytics
+import com.example.fitswap.domain.logic.LoggedSetEditing
+import com.example.fitswap.domain.logic.SetEdit
 import com.example.fitswap.domain.logic.HistorySession
 import com.example.fitswap.domain.logic.SetPlanner
 import com.example.fitswap.domain.model.CardioSession
@@ -136,6 +139,12 @@ data class ActiveExerciseUiState(
     val needsWeightPrompt: Boolean = false,
     /** Peso con el que se abre el sheet cuando la última sesión pidió subir (último peso + paso). */
     val weightPromptSuggestionKg: Double? = null,
+    /** El plan tiene al menos una serie de calentamiento o aproximación. Sin ellas el peso de
+     * trabajo no se usa como base de cálculo: el modal de peso nunca se abre y el botón rápido
+     * "Peso" queda deshabilitado (el peso se escribe en la serie efectiva). */
+    val hasWarmupOrApproach: Boolean = true,
+    /** Series registradas hoy de este ejercicio, en orden de registro (modal "Editar series"). */
+    val loggedSets: List<EditableSet> = emptyList(),
     /** Decisión de progresión tomada hoy al terminar el ejercicio (nula hasta que se elige). */
     val progressionDecision: ProgressionDecision? = null,
     /** Lo que sugiere la doble progresión: subir si todas las series efectivas de hoy llegaron al
@@ -213,6 +222,7 @@ class ActiveExerciseViewModel @Inject constructor(
     private var historyJob: Job? = null
     private var galleryJob: Job? = null
     private var completionCountdownJob: Job? = null
+    private var loggedSetsJob: Job? = null
 
     /** Ya se vio correr el descanso entre ejercicios en curso (evita marcarlo "terminado" antes de
      * que el servicio publique su primer valor). */
@@ -321,10 +331,17 @@ class ActiveExerciseViewModel @Inject constructor(
             if (exercise.exercise.type == ExerciseType.STRENGTH) {
                 val restTimerSeconds = settingsRepository.observeSettings().first().restTimerSeconds
                 plan = SetPlanner.buildPlan(exercise, restTimerSeconds)
+                _uiState.update { it.copy(hasWarmupOrApproach = SetPlanner.hasWarmupOrApproach(plan)) }
 
                 val existingLogged = setRepository.observeLoggedSets(exercise.id, currentDateProvider.today()).first()
                 planIndex = existingLogged.size.coerceAtMost(plan.size)
                 loggedSetSeq = existingLogged.size
+                // Alimenta el modal de edición; se mantiene al día con altas, ediciones y descartes.
+                loggedSetsJob = viewModelScope.launch {
+                    setRepository.observeLoggedSets(exercise.id, currentDateProvider.today()).collect { sets ->
+                        _uiState.update { it.copy(loggedSets = LoggedSetEditing.toEditable(sets)) }
+                    }
+                }
             }
 
             workoutSessionRepository.observeSubstitution(exercise.id).collect { substitution ->
@@ -382,8 +399,9 @@ class ActiveExerciseViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         lastLoggedWeightKg = lastWeight,
+                        // Sin calentamiento ni aproximación no hay nada que derivar del peso de trabajo.
                         needsWeightPrompt = (lastWeight == null || wantsIncrease) && !weightTouched &&
-                            activeExercise.type == ExerciseType.STRENGTH,
+                            activeExercise.type == ExerciseType.STRENGTH && SetPlanner.hasWarmupOrApproach(plan),
                         weightPromptSuggestionKg = if (wantsIncrease) lastWeight!! + SetPlanner.WEIGHT_STEP_KG else null,
                         previousExerciseId = previousRoutineExerciseId,
                         nextExerciseId = nextRoutineExerciseId,
@@ -687,6 +705,46 @@ class ActiveExerciseViewModel @Inject constructor(
     fun skipWeightPrompt() {
         weightTouched = true
         _uiState.update { it.copy(needsWeightPrompt = false) }
+    }
+
+    /**
+     * Corrige reps y peso de series YA registradas hoy (no cambia su cantidad ni el plan). Guarda
+     * todo junto: si algún valor es inválido no se guarda nada. Actualiza el [LoggedSet] y su punto
+     * de historial (mismo sufijo de id que crea [registerSet]) sin duplicar filas, y refresca
+     * progreso/sugerencias sin tocar el descanso en curso.
+     */
+    fun saveEditedSets(edits: List<SetEdit>) {
+        val exercise = routineExercise ?: return
+        if (_uiState.value.exerciseType != ExerciseType.STRENGTH || edits.isEmpty()) return
+        if (edits.any { !LoggedSetEditing.isValid(it.reps, it.weightKg) }) return
+        val displayExercise = substitutedExercise ?: exercise.exercise
+        viewModelScope.launch {
+            val today = currentDateProvider.today()
+            val current = setRepository.observeLoggedSets(exercise.id, today).first().associateBy { it.id }
+            val candidates = listOf(displayExercise, exercise.exercise).distinctBy { it.id }
+            val historyByExercise = candidates.associate { it.id to historyRepository.observeHistoryForDate(it.id, today).first() }
+            edits.forEach { edit ->
+                val set = current[edit.id] ?: return@forEach
+                setRepository.logSet(set.copy(reps = edit.reps, weightKg = edit.weightKg))
+                val suffix = set.id.removePrefix("${exercise.id}-")
+                // El punto de historial cuelga del ejercicio mostrado al registrar (puede ser un sustituto).
+                val existing = candidates.firstNotNullOfOrNull { ex ->
+                    historyByExercise[ex.id]?.firstOrNull { it.id == "${ex.id}-$suffix" }
+                }
+                val point = existing ?: HistoryPoint(
+                    id = "${displayExercise.id}-$suffix", exerciseId = displayExercise.id,
+                    date = today, type = set.type, reps = edit.reps, weightKg = edit.weightKg,
+                )
+                historyRepository.updateHistoryPoint(point.copy(reps = edit.reps, weightKg = edit.weightKg))
+            }
+            // Las reps efectivas de hoy alimentan la sugerencia de progresión.
+            todayEffectiveReps.clear()
+            todayEffectiveReps += setRepository.observeLoggedSets(exercise.id, today).first()
+                .filter { it.type == SetType.EFFECTIVE }
+                .sortedBy { LoggedSetEditing.sequenceOf(it.id) }
+                .map { it.reps }
+            refreshUiState()
+        }
     }
 
     private fun suggestedProgression(exercise: RoutineExercise, effectiveSetsTotal: Int): ProgressionDecision? {

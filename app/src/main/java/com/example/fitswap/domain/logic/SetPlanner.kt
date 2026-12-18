@@ -47,6 +47,13 @@ object SetPlanner {
         if (kg <= 0.0) 0.0 else (Math.round(kg / step) * step).coerceAtLeast(step)
 
     /**
+     * El peso de trabajo solo hace falta como base de cálculo si el plan tiene alguna serie de
+     * calentamiento o aproximación; sin ellas el peso se escribe directo en la serie efectiva.
+     */
+    fun hasWarmupOrApproach(plan: List<PlannedSet>): Boolean =
+        plan.any { it.type == SetType.WARMUP || it.type == SetType.APPROACH }
+
+    /**
      * [restSeconds] es el descanso global de Configuraciones; en el esquema estructurado el
      * descanso propio del ejercicio ([RoutineExercise.restSeconds]) tiene prioridad.
      */
