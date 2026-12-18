@@ -215,6 +215,7 @@ fun ActiveExerciseScreen(
                                 onPause = viewModel::pauseCardioTimer,
                                 onResume = viewModel::resumeCardioTimer,
                                 onStop = viewModel::stopCardioTimer,
+                                onCancelGrace = viewModel::cancelCardioGrace,
                                 onDistanceChange = viewModel::onDistanceInputChanged,
                                 onHeartRateChange = viewModel::onHeartRateInputChanged,
                                 onCaloriesChange = viewModel::onCaloriesInputChanged,
@@ -547,6 +548,7 @@ private fun CardioTab(
     onPause: () -> Unit,
     onResume: () -> Unit,
     onStop: () -> Unit,
+    onCancelGrace: () -> Unit,
     onDistanceChange: (String) -> Unit,
     onHeartRateChange: (String) -> Unit,
     onCaloriesChange: (String) -> Unit,
@@ -578,7 +580,9 @@ private fun CardioTab(
         }
 
         val display = cardio.display
-        if (display == null) {
+        if (cardio.timerState == CardioTimerStatus.GRACE) {
+            CardioGraceCard(cardio.graceSecondsRemaining)
+        } else if (display == null) {
             // Cardio libre (cinta libre, caminata): cronómetro simple ascendente; el recordatorio de
             // 10 min lo da el servicio.
             Text(
@@ -595,6 +599,11 @@ private fun CardioTab(
                 CardioTimerStatus.STOPPED -> Button(onClick = onStart, modifier = Modifier.testTag("cardioStartButton")) {
                     Text("Iniciar")
                 }
+
+                CardioTimerStatus.GRACE -> OutlinedButton(
+                    onClick = onCancelGrace,
+                    modifier = Modifier.testTag("cardioGraceCancel"),
+                ) { Text("Cancelar") }
 
                 CardioTimerStatus.RUNNING -> {
                     Button(onClick = onPause, modifier = Modifier.testTag("cardioPauseButton")) { Text("Pausar") }
@@ -837,6 +846,25 @@ private fun ProgressionChooser(
                     OutlinedButton(onClick = { onChoose(decision) }, modifier = modifier) { Text(label) }
                 }
             }
+        }
+    }
+}
+
+/** Cuenta atrás grande (5, 4, 3, 2, 1) previa al arranque del cronómetro. */
+@Composable
+private fun CardioGraceCard(secondsRemaining: Int) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text("Prepárate, empieza en", style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = secondsRemaining.toString(),
+                style = MaterialTheme.typography.displayLarge,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.testTag("cardioGraceCountdown"),
+            )
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.example.fitswap.timer
 
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
@@ -14,7 +15,9 @@ import androidx.annotation.RequiresApi
  * el aviso visible en pantalla. */
 const val ALERT_CHANNEL_ID = "fitswap_alerts_v2"
 
-private val LEGACY_CHANNEL_IDS = listOf("rest_timer_done", "cardio_timer_milestone")
+// "cardio_timer_progress" era IMPORTANCE_LOW: en la pantalla de bloqueo Android lo reducía a un icono.
+// La importancia de un canal no se puede subir una vez creado, por eso el canal nuevo lleva otro id.
+private val LEGACY_CHANNEL_IDS = listOf("rest_timer_done", "cardio_timer_milestone", "cardio_timer_progress")
 
 /** Canales de progreso (silenciosos: se actualizan cada segundo) y de avisos. Los canales solo
  * existen desde Android 8 (API 26); en versiones anteriores `NotificationCompat.Builder` no los
@@ -42,10 +45,15 @@ fun Context.createFitSwapNotificationChannels() {
     val cardioProgressChannel = NotificationChannel(
         CARDIO_PROGRESS_CHANNEL_ID,
         "Cardio en curso",
-        NotificationManager.IMPORTANCE_LOW,
+        // DEFAULT (no LOW) para que la pantalla de bloqueo muestre la tarjeta completa y no solo un
+        // icono; sigue siendo silencioso (sin sonido ni vibración, los gestiona AudioAlertPlayer).
+        NotificationManager.IMPORTANCE_DEFAULT,
     ).apply {
         description = "Muestra la fase y el tiempo del timer de cardio"
         setSound(null, null)
+        enableVibration(false)
+        // Visible en la pantalla de bloqueo (progreso como "widget"); cambiarlo no afecta a canales ya creados si el usuario lo editó.
+        lockscreenVisibility = Notification.VISIBILITY_PUBLIC
     }
 
     val alertChannel = NotificationChannel(

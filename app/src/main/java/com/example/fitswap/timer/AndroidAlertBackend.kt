@@ -85,6 +85,7 @@ class AndroidAlertBackend @Inject constructor(
             AlertKind.REST_DONE -> R.raw.fitswap_rest_done
             AlertKind.PHASE_CHANGE -> R.raw.fitswap_phase
             AlertKind.MILESTONE -> R.raw.fitswap_milestone
+            AlertKind.GRACE_TICK -> R.raw.fitswap_tick
         }
         val mp = MediaPlayer()
         return try {
@@ -120,6 +121,7 @@ class AndroidAlertBackend @Inject constructor(
             AlertKind.REST_DONE -> longArrayOf(0, 200, 100, 200, 100, 400)
             AlertKind.PHASE_CHANGE -> longArrayOf(0, 350, 150, 350)
             AlertKind.MILESTONE -> longArrayOf(0, 150, 100, 150, 100, 150)
+            AlertKind.GRACE_TICK -> longArrayOf(0, 30)
         }
         val vibrator: Vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             context.getSystemService(VibratorManager::class.java).defaultVibrator

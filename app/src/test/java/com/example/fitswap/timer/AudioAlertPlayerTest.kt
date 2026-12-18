@@ -111,4 +111,26 @@ class AudioAlertPlayerTest {
         player(backend, settings).play(AlertKind.MILESTONE)
         assertTrue(backend.calls.contains("chime:MILESTONE"))
     }
+
+    @Test
+    fun `el pitido de la cuenta atras suena como un aviso normal`() = runTest {
+        val backend = FakeAlertBackend()
+        player(backend).play(AlertKind.GRACE_TICK)
+        assertEquals(listOf("vibrate:GRACE_TICK", "focus", "chime:GRACE_TICK"), backend.calls)
+    }
+
+    @Test
+    fun `el pitido de la cuenta atras respeta el interruptor de avisos`() = runTest {
+        val backend = FakeAlertBackend()
+        val settings = FakeSettingsRepository().also { it.updateAlertsEnabled(false) }
+        player(backend, settings).play(AlertKind.GRACE_TICK)
+        assertTrue(backend.calls.isEmpty())
+    }
+
+    @Test
+    fun `en silencio la cuenta atras no baja la musica cada segundo`() = runTest {
+        val silent = FakeAlertBackend(device = AlertDeviceState(false, true, false, true))
+        player(silent).play(AlertKind.GRACE_TICK)
+        assertTrue(silent.calls.isEmpty())
+    }
 }

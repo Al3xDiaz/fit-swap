@@ -15,6 +15,7 @@ const val ACTION_CARDIO_START = "com.example.fitswap.timer.ACTION_CARDIO_START"
 const val ACTION_CARDIO_PAUSE = "com.example.fitswap.timer.ACTION_CARDIO_PAUSE"
 const val ACTION_CARDIO_RESUME = "com.example.fitswap.timer.ACTION_CARDIO_RESUME"
 const val ACTION_CARDIO_STOP = "com.example.fitswap.timer.ACTION_CARDIO_STOP"
+const val ACTION_CARDIO_CANCEL = "com.example.fitswap.timer.ACTION_CARDIO_CANCEL"
 
 /**
  * Implementación real de [CardioTimer]: cada acción arranca [CardioTimerService] (para que el
@@ -36,6 +37,7 @@ class AndroidCardioTimerController @Inject constructor(
     override fun pause() = sendAction(ACTION_CARDIO_PAUSE)
     override fun resume() = sendAction(ACTION_CARDIO_RESUME)
     override fun stop() = sendAction(ACTION_CARDIO_STOP)
+    override fun cancelGrace() = sendAction(ACTION_CARDIO_CANCEL)
 
     private fun sendAction(action: String, extras: Intent.() -> Unit = {}) {
         val intent = Intent(context, CardioTimerService::class.java).setAction(action).apply(extras)

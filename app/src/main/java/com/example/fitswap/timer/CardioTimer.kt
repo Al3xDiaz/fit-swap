@@ -3,9 +3,15 @@ package com.example.fitswap.timer
 import com.example.fitswap.domain.model.CardioPhase
 import kotlinx.coroutines.flow.StateFlow
 
-enum class CardioTimerStatus { STOPPED, RUNNING, PAUSED }
+/** [GRACE]: cuenta atrás previa (5 s) tras pulsar "Iniciar"; el cronómetro aún no corre. */
+enum class CardioTimerStatus { STOPPED, GRACE, RUNNING, PAUSED }
 
-data class CardioTimerState(val status: CardioTimerStatus, val elapsedSeconds: Int)
+/** [graceSecondsRemaining] solo es > 0 en [CardioTimerStatus.GRACE]; en gracia [elapsedSeconds] es 0. */
+data class CardioTimerState(
+    val status: CardioTimerStatus,
+    val elapsedSeconds: Int,
+    val graceSecondsRemaining: Int = 0,
+)
 
 /**
  * Contrato observado por `ActiveExerciseViewModel` para el timer de cardio — a diferencia de
@@ -19,4 +25,6 @@ interface CardioTimer {
     fun pause()
     fun resume()
     fun stop()
+    /** Cancela la cuenta atrás de gracia: vuelve a detenido sin registrar nada. Sin efecto fuera de la gracia. */
+    fun cancelGrace()
 }

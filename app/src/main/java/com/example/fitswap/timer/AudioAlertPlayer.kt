@@ -9,7 +9,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 
 /** Tipos de aviso sonoro de la app; cada uno tiene su propio chime y patrón de vibración. */
-enum class AlertKind { REST_DONE, PHASE_CHANGE, MILESTONE }
+enum class AlertKind { REST_DONE, PHASE_CHANGE, MILESTONE, GRACE_TICK }
 
 /**
  * Reproduce un aviso (sonido propio + vibración) respetando el interruptor de Ajustes, el modo
@@ -51,6 +51,8 @@ class DefaultAudioAlertPlayer @Inject constructor(
         val output = AlertPolicy.decide(enabled, backend.deviceState())
         if (output.vibrate) runCatching { backend.vibrate(kind) }
         if (!output.duck) return
+        // El pitido de la cuenta atrás es uno por segundo: sin sonido no tiene sentido bajar la música cada vez.
+        if (kind == AlertKind.GRACE_TICK && !output.sound) return
         if (!backend.requestFocus()) return
         if (!output.sound) {
             // Sin pitido (silencio, vibración, volumen 0): el bajón de volumen de la música es la señal.

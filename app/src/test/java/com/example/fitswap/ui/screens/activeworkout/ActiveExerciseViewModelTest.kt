@@ -620,6 +620,51 @@ class ActiveExerciseViewModelTest {
     }
 
     @Test
+    fun `al iniciar el cardio entra en gracia con los segundos restantes y sin tiempo`() = runTest {
+        val routineRepository = FakeRoutineRepository()
+        val id = cardioExerciseId(routineRepository, SUNDAY_DAY_ID)
+        val cardioTimer = FakeCardioTimer(graceSeconds = 5)
+        val viewModel = viewModel(id, dayId = SUNDAY_DAY_ID, routineRepository = routineRepository, cardioTimer = cardioTimer)
+        viewModel.uiState.first { !it.isLoading }
+
+        viewModel.startCardioTimer()
+        cardioTimer.advanceGraceTo(3)
+
+        val cardio = viewModel.uiState.first().cardioUiState!!
+        assertEquals(CardioTimerStatus.GRACE, cardio.timerState)
+        assertEquals(3, cardio.graceSecondsRemaining)
+        assertEquals(0, cardio.elapsedSeconds)
+        assertFalse(cardio.canComplete)
+
+        cardioTimer.advanceGraceTo(0)
+        val running = viewModel.uiState.first().cardioUiState!!
+        assertEquals(CardioTimerStatus.RUNNING, running.timerState)
+        assertEquals(0, running.graceSecondsRemaining)
+    }
+
+    @Test
+    fun `cancelar la gracia vuelve a detenido y no registra ninguna sesion`() = runTest {
+        val routineRepository = FakeRoutineRepository()
+        val id = cardioExerciseId(routineRepository, SUNDAY_DAY_ID)
+        val cardioTimer = FakeCardioTimer(graceSeconds = 5)
+        val cardioSessionRepository = FakeCardioSessionRepository()
+        val viewModel = viewModel(
+            id, dayId = SUNDAY_DAY_ID, routineRepository = routineRepository,
+            cardioTimer = cardioTimer, cardioSessionRepository = cardioSessionRepository,
+        )
+        viewModel.uiState.first { !it.isLoading }
+        viewModel.startCardioTimer()
+
+        viewModel.cancelCardioGrace()
+        viewModel.completeCardioSession()
+
+        val cardio = viewModel.uiState.first().cardioUiState!!
+        assertEquals(CardioTimerStatus.STOPPED, cardio.timerState)
+        assertEquals(0, cardio.elapsedSeconds)
+        assertTrue(cardioSessionRepository.observeSessions(ExerciseCatalog.caminarEnCinta.id).first().isEmpty())
+    }
+
+    @Test
     fun `completeCardioSession no hace nada si el timer sigue corriendo`() = runTest {
         val routineRepository = FakeRoutineRepository()
         val id = cardioExerciseId(routineRepository, SUNDAY_DAY_ID)

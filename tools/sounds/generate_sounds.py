@@ -9,6 +9,7 @@ inarmonicos (como una campana de metal pequena) con ataque corto y decaimiento e
   - fitswap_phase:     dos notas ascendentes (E5 -> B5), "cambia de fase, ya".
   - fitswap_rest_done: tres notas ascendentes tipo arpegio (C5 -> E5 -> G5), "descanso terminado".
   - fitswap_milestone: tres notas (G5 -> E5 -> C6) para hitos de cardio.
+  - fitswap_tick:      un golpe corto y agudo (A5) para la cuenta atras de 5 s antes de empezar el cardio.
 """
 import math
 import os
@@ -74,6 +75,7 @@ def main():
         "fitswap_milestone": mix(
             [(0.0, bell(g5, 0.8, 0.3)), (0.16, bell(e5, 0.8, 0.3)), (0.32, bell(c6, 1.2, 0.5, 0.9))], 1.5),
     }
+    sounds["fitswap_tick"] = mix([(0.0, bell(880.0, 0.22, 0.06))], 0.22)
     for name, samples in sounds.items():
         path = os.path.join(out, name + ".wav")
         write(path, samples)

@@ -81,6 +81,8 @@ data class CardioUiState(
     val totalSeconds: Int? = null,
     /** Presentación por fase (cuenta regresiva de la fase, barra, color); nulo en cardio libre. */
     val display: CardioPhaseDisplay? = null,
+    /** Segundos que faltan de la cuenta atrás de gracia (5..1); 0 fuera de [CardioTimerStatus.GRACE]. */
+    val graceSecondsRemaining: Int = 0,
 ) {
     /** Se puede registrar la sesión una vez que el timer no está corriendo y ya transcurrió algo
      * de tiempo — mientras está pausado también se puede, sin necesidad de detenerlo antes. */
@@ -275,6 +277,7 @@ class ActiveExerciseViewModel @Inject constructor(
                         cardioUiState = (it.cardioUiState ?: CardioUiState()).copy(
                             timerState = timerState.status,
                             elapsedSeconds = timerState.elapsedSeconds,
+                            graceSecondsRemaining = timerState.graceSecondsRemaining,
                             phaseStatus = CardioPhasePlanner.statusAt(cardioSchedule(), timerState.elapsedSeconds),
                             blockFinished = CardioPhasePlanner.isFinished(cardioSchedule(), timerState.elapsedSeconds),
                             totalSeconds = cardioSchedule().lastOrNull()?.endSecond,
@@ -532,6 +535,8 @@ class ActiveExerciseViewModel @Inject constructor(
     fun pauseCardioTimer() = cardioTimerController.pause()
     fun resumeCardioTimer() = cardioTimerController.resume()
     fun stopCardioTimer() = cardioTimerController.stop()
+    /** Cancela la cuenta atrás de 5 s previa al inicio: no se registra nada. */
+    fun cancelCardioGrace() = cardioTimerController.cancelGrace()
 
     fun onDistanceInputChanged(text: String) {
         _uiState.update { it.copy(cardioUiState = (it.cardioUiState ?: CardioUiState()).copy(distanceKmInput = text)) }
