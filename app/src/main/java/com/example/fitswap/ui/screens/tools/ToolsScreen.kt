@@ -54,7 +54,11 @@ fun ToolsScreen(
         scope.launch {
             try {
                 val json = viewModel.buildExportJson()
-                context.contentResolver.openOutputStream(uri)?.use { stream -> stream.write(json.toByteArray()) }
+                // "wt" trunca el archivo: con el modo por defecto ("w") Android moderno puede dejar bytes
+                // sobrantes al sobrescribir un respaldo más grande y el JSON quedaría corrupto.
+                val stream = context.contentResolver.openOutputStream(uri, "wt")
+                    ?: error("no se pudo abrir el archivo para escribir")
+                stream.use { it.write(json.toByteArray(Charsets.UTF_8)) }
                 viewModel.onExportSucceeded()
             } catch (e: Exception) {
                 viewModel.onExportFailed(e.message ?: "no se pudo escribir el archivo")
