@@ -1,6 +1,10 @@
 package com.example.fitswap
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import com.example.fitswap.ui.components.RestBubbleHost
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -22,6 +26,10 @@ fun AppRoot(themeViewModel: ThemeViewModel = hiltViewModel()) {
     }
 
     FitSwapTheme(darkTheme = darkTheme, palette = colorPalette) {
-        AppNavHost()
+        Box(Modifier.fillMaxSize()) {
+            AppNavHost()
+            // Globo de descanso a nivel de app: visible en todas las pantallas de la sesión.
+            RestBubbleHost()
+        }
     }
 }

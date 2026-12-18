@@ -33,6 +33,7 @@ class FakeRestTimer : RestTimer {
 
     /** Solo para tests: simula que el descanso terminó. */
     fun complete() {
+        _remainingSeconds.value = 0 // el servicio real publica 0 antes de limpiar
         _remainingSeconds.value = null
     }
 }

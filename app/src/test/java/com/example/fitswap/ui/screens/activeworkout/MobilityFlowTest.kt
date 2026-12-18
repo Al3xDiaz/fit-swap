@@ -108,6 +108,7 @@ class MobilityFlowTest {
             galleryRepository = FakeGalleryRepository(),
             notesRepository = notes,
             restTimerController = restTimer,
+            restSession = com.example.fitswap.timer.RestSessionHolder(restTimer, kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined)),
             cardioSessionRepository = cardioRepo,
             cardioTimerController = FakeCardioTimer(),
             progressionRepository = progression,

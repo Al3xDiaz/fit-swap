@@ -83,7 +83,7 @@ class EditSetsViewModelTest {
             substituteRepository = FakeSubstituteRepository(), workoutSessionRepository = workout,
             currentDateProvider = FixedCurrentDateProvider(DayOfWeek.TUESDAY),
             settingsRepository = FakeSettingsRepository(), galleryRepository = FakeGalleryRepository(),
-            notesRepository = notes, restTimerController = rest, cardioSessionRepository = cardio,
+            notesRepository = notes, restTimerController = rest, restSession = com.example.fitswap.timer.RestSessionHolder(rest, kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined)), cardioSessionRepository = cardio,
             cardioTimerController = FakeCardioTimer(), progressionRepository = FakeProgressionRepository(),
             routineSessionFinisher = RoutineSessionFinisher(
                 setRepository = sets, historyRepository = history, cardioSessionRepository = cardio,

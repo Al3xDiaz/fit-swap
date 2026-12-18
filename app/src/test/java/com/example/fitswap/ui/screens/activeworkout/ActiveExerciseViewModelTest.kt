@@ -87,6 +87,7 @@ class ActiveExerciseViewModelTest {
         galleryRepository: GalleryRepository = FakeGalleryRepository(),
         notesRepository: NotesRepository = FakeNotesRepository(),
         restTimer: FakeRestTimer = FakeRestTimer(),
+        restSession: com.example.fitswap.timer.RestSessionHolder = com.example.fitswap.timer.RestSessionHolder(restTimer, kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined)),
         cardioSessionRepository: FakeCardioSessionRepository = FakeCardioSessionRepository(),
         cardioTimer: FakeCardioTimer = FakeCardioTimer(),
         progressionRepository: com.example.fitswap.data.repository.fake.FakeProgressionRepository = com.example.fitswap.data.repository.fake.FakeProgressionRepository(),
@@ -112,6 +113,7 @@ class ActiveExerciseViewModelTest {
         galleryRepository = galleryRepository,
         notesRepository = notesRepository,
         restTimerController = restTimer,
+        restSession = restSession,
         cardioSessionRepository = cardioSessionRepository,
         cardioTimerController = cardioTimer,
         progressionRepository = progressionRepository,
@@ -764,8 +766,49 @@ class ActiveExerciseViewModelTest {
 
         viewModel.goToNextExercise()
 
+        // Navegar al siguiente NO cancela ni reinicia el descanso entre ejercicios: sigue en el globo.
         val state = viewModel.uiState.first()
         assertEquals(PRESS_MILITAR_ID, state.autoAdvanceToExerciseId)
+        assertTrue(state.betweenExercisesRestActive)
+        assertEquals(210, state.restRemainingSeconds)
+    }
+
+    @Test
+    fun `el descanso entre ejercicios sobrevive a recrear el ViewModel y el de serie se cancela`() = runTest {
+        val restTimer = FakeRestTimer()
+        val holder = com.example.fitswap.timer.RestSessionHolder(restTimer, kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined))
+        val first = viewModel(ELEVACIONES_ID, restTimer = restTimer, restSession = holder)
+        first.uiState.first { !it.isLoading }
+        repeat(5) { first.registerSet() }
+        first.chooseProgression(com.example.fitswap.domain.model.ProgressionDecision.SAME)
+
+        val second = viewModel(PRESS_MILITAR_ID, restTimer = restTimer, restSession = holder)
+        second.uiState.first { !it.isLoading }
+
+        assertEquals(180, restTimer.remainingSeconds.value)
+        assertFalse(second.uiState.value.betweenExercisesRestActive) // la tarjeta es del ejercicio que lo arrancó
+        assertEquals(com.example.fitswap.timer.RestKind.BETWEEN_EXERCISES, holder.session.value?.kind)
+
+        // Un descanso de serie del segundo ejercicio se cancela al entrar a un tercero.
+        second.skipRest()
+        second.addRestSeconds(30)
+        assertEquals(com.example.fitswap.timer.RestKind.SET, holder.session.value?.kind)
+        viewModel(ELEVACIONES_ID, restTimer = restTimer, restSession = holder)
+        assertNull(holder.session.value)
+        assertNull(restTimer.remainingSeconds.value)
+    }
+
+    @Test
+    fun `cerrar con la X cancela el descanso y limpia el estado`() = runTest {
+        val restTimer = FakeRestTimer()
+        val viewModel = viewModel(ELEVACIONES_ID, restTimer = restTimer)
+        viewModel.uiState.first { !it.isLoading }
+        repeat(5) { viewModel.registerSet() }
+        viewModel.chooseProgression(com.example.fitswap.domain.model.ProgressionDecision.SAME)
+
+        viewModel.skipRest()
+
+        val state = viewModel.uiState.first()
         assertFalse(state.betweenExercisesRestActive)
         assertNull(state.restRemainingSeconds)
     }

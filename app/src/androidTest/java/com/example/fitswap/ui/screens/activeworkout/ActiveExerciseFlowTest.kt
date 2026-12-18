@@ -62,6 +62,10 @@ class ActiveExerciseFlowTest {
         composeTestRule.onNodeWithTag("registerSetButton").performClick()
         composeTestRule.waitUntilTagExists("restTimerLabel")
         composeTestRule.onNodeWithTag("restTimerLabel").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("restBubble").assertIsDisplayed()
+        // Cerrar el globo con la X cancela el descanso.
+        composeTestRule.onNodeWithTag("restBubbleClose").performClick()
+        composeTestRule.onNodeWithTag("restBubble").assertDoesNotExist()
         composeTestRule.onNodeWithTag("currentStageLabel").assertTextEquals("Serie 1 de 4 (efectiva)")
 
         // Registrar la primera serie efectiva avanza el contador de series efectivas.

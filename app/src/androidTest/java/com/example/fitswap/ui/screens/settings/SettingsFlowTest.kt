@@ -83,7 +83,7 @@ class SettingsFlowTest {
         composeTestRule.onNodeWithTag("nextExerciseButton").performClick()
         composeTestRule.onNodeWithTag("registerSetButton").performClick()
         composeTestRule.waitUntilTagExists("restTimerLabel")
-        composeTestRule.onNodeWithTag("restTimerLabel").assertTextEquals("⏱ Descanso: 00:30")
+        composeTestRule.onNodeWithTag("restTimerLabel").assertTextEquals("00:30")
     }
 }
 

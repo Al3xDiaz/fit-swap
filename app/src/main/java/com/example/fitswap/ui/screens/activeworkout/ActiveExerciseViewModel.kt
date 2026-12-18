@@ -39,6 +39,8 @@ import com.example.fitswap.domain.model.RoutineExercise
 import com.example.fitswap.domain.model.SetType
 import com.example.fitswap.timer.CardioTimer
 import com.example.fitswap.timer.CardioTimerStatus
+import com.example.fitswap.timer.RestKind
+import com.example.fitswap.timer.RestSessionHolder
 import com.example.fitswap.timer.RestTimer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
@@ -192,6 +194,7 @@ class ActiveExerciseViewModel @Inject constructor(
     private val galleryRepository: GalleryRepository,
     private val notesRepository: NotesRepository,
     private val restTimerController: RestTimer,
+    private val restSession: RestSessionHolder,
     private val cardioSessionRepository: CardioSessionRepository,
     private val cardioTimerController: CardioTimer,
     private val progressionRepository: ProgressionRepository,
@@ -224,10 +227,6 @@ class ActiveExerciseViewModel @Inject constructor(
     private var completionCountdownJob: Job? = null
     private var loggedSetsJob: Job? = null
 
-    /** Ya se vio correr el descanso entre ejercicios en curso (evita marcarlo "terminado" antes de
-     * que el servicio publique su primer valor). */
-    private var betweenRestSawRunning = false
-
     /** Ids de las series/puntos de historial persistidos en esta sesión de pantalla (ver
      * [registerSet], que ya los guarda en Room de inmediato — no se espera a completar el
      * ejercicio, para no perderlos si el proceso muere en background, p. ej. al cancelar el timer
@@ -249,14 +248,21 @@ class ActiveExerciseViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             restTimerController.remainingSeconds.collect { remaining ->
-                if (remaining != null) betweenRestSawRunning = true
+                _uiState.update { it.copy(restRemainingSeconds = remaining) }
+            }
+        }
+
+        // El descanso entre ejercicios vive en [RestSessionHolder] (sobrevive a la navegación y a
+        // recrear este ViewModel): aquí solo se refleja si ESTE ejercicio lo arrancó.
+        restSession.onExerciseEntered(exerciseId)
+        viewModelScope.launch {
+            restSession.session.collect { session ->
+                val mine = session?.takeIf { it.kind == RestKind.BETWEEN_EXERCISES && it.ownerExerciseId == exerciseId }
                 _uiState.update {
-                    // El descanso entre ejercicios termina al pasar de "corriendo" a nulo (llegó a
-                    // 0 o se canceló desde la notificación); nunca avanza de ejercicio solo.
-                    val finished = it.betweenExercisesRestActive && remaining == null && betweenRestSawRunning
                     it.copy(
-                        restRemainingSeconds = remaining,
-                        betweenExercisesRestFinished = if (it.betweenExercisesRestActive) finished else false,
+                        betweenExercisesRestActive = mine != null,
+                        betweenExercisesRestFinished = mine?.finished == true,
+                        restTotalSeconds = session?.totalSeconds ?: it.restTotalSeconds,
                     )
                 }
             }
@@ -452,43 +458,28 @@ class ActiveExerciseViewModel @Inject constructor(
     }
 
     fun addRestSeconds(seconds: Int) {
-        val remaining = _uiState.value.restRemainingSeconds
-        if (_uiState.value.betweenExercisesRestActive) {
-            startBetweenExercisesRest((remaining ?: 0) + seconds)
+        if (restSession.session.value != null) {
+            restSession.extend(seconds)
             return
         }
         // Sin descanso en curso arranca el propio del ejercicio (el que muestra "Objetivo").
-        val base = remaining?.plus(seconds) ?: (routineExercise?.restSeconds ?: seconds)
-        startRestTimer(base)
+        startRestTimer(routineExercise?.restSeconds ?: seconds)
     }
 
-    /** Salta el descanso en curso. */
-    fun skipRest() = restTimerController.cancel()
+    /** Salta el descanso en curso (cancela y limpia el globo). */
+    fun skipRest() = restSession.close()
 
     /** Descanso entre ejercicios: arranca (o reinicia con otra duración) la cuenta regresiva. */
     private fun startBetweenExercisesRest(totalSeconds: Int) {
-        betweenRestSawRunning = false
-        _uiState.update {
-            it.copy(
-                restTotalSeconds = totalSeconds,
-                betweenExercisesRestActive = true,
-                betweenExercisesRestFinished = false,
-            )
-        }
-        restTimerController.startBetweenExercises(totalSeconds)
+        restSession.start(RestKind.BETWEEN_EXERCISES, exerciseId, totalSeconds)
     }
 
-    /** "Siguiente ejercicio": salta lo que quede del descanso y navega al siguiente del día. */
+    /** "Siguiente ejercicio": navega al siguiente del día SIN tocar el descanso en curso (el globo
+     * sigue contando); si ya había terminado, se limpia el aviso. */
     fun goToNextExercise() {
         val target = nextRoutineExerciseId ?: return
-        restTimerController.cancel()
-        _uiState.update {
-            it.copy(
-                betweenExercisesRestActive = false,
-                betweenExercisesRestFinished = false,
-                autoAdvanceToExerciseId = target,
-            )
-        }
+        if (restSession.session.value?.finished == true) restSession.close()
+        _uiState.update { it.copy(autoAdvanceToExerciseId = target) }
     }
 
     /** Historial del ejercicio activo y de cada uno de sus sustitutos, por separado — cada uno
@@ -815,7 +806,7 @@ class ActiveExerciseViewModel @Inject constructor(
         if (shouldStartRestAfter(current.type, isLastSetOfPlan = planIndex >= plan.size)) {
             startRestTimer(current.restSeconds)
         } else {
-            restTimerController.cancel()
+            restSession.cancelSetRest()
         }
         refreshUiState()
     }
@@ -894,8 +885,7 @@ class ActiveExerciseViewModel @Inject constructor(
      * avanza de ejercicio solo al llegar a cero — el usuario navega manualmente con los botones
      * "Anterior"/"Siguiente" (ver [ActiveExerciseUiState.previousExerciseId]/[nextExerciseId]). */
     private fun startRestTimer(totalSeconds: Int) {
-        _uiState.update { it.copy(restTotalSeconds = totalSeconds) }
-        restTimerController.start(totalSeconds)
+        restSession.start(RestKind.SET, exerciseId, totalSeconds)
     }
 
     /** Termina la rutina conservando todo lo registrado hoy — ver
@@ -930,10 +920,7 @@ class ActiveExerciseViewModel @Inject constructor(
         val displayExercise = substitutedExercise ?: exercise.exercise
         completionCountdownJob?.cancel()
         completionCountdownJob = null
-        if (_uiState.value.betweenExercisesRestActive) {
-            restTimerController.cancel()
-            _uiState.update { it.copy(betweenExercisesRestActive = false, betweenExercisesRestFinished = false) }
-        }
+        if (_uiState.value.betweenExercisesRestActive) restSession.close()
         viewModelScope.launch {
             val today = currentDateProvider.today()
             setRepository.deleteLoggedSetsForDate(exercise.id, today)
