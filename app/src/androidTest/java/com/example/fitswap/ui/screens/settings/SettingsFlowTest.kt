@@ -85,6 +85,17 @@ class SettingsFlowTest {
         composeTestRule.waitUntilTagExists("restTimerLabel")
         composeTestRule.onNodeWithTag("restTimerLabel").assertTextEquals("00:30")
     }
+
+    @Test
+    fun laCuentaAtrasDelCardioSeApagaYSeEditaConElCampo() {
+        composeTestRule.onNodeWithContentDescription("Abrir menú").performClick()
+        composeTestRule.onNodeWithTag("drawerItem_settings").performClick()
+        composeTestRule.onNodeWithTag("graceSecondsField").performScrollTo().assertExists()
+        composeTestRule.onNodeWithTag("graceSwitch").performScrollTo().performClick()
+        composeTestRule.onNodeWithTag("graceSecondsField").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("graceSwitch").performClick()
+        composeTestRule.onNodeWithTag("graceSecondsField").performScrollTo().assertExists()
+    }
 }
 
 private fun ImageBitmap.averageLuminance(): Double {

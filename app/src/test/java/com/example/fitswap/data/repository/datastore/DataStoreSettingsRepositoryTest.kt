@@ -69,4 +69,16 @@ class DataStoreSettingsRepositoryTest {
         repository.replaceSettings(AppSettings(alertsEnabled = true))
         assertEquals(true, repository.observeSettings().first().alertsEnabled)
     }
+
+    @Test
+    fun `cardioGraceSeconds es 5 por defecto, persiste incluido el 0 y replaceSettings lo respeta`() = runTest {
+        val repository = newRepository()
+        assertEquals(5, repository.observeSettings().first().cardioGraceSeconds)
+
+        repository.updateCardioGraceSeconds(0)
+        assertEquals(0, repository.observeSettings().first().cardioGraceSeconds)
+
+        repository.replaceSettings(AppSettings(cardioGraceSeconds = 15))
+        assertEquals(15, repository.observeSettings().first().cardioGraceSeconds)
+    }
 }

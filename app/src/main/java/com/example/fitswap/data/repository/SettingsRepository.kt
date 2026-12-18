@@ -15,6 +15,7 @@ interface SettingsRepository {
     suspend fun updateRestTimerSeconds(restTimerSeconds: Int)
     suspend fun updateColorPalette(colorPalette: ColorPalette)
     suspend fun updateAlertsEnabled(enabled: Boolean)
+    suspend fun updateCardioGraceSeconds(seconds: Int)
 
     /** Usado por Herramientas (M9) al importar un backup. */
     suspend fun replaceSettings(settings: AppSettings)

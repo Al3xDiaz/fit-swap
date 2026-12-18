@@ -15,6 +15,8 @@ import com.example.fitswap.domain.logic.CardioTimerEngine
 import com.example.fitswap.R
 import com.example.fitswap.domain.logic.CardioPhasePlanner
 import com.example.fitswap.domain.model.CardioPhase
+import com.example.fitswap.domain.model.DEFAULT_CARDIO_GRACE_SECONDS
+import com.example.fitswap.data.repository.SettingsRepository
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
@@ -22,7 +24,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+
+private const val GRACE_SETTING_TIMEOUT_MILLIS = 1_500L
 
 const val CARDIO_PROGRESS_CHANNEL_ID = "cardio_timer_progress_v2"
 private const val PROGRESS_NOTIFICATION_ID = 2001
@@ -37,8 +42,9 @@ const val EXTRA_PHASE_MINUTES = "phaseMinutes"
  * Foreground service del timer de cardio, análogo a [RestTimerService] pero contando hacia
  * arriba desde 0 y con control manual (a diferencia del descanso, no se auto-inicia).
  *
- * Al iniciar hay 5 s de gracia (estado GRACE, un pitido por segundo y otro distinto al empezar):
- * el servicio ya está en primer plano y con wake lock desde el primer segundo, pero esos 5 s no
+ * Al iniciar hay una gracia configurable (ajuste `cardioGraceSeconds`, 0 = sin gracia y arranca
+ * directo; estado GRACE, un pitido por segundo y otro distinto al empezar):
+ * el servicio ya está en primer plano y con wake lock desde el primer segundo, pero esos segundos no
  * suman al tiempo ni a las fases; al reanudar tras una pausa no hay gracia. La lógica de tiempos
  * vive en [CardioTimerEngine] (pura, probada en JVM con reloj virtual).
  *
@@ -55,6 +61,7 @@ class CardioTimerService : Service() {
 
     @Inject lateinit var cardioTimerController: AndroidCardioTimerController
     @Inject lateinit var audioAlertPlayer: AudioAlertPlayer
+    @Inject lateinit var settingsRepository: SettingsRepository
 
     private val scope = CoroutineScope(SupervisorJob())
     private val engine = CardioTimerEngine()
@@ -84,13 +91,23 @@ class CardioTimerService : Service() {
         } else {
             emptyList()
         }
-        val events = engine.start(schedule, SystemClock.elapsedRealtime())
-        // Primer plano y wake lock desde el primer segundo de gracia.
-        startForeground(PROGRESS_NOTIFICATION_ID, progressNotification())
-        acquireWakeLock()
-        publish(force = true)
-        handle(events)
-        runTickLoop()
+        scope.launch {
+            // La gracia se lee en CADA inicio (no se cachea): el ajuste puede haber cambiado.
+            // Con tope de 1,5 s: Android exige llamar a startForeground() poco después de
+            // startForegroundService(), así que una lectura lenta no puede retrasarlo.
+            val graceSeconds = runCatching {
+                kotlinx.coroutines.withTimeoutOrNull(GRACE_SETTING_TIMEOUT_MILLIS) {
+                    settingsRepository.observeSettings().first().cardioGraceSeconds
+                }
+            }.getOrNull() ?: DEFAULT_CARDIO_GRACE_SECONDS
+            val events = engine.start(schedule, SystemClock.elapsedRealtime(), graceSeconds)
+            // Primer plano y wake lock desde el primer segundo (de gracia, o de cardio con 0).
+            startForeground(PROGRESS_NOTIFICATION_ID, progressNotification())
+            acquireWakeLock()
+            publish(force = true)
+            handle(events)
+            runTickLoop()
+        }
     }
 
     private fun resume() {
@@ -202,7 +219,7 @@ class CardioTimerService : Service() {
 
     private fun progressNotification(): Notification {
         val content = if (engine.phase == CardioEnginePhase.GRACE) {
-            CardioNotificationContent.grace(engine.graceRemaining)
+            CardioNotificationContent.grace(engine.graceRemaining, engine.graceSeconds)
         } else {
             CardioNotificationContent.of(engine.phase == CardioEnginePhase.RUNNING, engine.elapsedSeconds, engine.schedule)
         }

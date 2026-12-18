@@ -34,7 +34,8 @@ class CardioNotificationFactoryTest {
         assertEquals(300, n.extras.getInt(Notification.EXTRA_PROGRESS_MAX))
         assertEquals(60, n.extras.getInt(Notification.EXTRA_PROGRESS))
         assertEquals(listOf("Pausar", "Detener"), n.actions.map { it.title.toString() })
-        assertEquals("Fase 1 de 2 · Calentamiento", n.extras.getString(Notification.EXTRA_TITLE))
+        assertEquals("Calentamiento · 1/2", n.extras.getString(Notification.EXTRA_TITLE))
+        assertEquals("04:00", n.extras.getString(Notification.EXTRA_TEXT))
         assertNotNull(n.contentIntent)
     }
 
@@ -58,6 +59,17 @@ class CardioNotificationFactoryTest {
         assertEquals(Notification.VISIBILITY_PUBLIC, n.visibility)
         assertEquals(Notification.CATEGORY_WORKOUT, n.category)
         assertEquals("04:00", n.shortCriticalText)
+        assertEquals(CardioNotificationContent.accentOf("warmup"), n.color)
         assertTrue(n.extras.getString(Notification.EXTRA_TEMPLATE)!!.endsWith("ProgressStyle"))
+    }
+
+    @Test
+    fun compatColoreaLaEtapaYEnPausaEsNeutra() {
+        val factory = CardioNotificationFactory(context, sdkInt = 35)
+        val running = factory.build(CardioNotificationContent.of(true, 400, schedule))
+        assertEquals(CardioNotificationContent.accentOf("high"), running.color)
+        val paused = factory.build(CardioNotificationContent.of(false, 400, schedule))
+        assertEquals("En pausa · 02:20", paused.extras.getString(Notification.EXTRA_TEXT))
+        assertEquals(listOf("Reanudar", "Detener"), paused.actions.map { it.title.toString() })
     }
 }

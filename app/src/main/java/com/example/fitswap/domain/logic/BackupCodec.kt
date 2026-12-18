@@ -2,6 +2,7 @@ package com.example.fitswap.domain.logic
 
 import com.example.fitswap.domain.model.CURRENT_BACKUP_FORMAT_VERSION
 import com.example.fitswap.domain.model.ExportedData
+import com.example.fitswap.domain.model.MAX_CARDIO_GRACE_SECONDS
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -73,6 +74,9 @@ object BackupCodec {
         }
         fun finite(v: Double) = !v.isNaN() && !v.isInfinite()
 
+        require(data.settings.cardioGraceSeconds in 0..MAX_CARDIO_GRACE_SECONDS) {
+            "cuenta atrás del cardio (${data.settings.cardioGraceSeconds} s)"
+        }
         data.history.forEach {
             require(it.id.isNotBlank() && it.exerciseId.isNotBlank()) { "serie del historial sin id" }
             require(it.reps >= 0 && finite(it.weightKg) && it.weightKg >= 0) { "serie del historial ${it.id}" }

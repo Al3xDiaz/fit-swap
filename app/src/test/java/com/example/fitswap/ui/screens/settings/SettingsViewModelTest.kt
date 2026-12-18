@@ -103,4 +103,26 @@ class SettingsViewModelTest {
 
         assertEquals(false, viewModel.saveHeight(170.0))
     }
+
+    @Test
+    fun `la gracia del cardio es 5 por defecto y acepta 0 y 1 a 15`() = runTest {
+        val settingsRepository = FakeSettingsRepository()
+        val viewModel = viewModel(settingsRepository = settingsRepository)
+        assertEquals(5, settingsRepository.observeSettings().first().cardioGraceSeconds)
+
+        listOf(0, 1, 10, 15, 5).forEach { seconds ->
+            assertEquals(true, viewModel.onCardioGraceSecondsSelected(seconds))
+            assertEquals(seconds, settingsRepository.observeSettings().first().cardioGraceSeconds)
+        }
+    }
+
+    @Test
+    fun `una gracia fuera de rango no se guarda`() = runTest {
+        val settingsRepository = FakeSettingsRepository()
+        val viewModel = viewModel(settingsRepository = settingsRepository)
+
+        listOf(-1, 16, 99).forEach { assertEquals(false, viewModel.onCardioGraceSecondsSelected(it)) }
+
+        assertEquals(5, settingsRepository.observeSettings().first().cardioGraceSeconds)
+    }
 }

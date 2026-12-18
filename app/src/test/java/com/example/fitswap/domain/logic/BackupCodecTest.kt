@@ -164,4 +164,31 @@ class BackupCodecTest {
         )
         assertEquals(ExerciseType.CARDIO, BackupCodec.decode(BackupCodec.encode(data)).exercises.single().exercise.type)
     }
+
+    @Test
+    fun `un respaldo sin cardioGraceSeconds da 5 por defecto`() {
+        val v1 = """{"routines": [], "history": [], "notes": [], "settings": {"theme": "DARK"}}"""
+        assertEquals(5, BackupCodec.decode(v1).settings.cardioGraceSeconds)
+        val v2 = """{"formatVersion": 2, "routines": [], "history": [], "notes": [], "settings": {}}"""
+        assertEquals(5, BackupCodec.decode(v2).settings.cardioGraceSeconds)
+    }
+
+    @Test
+    fun `la gracia del cardio hace ida y vuelta en el respaldo incluido el 0`() {
+        listOf(0, 3, 15).forEach { grace ->
+            val data = fullData().copy(settings = AppSettings(cardioGraceSeconds = grace))
+            val text = BackupCodec.encode(data)
+            assertTrue(text.contains("\"cardioGraceSeconds\": $grace"))
+            assertEquals(grace, BackupCodec.decode(text).settings.cardioGraceSeconds)
+        }
+    }
+
+    @Test
+    fun `una gracia fuera de 0 a 15 se rechaza`() {
+        listOf(-1, 16).forEach { grace ->
+            val text = """{"formatVersion": 2, "routines": [], "history": [], "notes": [],
+                "settings": {"cardioGraceSeconds": $grace}}"""
+            assertTrue(runCatching { BackupCodec.decode(text) }.exceptionOrNull() is BackupFormatException)
+        }
+    }
 }

@@ -45,7 +45,6 @@ class CardioNotificationFactory(
         val builder = NotificationCompat.Builder(context, channelId)
             .setContentTitle(content.title)
             .setContentText(content.text)
-            .setSubText(content.subText)
             .setSmallIcon(R.drawable.ic_notification_timer)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -53,6 +52,8 @@ class CardioNotificationFactory(
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setContentIntent(openAppPendingIntent(context, OPEN_APP_REQUEST_CODE))
+        // Aquí sí se colorea el fondo: los acentos son oscuros (>= 4,5:1 con texto blanco).
+        content.accentColor?.let { builder.setColor(it).setColorized(true) }
         if (content.phaseProgressMax > 0) builder.setProgress(content.phaseProgressMax, content.phaseProgress, false)
         if (content.chronometer) {
             builder.setShowWhen(true).setUsesChronometer(true).setWhen(nowMillis - content.elapsedSeconds * 1000L)
@@ -94,7 +95,6 @@ internal object CardioNotificationApi36 {
         val builder = Notification.Builder(context, channelId)
             .setContentTitle(content.title)
             .setContentText(content.text)
-            .setSubText(content.subText)
             .setSmallIcon(R.drawable.ic_notification_timer)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -102,6 +102,9 @@ internal object CardioNotificationApi36 {
             .setCategory(Notification.CATEGORY_WORKOUT)
             .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
             .setContentIntent(openAppPendingIntent(context, OPEN_APP_REQUEST_CODE))
+        // Solo setColor (tinte de icono, nombre y acciones): una notificación colorizada no puede
+        // promoverse a Live Update y el fondo coloreado taparía los segmentos de la barra.
+        content.accentColor?.let { builder.setColor(it) }
         content.shortCriticalText?.let { builder.setShortCriticalText(it) }
         if (content.chronometer) {
             builder.setShowWhen(true).setUsesChronometer(true).setWhen(nowMillis - content.elapsedSeconds * 1000L)

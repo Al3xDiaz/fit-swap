@@ -16,6 +16,15 @@ enum class UnitSystem { METRIC, IMPERIAL }
 @Serializable
 enum class ColorPalette { DYNAMIC, CLASSIC, ENERGY, STEEL, NEON }
 
+/** Gracia por defecto de la cuenta atrás previa al cardio (segundos). */
+const val DEFAULT_CARDIO_GRACE_SECONDS = 5
+
+/** Rango de la cuenta atrás del cardio al activarla (Configuraciones); 0 = desactivada. */
+const val MIN_CARDIO_GRACE_SECONDS = 1
+
+/** Máximo de la cuenta atrás; el respaldo acepta 0..[MAX_CARDIO_GRACE_SECONDS]. */
+const val MAX_CARDIO_GRACE_SECONDS = 15
+
 @Serializable
 data class AppSettings(
     val theme: AppTheme = AppTheme.SYSTEM,
@@ -26,4 +35,6 @@ data class AppSettings(
     val colorPalette: ColorPalette = ColorPalette.DYNAMIC,
     /** Sonido y vibración de los avisos (fin de descanso, cambio de fase de cardio). */
     val alertsEnabled: Boolean = true,
+    /** Cuenta atrás previa al cardio (0 = sin gracia). Los respaldos antiguos sin el campo dan 5. */
+    val cardioGraceSeconds: Int = DEFAULT_CARDIO_GRACE_SECONDS,
 )

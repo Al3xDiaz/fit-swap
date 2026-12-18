@@ -3,7 +3,7 @@ package com.example.fitswap.timer
 import com.example.fitswap.domain.model.CardioPhase
 import kotlinx.coroutines.flow.StateFlow
 
-/** [GRACE]: cuenta atrás previa (5 s) tras pulsar "Iniciar"; el cronómetro aún no corre. */
+/** [GRACE]: cuenta atrás previa (ajustable) tras pulsar "Iniciar"; el cronómetro aún no corre. */
 enum class CardioTimerStatus { STOPPED, GRACE, RUNNING, PAUSED }
 
 /** [graceSecondsRemaining] solo es > 0 en [CardioTimerStatus.GRACE]; en gracia [elapsedSeconds] es 0. */

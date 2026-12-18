@@ -9,6 +9,8 @@ import com.example.fitswap.domain.model.AppTheme
 import com.example.fitswap.domain.model.BiologicalSex
 import com.example.fitswap.domain.model.BodyProfile
 import com.example.fitswap.domain.model.ColorPalette
+import com.example.fitswap.domain.model.MAX_CARDIO_GRACE_SECONDS
+import com.example.fitswap.domain.model.MIN_CARDIO_GRACE_SECONDS
 import com.example.fitswap.domain.model.UiDensity
 import com.example.fitswap.domain.model.UnitSystem
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -59,6 +61,13 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { settingsRepository.updateAlertsEnabled(enabled) }
     }
 
+    /** Guarda la gracia (0 = desactivada, 1..15 s); fuera de rango no se guarda y devuelve `false`. */
+    fun onCardioGraceSecondsSelected(seconds: Int): Boolean {
+        if (!isValidCardioGrace(seconds)) return false
+        viewModelScope.launch { settingsRepository.updateCardioGraceSeconds(seconds) }
+        return true
+    }
+
     /** Las escrituras del perfil leen-modifican-escriben; el mutex las serializa en orden de llegada
      * para que dos cambios seguidos (p. ej. teclear "1", "16", "160") no se pisen entre sí. */
     private val profileMutex = Mutex()
@@ -97,6 +106,8 @@ class SettingsViewModel @Inject constructor(
     }
 
     companion object {
+        fun isValidCardioGrace(seconds: Int): Boolean = seconds == 0 || seconds in MIN_CARDIO_GRACE_SECONDS..MAX_CARDIO_GRACE_SECONDS
+
         val HEIGHT_RANGE_CM = 50.0..250.0
 
         /** `null` (borrar) es válido; si hay valor debe estar en [HEIGHT_RANGE_CM]. */

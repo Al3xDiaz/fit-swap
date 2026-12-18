@@ -22,7 +22,11 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -30,6 +34,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.fitswap.domain.model.AppTheme
+import com.example.fitswap.domain.model.DEFAULT_CARDIO_GRACE_SECONDS
+import com.example.fitswap.domain.model.MAX_CARDIO_GRACE_SECONDS
+import com.example.fitswap.domain.model.MIN_CARDIO_GRACE_SECONDS
 import com.example.fitswap.domain.model.BiologicalSex
 import com.example.fitswap.domain.model.ColorPalette
 import com.example.fitswap.domain.model.UiDensity
@@ -142,6 +149,43 @@ fun SettingsScreen(
                         selected = settings.restTimerSeconds == seconds,
                         onClick = { viewModel.onRestTimerSecondsSelected(seconds) },
                         testTag = "restTimerOption_$seconds"
+                    )
+                }
+            }
+            SettingsSection(title = "Cuenta atrás del cardio") {
+                // Recuerda el último valor para reactivar el interruptor (si nunca hubo, 5).
+                var lastGrace by remember { mutableIntStateOf(DEFAULT_CARDIO_GRACE_SECONDS) }
+                LaunchedEffect(settings.cardioGraceSeconds) {
+                    if (settings.cardioGraceSeconds > 0) lastGrace = settings.cardioGraceSeconds
+                }
+                val graceEnabled = settings.cardioGraceSeconds > 0
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        "Cuenta atrás antes de iniciar",
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Switch(
+                        checked = graceEnabled,
+                        onCheckedChange = { viewModel.onCardioGraceSecondsSelected(if (it) lastGrace else 0) },
+                        modifier = Modifier.testTag("graceSwitch"),
+                    )
+                }
+                if (graceEnabled) {
+                    // Solo se guardan valores 1..15; vacío o fuera de rango se queda sin guardar.
+                    NumericTextField(
+                        value = settings.cardioGraceSeconds.toDouble(),
+                        onValueChange = { v ->
+                            val seconds = v?.toInt()
+                            if (seconds != null && seconds in MIN_CARDIO_GRACE_SECONDS..MAX_CARDIO_GRACE_SECONDS) {
+                                viewModel.onCardioGraceSecondsSelected(seconds)
+                            }
+                        },
+                        label = "Segundos",
+                        maxIntDigits = 2,
+                        maxDecimals = 0,
+                        supportingText = "De $MIN_CARDIO_GRACE_SECONDS a $MAX_CARDIO_GRACE_SECONDS s",
+                        modifier = Modifier.testTag("graceSecondsField"),
                     )
                 }
             }

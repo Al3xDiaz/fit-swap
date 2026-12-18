@@ -44,6 +44,10 @@ class FakeSettingsRepository @Inject constructor() : SettingsRepository {
         settings.update { it.copy(alertsEnabled = enabled) }
     }
 
+    override suspend fun updateCardioGraceSeconds(seconds: Int) {
+        settings.update { it.copy(cardioGraceSeconds = seconds) }
+    }
+
     override suspend fun replaceSettings(settings: AppSettings) {
         this.settings.value = settings
     }

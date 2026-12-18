@@ -210,4 +210,47 @@ class CardioTimerEngineTest {
         assertTrue(engine.start(free, 0).isEmpty())
         assertEquals(CardioEnginePhase.RUNNING, engine.phase)
     }
+
+    @Test
+    fun `con gracia 0 al iniciar arranca en RUNNING sin eventos ni estado GRACE`() {
+        val engine = CardioTimerEngine()
+        assertTrue(engine.start(free, 0, graceSeconds = 0).isEmpty())
+        assertEquals(CardioEnginePhase.RUNNING, engine.phase)
+        assertEquals(0, engine.graceRemaining)
+        val events = engine.run(0, 3000)
+        assertTrue(events.none { it is CardioEngineEvent.GraceTick || it is CardioEngineEvent.GraceFinished })
+        assertEquals(3, engine.elapsedSeconds)
+    }
+
+    @Test
+    fun `la gracia configurada 3 10 y 15 cuenta desde su valor y dura exactamente eso`() {
+        listOf(3, 10, 15).forEach { grace ->
+            val engine = CardioTimerEngine()
+            val events = engine.start(free, 0, graceSeconds = grace).toMutableList()
+            assertEquals(listOf<CardioEngineEvent>(CardioEngineEvent.GraceTick(grace)), events)
+            assertEquals(grace, engine.graceRemaining)
+            events += engine.run(0, grace * 1000L - 1000)
+            assertEquals(CardioEnginePhase.GRACE, engine.phase)
+            events += engine.run(grace * 1000L - 1000, grace * 1000L)
+            assertEquals(CardioEnginePhase.RUNNING, engine.phase)
+            assertEquals(
+                (grace downTo 1).toList(),
+                events.filterIsInstance<CardioEngineEvent.GraceTick>().map { it.remaining },
+            )
+            assertEquals(1, events.count { it is CardioEngineEvent.GraceFinished })
+            assertEquals(0, engine.elapsedSeconds)
+        }
+    }
+
+    @Test
+    fun `la gracia se relee en cada start y no queda cacheada`() {
+        val engine = CardioTimerEngine()
+        engine.start(free, 0, graceSeconds = 10)
+        engine.stop(0)
+        assertTrue(engine.start(free, 0, graceSeconds = 0).isEmpty())
+        assertEquals(CardioEnginePhase.RUNNING, engine.phase)
+        engine.stop(0)
+        engine.start(free, 0, graceSeconds = 3)
+        assertEquals(3, engine.graceRemaining)
+    }
 }

@@ -5,7 +5,7 @@ enum class CardioEnginePhase { STOPPED, GRACE, RUNNING, PAUSED }
 
 /** Hechos que el servicio debe convertir en sonido/notificación. */
 sealed interface CardioEngineEvent {
-    /** Pitido de la cuenta atrás de gracia; [remaining] va de 5 a 1. */
+    /** Pitido de la cuenta atrás de gracia; [remaining] va de la gracia configurada a 1. */
     data class GraceTick(val remaining: Int) : CardioEngineEvent
     /** La gracia terminó y el cronómetro arrancó (sonido de "ya"). */
     data object GraceFinished : CardioEngineEvent
@@ -20,9 +20,12 @@ sealed interface CardioEngineEvent {
  * eventos ocurridos (el sistema puede dormir y saltarse segundos: se avisa solo del último).
  */
 class CardioTimerEngine(
-    private val graceSeconds: Int = GRACE_SECONDS,
+    graceSeconds: Int = GRACE_SECONDS,
     private val milestoneIntervalSeconds: Int = 600,
 ) {
+    /** Gracia de la sesión en curso; se fija en cada [start] (el ajuste se lee al iniciar, no se cachea). */
+    var graceSeconds: Int = graceSeconds.coerceAtLeast(0)
+        private set
     var phase: CardioEnginePhase = CardioEnginePhase.STOPPED
         private set
     var elapsedSeconds: Int = 0
@@ -36,8 +39,17 @@ class CardioTimerEngine(
     private var runStartMillis = 0L
     private var baseElapsedSeconds = 0
 
-    /** Arranca una sesión nueva: entra en gracia y emite el primer pitido (5). */
-    fun start(schedule: List<CardioSegment>, nowMillis: Long): List<CardioEngineEvent> {
+    /**
+     * Arranca una sesión nueva: entra en gracia y emite el primer pitido. [graceSeconds] (el ajuste
+     * del usuario leído al iniciar) sustituye al del constructor; con 0 arranca directo en RUNNING,
+     * sin estado GRACE ni eventos de gracia.
+     */
+    fun start(
+        schedule: List<CardioSegment>,
+        nowMillis: Long,
+        graceSeconds: Int = this.graceSeconds,
+    ): List<CardioEngineEvent> {
+        this.graceSeconds = graceSeconds.coerceAtLeast(0)
         this.schedule = schedule
         elapsedSeconds = 0
         baseElapsedSeconds = 0
@@ -125,6 +137,6 @@ class CardioTimerEngine(
     }
 
     companion object {
-        const val GRACE_SECONDS = 5
+        const val GRACE_SECONDS = com.example.fitswap.domain.model.DEFAULT_CARDIO_GRACE_SECONDS
     }
 }
