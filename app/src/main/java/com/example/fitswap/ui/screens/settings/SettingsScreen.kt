@@ -16,7 +16,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import android.os.Build
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.platform.LocalContext
+import com.example.fitswap.timer.cardioChannelSettingsIntent
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Scaffold
@@ -207,6 +211,19 @@ fun SettingsScreen(
                         onCheckedChange = viewModel::onAlertsEnabledChanged,
                         modifier = Modifier.testTag("alertsSwitch"),
                     )
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    val context = LocalContext.current
+                    Text(
+                        "Si la tarjeta del cardio no aparece con el teléfono bloqueado, revisa los ajustes de " +
+                            "notificaciones del sistema (mostrar en pantalla de bloqueo y notificaciones silenciosas).",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    OutlinedButton(
+                        onClick = { context.startActivity(cardioChannelSettingsIntent(context)) },
+                        modifier = Modifier.fillMaxWidth().testTag("cardioNotificationSettingsButton"),
+                    ) { Text("Ajustes de notificaciones del cardio") }
                 }
             }
         }

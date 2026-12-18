@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -76,7 +77,8 @@ class RestBubbleViewModel @Inject constructor(
 
 /**
  * Overlay a nivel de app (se monta sobre el NavHost, sin SYSTEM_ALERT_WINDOW): globo arrastrable
- * con el descanso en curso. La posición (distancia al borde inferior-derecho, en px) se recuerda
+ * con el descanso en curso. La posición (distancia al borde inferior-derecho, en px, lógica en
+ * [RestBubblePosition]) se recuerda
  * mientras la actividad vive. Por defecto queda abajo a la derecha, por encima de la barra
  * Anterior/Siguiente.
  */
@@ -94,16 +96,19 @@ fun RestBubbleHost(viewModel: RestBubbleViewModel = hiltViewModel()) {
     BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
         val maxW = constraints.maxWidth.toFloat()
         val maxH = constraints.maxHeight.toFloat()
-        val clampedEnd = endPx.coerceIn(0f, (maxW - size.width).coerceAtLeast(0f))
-        val clampedBottom = bottomPx.coerceIn(0f, (maxH - size.height).coerceAtLeast(0f))
+        val clamped = RestBubblePosition.clamp(endPx, bottomPx, maxW, maxH, size.width.toFloat(), size.height.toFloat())
+        val clampedEnd = clamped.first
+        val clampedBottom = clamped.second
         RestBubble(
             state = bubbleState,
             onClose = viewModel::close,
             onAdd = viewModel::addThirtySeconds,
             onFinishedTimeout = viewModel::onFinishedTimeout,
             onDrag = { dx, dy ->
-                endPx = (clampedEnd - dx).coerceIn(0f, (maxW - size.width).coerceAtLeast(0f))
-                bottomPx = (clampedBottom - dy).coerceIn(0f, (maxH - size.height).coerceAtLeast(0f))
+                // Se lee el estado vigente (no los valores de la composición que creó el gesto).
+                val next = RestBubblePosition.drag(endPx, bottomPx, dx, dy, maxW, maxH, size.width.toFloat(), size.height.toFloat())
+                endPx = next.first
+                bottomPx = next.second
             },
             modifier = Modifier
                 .align(Alignment.TopStart)
@@ -124,6 +129,8 @@ fun RestBubble(
     onDrag: (dx: Float, dy: Float) -> Unit = { _, _ -> },
 ) {
     var expanded by remember { mutableStateOf(false) }
+    // `pointerInput(Unit)` no se reinicia: sin esto el gesto usaría el `onDrag` de la primera composición.
+    val currentOnDrag by rememberUpdatedState(onDrag)
     LaunchedEffect(state.finished) {
         if (state.finished) {
             delay(RestSessions.FINISHED_VISIBLE_MILLIS)
@@ -147,7 +154,7 @@ fun RestBubble(
             .pointerInput(Unit) {
                 detectDragGestures { change, drag ->
                     change.consume()
-                    onDrag(drag.x, drag.y)
+                    currentOnDrag(drag.x, drag.y)
                 }
             }
             .clickable(onClickLabel = "Mostrar u ocultar opciones del descanso") { expanded = !expanded },

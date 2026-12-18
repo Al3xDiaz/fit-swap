@@ -11,7 +11,6 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!-- Android 16+: permite pedir que la notificación del cardio se muestre como Live Update (chip en la barra de estado y en la pantalla de bloqueo). Se concede al instalar; el usuario puede desactivarlo en Ajustes. -->
-    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
 
     <application
         android:name=".FitSwapApp"

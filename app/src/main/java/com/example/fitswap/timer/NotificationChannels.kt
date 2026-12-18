@@ -4,6 +4,8 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.content.Intent
+import android.provider.Settings
 import android.os.Build
 import androidx.annotation.RequiresApi
 
@@ -68,3 +70,11 @@ fun Context.createFitSwapNotificationChannels() {
 
     notificationManager.createNotificationChannels(listOf(progressChannel, cardioProgressChannel, alertChannel))
 }
+
+/** Intent a los ajustes del canal del cardio (Android 8+); desde ahí el usuario controla, p. ej.,
+ * si la tarjeta aparece en la pantalla de bloqueo. */
+@RequiresApi(Build.VERSION_CODES.O)
+fun cardioChannelSettingsIntent(context: Context): Intent =
+    Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        .putExtra(Settings.EXTRA_CHANNEL_ID, CARDIO_PROGRESS_CHANNEL_ID)
