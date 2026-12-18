@@ -11,7 +11,10 @@ import android.os.Build
 import android.os.Bundle
 import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
+import com.example.fitswap.BuildConfig
 import com.example.fitswap.R
+import com.example.fitswap.data.debug.DebugFlags
+import com.example.fitswap.domain.logic.CardioNotificationStyle
 import com.example.fitswap.domain.logic.CardioNotificationContent
 
 private const val OPEN_APP_REQUEST_CODE = 2
@@ -31,14 +34,17 @@ class CardioNotificationFactory(
     private val context: Context,
     private val channelId: String = CARDIO_PROGRESS_CHANNEL_ID,
     private val sdkInt: Int = Build.VERSION.SDK_INT,
+    private val isDebug: Boolean = BuildConfig.DEBUG,
+    /** Se lee en cada `build` (SharedPreferences está en memoria), así el cambio aplica al siguiente re-post. */
+    private val colorizedFlag: () -> Boolean = { isDebug && DebugFlags.isCardioNotificationColorized(context) },
 ) {
     // [sdkInt] es inyectable (para probar), así que lint no reconoce el chequeo de versión.
     @SuppressLint("NewApi")
     fun build(content: CardioNotificationContent, nowMillis: Long = System.currentTimeMillis()): Notification =
-        if (sdkInt >= LIVE_UPDATES_SDK) {
-            CardioNotificationApi36.build(context, channelId, content, nowMillis)
-        } else {
-            buildCompat(content, nowMillis)
+        when (CardioNotificationStyle.choose(sdkInt, isDebug && colorizedFlag(), isDebug)) {
+            CardioNotificationStyle.LIVE_UPDATE -> CardioNotificationApi36.build(context, channelId, content, nowMillis)
+            // Camino de prueba (solo debug): fondo coloreado sin ProgressStyle ni promoción.
+            CardioNotificationStyle.COLORIZED, CardioNotificationStyle.COMPAT -> buildCompat(content, nowMillis)
         }
 
     private fun buildCompat(content: CardioNotificationContent, nowMillis: Long): Notification {
