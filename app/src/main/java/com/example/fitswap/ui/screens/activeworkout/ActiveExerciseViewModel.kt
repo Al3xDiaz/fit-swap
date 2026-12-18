@@ -28,6 +28,7 @@ import com.example.fitswap.domain.logic.LoggedSetEditing
 import com.example.fitswap.domain.logic.SetEdit
 import com.example.fitswap.domain.logic.HistorySession
 import com.example.fitswap.domain.logic.SetPlanner
+import com.example.fitswap.domain.logic.SuggestedReps
 import com.example.fitswap.domain.model.CardioSession
 import com.example.fitswap.domain.model.Exercise
 import com.example.fitswap.domain.model.ExerciseType
@@ -225,6 +226,15 @@ class ActiveExerciseViewModel @Inject constructor(
     private var manualStageWeightOverrideKg: Double? = null
     private var substitutedExercise: Exercise? = null
     private var historyJob: Job? = null
+
+    /** Reps de la última efectiva de hoy / del día previo más reciente del ejercicio mostrado
+     * (ver [SuggestedReps]); se cargan antes del primer [refreshUiState] para evitar saltos. */
+    private var todayLastEffectiveReps: Int? = null
+    private var previousLastEffectiveReps: Int? = null
+
+    /** El usuario cambió a mano las reps de la serie actual: [refreshUiState] no las pisa. Se
+     * limpia al avanzar de serie y al reiniciar el ejercicio. */
+    private var repsTouched = false
     private var galleryJob: Job? = null
     private var completionCountdownJob: Job? = null
     private var loggedSetsJob: Job? = null
@@ -392,6 +402,7 @@ class ActiveExerciseViewModel @Inject constructor(
                     return@collect
                 }
 
+                loadSuggestedRepsSources(activeExercise)
                 val lastWeight = resolveSuggestedWeight(activeExercise)
                 // Decisión tomada al terminar este ejercicio la última vez: subir abre el sheet con
                 // el peso anterior + un paso; bajar resta un paso sin preguntar; igual reutiliza.
@@ -436,6 +447,14 @@ class ActiveExerciseViewModel @Inject constructor(
         historyRepository.lastWeightKg(exercise.id)?.let { return it }
         val substitutes = substituteRepository.substitutesFor(exercise.id)
         return substitutes.firstNotNullOfOrNull { historyRepository.lastWeightKg(it.id) }
+    }
+
+    /** Lee el historial del ejercicio mostrado (un sustituto tiene el suyo, no el del original). */
+    private suspend fun loadSuggestedRepsSources(activeExercise: Exercise) {
+        val points = historyRepository.observeHistory(activeExercise.id).first()
+        val today = currentDateProvider.today()
+        todayLastEffectiveReps = SuggestedReps.todayLastEffectiveReps(points, activeExercise.id, today)
+        previousLastEffectiveReps = SuggestedReps.previousLastEffectiveReps(points, activeExercise.id, today)
     }
 
     private var previousSessionJob: Job? = null
@@ -658,10 +677,12 @@ class ActiveExerciseViewModel @Inject constructor(
     }
 
     fun incrementReps() {
+        repsTouched = true
         _uiState.update { it.copy(currentReps = it.currentReps + 1, currentRepsInput = "${it.currentReps + 1}") }
     }
 
     fun decrementReps() {
+        repsTouched = true
         _uiState.update {
             val newReps = (it.currentReps - 1).coerceAtLeast(0)
             it.copy(currentReps = newReps, currentRepsInput = "$newReps")
@@ -672,6 +693,7 @@ class ActiveExerciseViewModel @Inject constructor(
      * criterio que [onEffectiveWeightInputChanged]: el texto se refleja tal cual, el valor
      * comprometido solo se actualiza cuando parsea. */
     fun onRepsInputChanged(text: String) {
+        repsTouched = true
         _uiState.update { it.copy(currentRepsInput = text) }
         text.toIntOrNull()?.let { parsed ->
             _uiState.update { it.copy(currentReps = parsed.coerceAtLeast(0)) }
@@ -681,6 +703,7 @@ class ActiveExerciseViewModel @Inject constructor(
     /** Si el campo de reps queda vacío al perder el foco, se restaura a 1. */
     fun onRepsFocusChanged(isFocused: Boolean) {
         if (isFocused || _uiState.value.currentRepsInput.isNotBlank()) return
+        repsTouched = true
         _uiState.update { it.copy(currentReps = 1, currentRepsInput = "1") }
     }
 
@@ -733,6 +756,8 @@ class ActiveExerciseViewModel @Inject constructor(
                 )
                 historyRepository.updateHistoryPoint(point.copy(reps = edit.reps, weightKg = edit.weightKg))
             }
+            val points = historyRepository.observeHistory(displayExercise.id).first()
+            todayLastEffectiveReps = SuggestedReps.todayLastEffectiveReps(points, displayExercise.id, today)
             // Las reps efectivas de hoy alimentan la sugerencia de progresión.
             todayEffectiveReps.clear()
             todayEffectiveReps += setRepository.observeLoggedSets(exercise.id, today).first()
@@ -793,7 +818,11 @@ class ActiveExerciseViewModel @Inject constructor(
         )
         sessionLoggedSetIds += loggedSet.id
         sessionHistoryPointIds += historyPoint.id
-        if (current.type == SetType.EFFECTIVE) todayEffectiveReps += state.currentReps
+        if (current.type == SetType.EFFECTIVE) {
+            todayEffectiveReps += state.currentReps
+            todayLastEffectiveReps = state.currentReps
+        }
+        repsTouched = false
 
         // Se persiste de inmediato (no se espera a "Completar ejercicio") para no perder la
         // serie si el proceso muere en background — ver comentario de [sessionLoggedSetIds].
@@ -933,6 +962,8 @@ class ActiveExerciseViewModel @Inject constructor(
             sessionLoggedSetIds.clear()
             sessionHistoryPointIds.clear()
             todayEffectiveReps.clear()
+            todayLastEffectiveReps = null
+            repsTouched = false
             planIndex = 0
             loggedSetSeq = 0
             manualStageWeightOverrideKg = null
@@ -952,7 +983,10 @@ class ActiveExerciseViewModel @Inject constructor(
         val effectiveSetsDone = plan.take(planIndex).count { it.type == SetType.EFFECTIVE }
         val effectiveSetsTotal = plan.count { it.type == SetType.EFFECTIVE }
 
-        val newReps = current?.plannedReps ?: _uiState.value.currentReps
+        val newReps = when {
+            current == null || repsTouched -> _uiState.value.currentReps
+            else -> SuggestedReps.resolve(current, todayLastEffectiveReps, previousLastEffectiveReps)
+        }
 
         _uiState.update { state ->
             state.copy(

@@ -910,4 +910,94 @@ class ActiveExerciseViewModelTest {
         assertTrue(restTimer.lastStartedBetweenExercises)
         assertTrue(viewModel.uiState.first().betweenExercisesRestActive)
     }
+
+    // --- Reps sugeridas por defecto (última usada, no el mínimo de la rutina) ---
+
+    private fun pt(id: String, ex: String, date: java.time.LocalDate, reps: Int) =
+        com.example.fitswap.domain.model.HistoryPoint(id, ex, date, SetType.EFFECTIVE, reps, 10.0)
+
+    private suspend fun ActiveExerciseViewModel.advanceToEffective(): com.example.fitswap.ui.screens.activeworkout.ActiveExerciseUiState {
+        var state = uiState.first { !it.isLoading }
+        while (state.currentSet?.type != SetType.EFFECTIVE) {
+            registerSet()
+            state = uiState.value
+        }
+        return state
+    }
+
+    @Test
+    fun `primera vez la serie efectiva arranca con las reps prescritas`() = runTest {
+        val vm = viewModel(ELEVACIONES_ID)
+        val state = vm.advanceToEffective()
+        assertEquals(state.currentSet!!.plannedReps, state.currentReps)
+    }
+
+    @Test
+    fun `dos series efectivas seguidas conservan las reps de la primera`() = runTest {
+        val vm = viewModel(ELEVACIONES_ID)
+        val first = vm.advanceToEffective()
+        repeat(3) { vm.incrementReps() }
+        val chosen = first.currentSet!!.plannedReps + 3
+        assertEquals(chosen, vm.uiState.value.currentReps)
+        vm.registerSet()
+        assertEquals(chosen, vm.uiState.value.currentReps)
+        assertEquals("$chosen", vm.uiState.value.currentRepsInput)
+    }
+
+    @Test
+    fun `otro dia toma las reps de la ultima sesion y el calentamiento no`() = runTest {
+        val history = FakeHistoryRepository()
+        val exId = viewModel(ELEVACIONES_ID, historyRepository = history).uiState.first { !it.isLoading }.exercise!!.id
+        history.addHistoryPoint(pt("$exId-1", exId, TODAY.minusDays(3), 17))
+        val vm = viewModel(ELEVACIONES_ID, historyRepository = history)
+        val warm = vm.uiState.first { !it.isLoading }
+        assertEquals(warm.currentSet!!.plannedReps, warm.currentReps)
+        assertEquals(17, vm.advanceToEffective().currentReps)
+    }
+
+    @Test
+    fun `reiniciar el ejercicio vuelve al historial previo y no a lo de hoy`() = runTest {
+        val history = FakeHistoryRepository()
+        val exId = viewModel(ELEVACIONES_ID, historyRepository = history).uiState.first { !it.isLoading }.exercise!!.id
+        history.addHistoryPoint(pt("$exId-1", exId, TODAY.minusDays(3), 17))
+        val vm = viewModel(ELEVACIONES_ID, historyRepository = history)
+        vm.advanceToEffective()
+        vm.incrementReps()
+        vm.registerSet()
+        assertEquals(18, vm.uiState.value.currentReps)
+        vm.discardExerciseData()
+        val reset = vm.advanceToEffective()
+        assertEquals(17, reset.currentReps)
+    }
+
+    @Test
+    fun `refrescar por otros motivos no pisa las reps cambiadas a mano`() = runTest {
+        val vm = viewModel(ELEVACIONES_ID)
+        val start = vm.uiState.first { !it.isLoading }
+        vm.incrementReps()
+        vm.confirmWeightPrompt(20.0)
+        assertEquals(start.currentReps + 1, vm.uiState.value.currentReps)
+    }
+
+    @Test
+    fun `con alternativa solo cuenta el historial de la alternativa`() = runTest {
+        val history = FakeHistoryRepository()
+        val sessions = FakeWorkoutSessionRepository()
+        val alt = ExerciseCatalog.prensaSentadillaLigera
+        // El original (sentadilla) tiene historial de otro día; la alternativa no.
+        history.addHistoryPoint(pt("sentadilla-hack-prensa-99", "sentadilla-hack-prensa", TODAY.minusDays(1), 23))
+        val vm = viewModel(SENTADILLA_ID, dayId = LEGS_DAY_ID, historyRepository = history, workoutSessionRepository = sessions)
+        assertEquals(23, vm.advanceToEffective().currentReps)
+
+        val vmAlt = viewModel(SENTADILLA_ID, dayId = LEGS_DAY_ID, historyRepository = history, workoutSessionRepository = sessions)
+        vmAlt.uiState.first { !it.isLoading }
+        sessions.substituteExercise(SENTADILLA_ID, alt)
+        vmAlt.uiState.first { it.exercise?.id == alt.id }
+        val altState = vmAlt.advanceToEffective()
+        assertEquals(altState.currentSet!!.plannedReps, altState.currentReps)
+
+        history.addHistoryPoint(pt("${alt.id}-1", alt.id, TODAY.minusDays(9), 19))
+        val vmAlt2 = viewModel(SENTADILLA_ID, dayId = LEGS_DAY_ID, historyRepository = history, workoutSessionRepository = sessions)
+        assertEquals(19, vmAlt2.advanceToEffective().currentReps)
+    }
 }
