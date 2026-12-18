@@ -226,4 +226,51 @@ class CardioPhaseDisplayTest {
     fun `etapa en cardio libre no hay display`() {
         assertNull(CardioPhaseDisplays.at(emptyList(), 100))
     }
+
+    private val intervalPhases = listOf(
+        CardioPhase("easy", 5, 3), CardioPhase("high", 4, 8), CardioPhase("recovery", 3, 4),
+        CardioPhase("high", 4, 8), CardioPhase("recovery", 3, 4),
+    )
+
+    @Test
+    fun `filas del resumen marcan completadas actual y futuras con nombre duracion y RPE`() {
+        val rows = CardioPhaseDisplays.stageRows(intervalPhases, currentIndex = 2, finished = false)
+        assertEquals(5, rows.size)
+        assertEquals(
+            listOf(CardioStageState.COMPLETED, CardioStageState.COMPLETED, CardioStageState.CURRENT, CardioStageState.FUTURE, CardioStageState.FUTURE),
+            rows.map { it.state },
+        )
+        assertEquals("Ritmo suave", rows[0].name)
+        assertEquals("5 min", rows[0].durationLabel)
+        assertEquals("RPE 3", rows[0].rpeLabel)
+        assertEquals(CardioTone.HARD, rows[1].tone)
+        assertEquals("Recuperación, 3 min, RPE 4, actual", rows[2].description)
+    }
+
+    @Test
+    fun `filas del resumen con el bloque terminado quedan todas completas`() {
+        val rows = CardioPhaseDisplays.stageRows(intervalPhases, currentIndex = 5, finished = true)
+        assertTrue(rows.all { it.state == CardioStageState.COMPLETED })
+    }
+
+    @Test
+    fun `filas del resumen descartan fases de 0 min y omiten RPE 0`() {
+        val rows = CardioPhaseDisplays.stageRows(listOf(CardioPhase("warmup", 0, 2), CardioPhase("warmup", 5, 0)), 0, false)
+        assertEquals(1, rows.size)
+        assertNull(rows[0].rpeLabel)
+        assertEquals("Calentamiento, 5 min, actual", rows[0].description)
+    }
+
+    @Test
+    fun `filas del resumen coinciden con las etapas de la tira`() {
+        val rows = CardioPhaseDisplays.stageRows(intervalPhases, 1, false)
+        val stages = CardioPhaseDisplays.at(intervals, 5 * 60 + 10)!!.stages
+        assertEquals(stages.map { it.state }, rows.map { it.state })
+        assertEquals(stages.map { it.tone }, rows.map { it.tone })
+    }
+
+    @Test
+    fun `sin fases no hay filas`() {
+        assertTrue(CardioPhaseDisplays.stageRows(emptyList(), 0, false).isEmpty())
+    }
 }

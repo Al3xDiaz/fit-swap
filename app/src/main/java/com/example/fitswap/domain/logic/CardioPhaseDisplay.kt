@@ -1,5 +1,7 @@
 package com.example.fitswap.domain.logic
 
+import com.example.fitswap.domain.model.CardioPhase
+
 /** Familia de color de una fase: ritmo suave = azul, exigente = rojo/naranja, recuperación = verde. */
 enum class CardioTone { SOFT, HARD, RECOVERY, DONE }
 
@@ -11,6 +13,19 @@ enum class CardioStageState { COMPLETED, CURRENT, FUTURE }
 
 /** Una etapa (fase) del bloque para la tira: su tono y si ya pasó, es la actual o falta. */
 data class CardioStage(val tone: CardioTone, val state: CardioStageState, val name: String)
+
+/** Fila del resumen de etapas (layout horizontal): nombre, duración, RPE y estado. */
+data class CardioStageRow(
+    val name: String,
+    /** Ej. "5 min". */
+    val durationLabel: String,
+    /** Ej. "RPE 3"; nulo si la rutina no define RPE (valor 0). */
+    val rpeLabel: String?,
+    val tone: CardioTone,
+    val state: CardioStageState,
+    /** Ej. "Exigente, 4 min, RPE 8, actual"; para accesibilidad. */
+    val description: String,
+)
 
 /**
  * Lo que la pantalla de cardio con fases muestra en un instante: el reloj grande es la cuenta
@@ -94,6 +109,37 @@ object CardioPhaseDisplays {
             }
             CardioStage(toneOf(seg.kind), state, seg.name)
         }
+
+    /**
+     * Filas del resumen de etapas para el layout horizontal. Usa la misma agenda que el timer
+     * (las fases con 0 min se descartan). [currentIndex] es 0-based; con [finished] todas quedan completas.
+     */
+    fun stageRows(phases: List<CardioPhase>, currentIndex: Int, finished: Boolean): List<CardioStageRow> {
+        val valid = phases.filter { it.min > 0 }
+        val schedule = CardioPhasePlanner.buildSchedule(phases)
+        return schedule.mapIndexed { i, seg ->
+            val state = when {
+                finished || i < currentIndex -> CardioStageState.COMPLETED
+                i == currentIndex -> CardioStageState.CURRENT
+                else -> CardioStageState.FUTURE
+            }
+            val duration = CardioPhasePlanner.durationLabel(seg.durationSeconds)
+            val rpe = valid[i].rpe.takeIf { it > 0 }?.let { "RPE $it" }
+            val stateText = when (state) {
+                CardioStageState.COMPLETED -> "completada"
+                CardioStageState.CURRENT -> "actual"
+                CardioStageState.FUTURE -> "pendiente"
+            }
+            CardioStageRow(
+                name = seg.name,
+                durationLabel = duration,
+                rpeLabel = rpe,
+                tone = toneOf(seg.kind),
+                state = state,
+                description = listOfNotNull(seg.name, duration, rpe, stateText).joinToString(", "),
+            )
+        }
+    }
 
     /** Estado de presentación en [elapsedSeconds]; nulo en cardio libre (agenda vacía): ahí va el cronómetro simple. */
     fun at(schedule: List<CardioSegment>, elapsedSeconds: Int): CardioPhaseDisplay? {

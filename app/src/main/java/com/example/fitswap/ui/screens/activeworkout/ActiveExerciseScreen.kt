@@ -70,6 +70,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalConfiguration
+import android.content.res.Configuration
+import com.example.fitswap.ui.common.AllowRotationEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -121,6 +125,11 @@ fun ActiveExerciseScreen(
     var showWeightSheet by remember { mutableStateOf(false) }
     var showEditSetsSheet by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val isCardio = !uiState.isLoading && uiState.exerciseType == ExerciseType.CARDIO
+    // Solo el cardio gira; el resto de la app sigue en vertical.
+    AllowRotationEffect(enabled = isCardio)
+    val landscape = isCardio && LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    var showCardioData by rememberSaveable { mutableStateOf(false) }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
@@ -139,7 +148,33 @@ fun ActiveExerciseScreen(
     // al del drawer y abría directamente el diálogo de terminar rutina).
     BackHandler { if (isDrawerOpen()) onCloseDrawer() else showFinishRoutineDialog = true }
 
-    Scaffold(
+    if (landscape) {
+        Scaffold { innerPadding ->
+            CardioLandscapeLayout(
+                exerciseName = uiState.exercise?.name.orEmpty(),
+                cardio = uiState.cardioUiState ?: CardioUiState(),
+                stageRows = landscapeStageRows(uiState),
+                onStart = viewModel::startCardioTimer,
+                onPause = viewModel::pauseCardioTimer,
+                onResume = viewModel::resumeCardioTimer,
+                onStop = viewModel::stopCardioTimer,
+                onCancelGrace = viewModel::cancelCardioGrace,
+                onOpenData = { showCardioData = true },
+                modifier = Modifier.padding(innerPadding),
+            )
+        }
+        if (showCardioData) {
+            CardioDataSheet(
+                cardio = uiState.cardioUiState ?: CardioUiState(),
+                onDismiss = { showCardioData = false },
+                onOpenNotes = onOpenNotes,
+                onDistanceChange = viewModel::onDistanceInputChanged,
+                onHeartRateChange = viewModel::onHeartRateInputChanged,
+                onCaloriesChange = viewModel::onCaloriesInputChanged,
+                onCompleteSession = { viewModel.completeCardioSession(); showCardioData = false },
+            )
+        }
+    } else Scaffold(
         topBar = {
             AppTopBar(
                 title = if (uiState.exerciseType == ExerciseType.MOBILITY) "Movilidad" else uiState.exercise?.name.orEmpty(),
@@ -594,62 +629,9 @@ private fun CardioTab(
             CardioPhaseCard(display)
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            when (cardio.timerState) {
-                CardioTimerStatus.STOPPED -> Button(onClick = onStart, modifier = Modifier.testTag("cardioStartButton")) {
-                    Text("Iniciar")
-                }
+        CardioControls(cardio.timerState, onStart, onPause, onResume, onStop, onCancelGrace)
 
-                CardioTimerStatus.GRACE -> OutlinedButton(
-                    onClick = onCancelGrace,
-                    modifier = Modifier.testTag("cardioGraceCancel"),
-                ) { Text("Cancelar") }
-
-                CardioTimerStatus.RUNNING -> {
-                    Button(onClick = onPause, modifier = Modifier.testTag("cardioPauseButton")) { Text("Pausar") }
-                    OutlinedButton(onClick = onStop, modifier = Modifier.testTag("cardioStopButton")) { Text("Detener") }
-                }
-
-                CardioTimerStatus.PAUSED -> {
-                    Button(onClick = onResume, modifier = Modifier.testTag("cardioResumeButton")) { Text("Reanudar") }
-                    OutlinedButton(onClick = onStop, modifier = Modifier.testTag("cardioStopButton")) { Text("Detener") }
-                }
-            }
-        }
-
-        // Límite: 3 cifras enteras y 2 decimales (hasta 999.99 km).
-        NumericTextField(
-            text = cardio.distanceKmInput,
-            onTextChange = onDistanceChange,
-            label = "Distancia (km)",
-            maxIntDigits = 3,
-            maxDecimals = 2,
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("cardioDistanceField")
-        )
-        // Límite: 3 cifras (hasta 999 bpm), entero.
-        NumericTextField(
-            text = cardio.avgHeartRateInput,
-            onTextChange = onHeartRateChange,
-            label = "Ritmo cardíaco promedio (bpm)",
-            maxIntDigits = 3,
-            maxDecimals = 0,
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("cardioHeartRateField")
-        )
-        // Límite: 4 cifras (hasta 9999 kcal), entero.
-        NumericTextField(
-            text = cardio.caloriesInput,
-            onTextChange = onCaloriesChange,
-            label = "Calorías",
-            maxIntDigits = 4,
-            maxDecimals = 0,
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("cardioCaloriesField")
-        )
+        CardioDataFields(cardio, onDistanceChange, onHeartRateChange, onCaloriesChange)
 
         Button(
             onClick = onCompleteSession,
